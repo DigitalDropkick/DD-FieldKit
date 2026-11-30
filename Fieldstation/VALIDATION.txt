@@ -1,0 +1,111 @@
+DDK Fieldstation 0.3.1 — validation record
+Date: 2026-11-29 (America/New_York)
+
+Automated validation
+--------------------
+147 automated unittest cases passed in the final release run.
+Coverage includes the original importer/launchers/installers, full preserved
+portable profile, source conversion and rollback, native integration, existing-
+state copy probes, container lifecycle, local enrollment and manual handoff.
+
+Specific new checks:
+- First-ever container enrollment stages disposable probe code outside the
+  installer-owned kit directory. The regression reproduces the original
+  missing-install.json ownership failure before the one-line correction.
+- First enrollment exercises real profile/runtime validation, DriveLock,
+  probe staging/cleanup and host installation, with only external Docker and
+  native VM inventory calls substituted. Probe failure cleans up its own
+  scratch files and preserves the canonical guest disk/TPM/NVRAM bytes.
+- Full observed 20-controller guest XML preserves machine, VM UUID, MAC,
+  Secure Boot firmware bytes/references, SMM, TPM model and device addresses.
+- Missing or empty TPM/NVRAM cannot create replacement state.
+- Immutable profile/firmware and approved relative storage layout are pinned
+  in local enrollment; mutable TPM/NVRAM content can change during normal use.
+- Source and destination TPM locks match swtpm's POSIX whole-file locking.
+  A real separate-process lock-conflict test is included.
+- The source remains unchanged when the disposable-copy probe fails.
+- Source XML, disk and small-state changes during migration abort publication.
+- Pre-publication rollback verifies unchanged state and the observed definition.
+- Post-publication helper failures never restore older home TPM/NVRAM.
+- Re-enrollment against schema 2 never recopies stale original state.
+- Native launch revalidates fresh source XML/state immediately before create.
+- Container identity, UUID, image and full launch token remain pinned.
+- Native domain name/UUID collisions block container enrollment.
+- Docker uses a local native endpoint, nonroot UID/GID, only KVM passthrough,
+  no privileged mode, no Docker socket mount and host-loopback console exposure.
+- Clean container shutdown requires the lifecycle shutdown event, no emulators,
+  successful supervisor status and matching container exit status.
+- Crash, force-stop, lost event verification and ambiguous startup retain locks.
+- Graceful shutdown uses pinned launch metadata even if USB JSON disappears.
+- Actual guest monitor/libvirt/swtpm socket paths fit Linux's pathname limit.
+- Manual portable START hands off to the enrolled local application/Python;
+  already-local invocation does not recurse and unsafe install records fail.
+- Replaced drive-lock tokens cannot be removed by a previous launch monitor.
+- Helper reinstall retains the approved binding and copies required modules.
+
+Additional release checks:
+- The 0.3.0 backport was applied to a temporary extraction of the original
+  published archive. Only container_backend.py and its manifest entry changed;
+  all other archive files and guest-state sentinels remained byte-identical.
+  Original code backups, idempotent reruns, both partial-update combinations,
+  and rejection of unrecognized inputs before any write were verified. The
+  patched 0.3.0 manifest remains valid and its VERSION stays at 0.3.0.
+- Every Python source parses successfully.
+- Bash syntax checks pass for all four Linux/macOS START/SETUP wrappers.
+- Browser UI JavaScript parses in Node.
+- Included runtime preparer bytes match the previously delivered/verified script.
+- ZIP CRC, required files and every MANIFEST.sha256 entry match release bytes.
+- No operational fieldstation.json, live state directory, guest disk, TPM,
+  NVRAM or credentials are included in the update archive.
+
+Real-host evidence already supplied by the user
+----------------------------------------------
+Acer: v0.2 existing-libvirt guest boot, normal shutdown, eject/reinsert and
+resource prompt were reported working. Its persistent TPM/NVRAM were inspected
+while the source VM was shut off. Acer remains the original source.
+
+Acer portable-state cycle, November 29: PASS.
+- Source conversion committed with original TPM identities and NVRAM preserved.
+- A narrowly scoped local swtpm AppArmor rule allowed the Ventoy state subtree.
+- The launcher parent directory's group-write bit was removed after inspecting
+  ownership and permissions; the local application then passed validation.
+- 0.3.0 readiness: portable-libvirt, native, KVM available, no errors.
+- First real portable-state start: 8 GiB RAM, 4 vCPUs, background mode;
+  launcher reported running=true, owns_vm=true and no error.
+- Direct OnePlus SSH reached the existing guest over Tailscale.
+- Guest inventory: Ubuntu 26.04.1 LTS, ddk-field, ddropkick, /dev/vda2 root,
+  approximately 117 GiB total, 12 GiB used and 100 GiB available.
+- After normal guest shutdown: Acer reported the Ventoy mount present,
+  the domain shut off, and the launcher drive lock released.
+- SSH port forwarding from OnePlus to Acer was refused by the SSH endpoint;
+  the specific forwarding policy is still uninvestigated. The guest was
+  started using the existing local launcher API from an authorized Acer shell.
+
+Flux runtime preparation: FIELDSTATION RUNTIME: PASS.
+- KVM + pc-q35-10.2 + SMM: PASS.
+- User-session libvirt + TPM capabilities: PASS.
+- Disposable TPM identity after reopening: PASS.
+- QEMU 1:10.2.1+ds-1ubuntu3.3, libvirt 12.0.0-1ubuntu5.7,
+  swtpm 0.10.1+ds-1ubuntu3, libtpms 0.10.2-2ubuntu1.
+- Image sha256:37cac16f4a518da68f9319fd9a0d464617ff77e20ae75c427eb11ff75ed8c7cd.
+- Host record /home/flux/.local/share/ddk-fieldstation/runtimes/ubuntu26.04/runtime.json.
+This was a disk-free disposable runtime test, not a boot of the existing guest.
+
+Test boundary and remaining deployment gates
+-------------------------------------------
+The build workspace has no connection to the user's hosts and no usable
+Docker/KVM environment. Hypervisor operations in new automated tests are mocked;
+XML, filesystem validation, staging/rollback, binding and locking functions use
+real temporary files. The disposable TPM integration must run on each host.
+UI JavaScript/HTTP behavior is tested; no new rendered screenshot was verified.
+Windows PowerShell and macOS LaunchAgent tests are simulated.
+
+Remaining real-host sequence:
+1. Enroll Flux using --container-host, then verify its actual existing-state
+   guest boot/shutdown and insertion prompt.
+2. Return to Acer and verify another boot/shutdown of the same portable state.
+
+The current Windows Dell and macOS execution backends for this preserved
+TPM/SMM guest remain unimplemented. Generic direct-QEMU launchers are for other
+supported guest profiles only. No universal autorun on an unprepared OS is
+claimed. No VM disk/state on a user's machine was modified by this workspace.

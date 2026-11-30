@@ -1,0 +1,45 @@
+# Explicit source payload from DDK-Fieldstation-Install-Kit-0.3.1.zip.
+# Format: fixed Unix permission mode, then repository-relative ZIP path.
+# MANIFEST.sha256 is regenerated in the archive; its tracked source must exist.
+# New files require a deliberate allowlist edit. Live VM/host state is forbidden.
+0644 Fieldstation/IMPORTER.md
+0644 Fieldstation/MANIFEST.sha256
+0644 Fieldstation/README-Unix.md
+0644 Fieldstation/README-Windows.md
+0644 Fieldstation/README.md
+0755 Fieldstation/SETUP-Linux.sh
+0755 Fieldstation/SETUP-Mac.command
+0644 Fieldstation/SETUP-Windows.cmd
+0755 Fieldstation/START-Linux.sh
+0755 Fieldstation/START-Mac.command
+0644 Fieldstation/START-Windows.cmd
+0644 Fieldstation/VALIDATION.txt
+0644 Fieldstation/app/container_backend.py
+0644 Fieldstation/app/container_runner.py
+0644 Fieldstation/app/core.py
+0644 Fieldstation/app/fieldstation.py
+0644 Fieldstation/app/libvirt_backend.py
+0644 Fieldstation/app/portable_profile.py
+0644 Fieldstation/app/state_probe.py
+0644 Fieldstation/app/ui.html
+0644 Fieldstation/runtime/README.md
+0644 Fieldstation/tests/test_container_backend.py
+0644 Fieldstation/tests/test_container_enrollment.py
+0644 Fieldstation/tests/test_importer.py
+0644 Fieldstation/tests/test_launcher.py
+0644 Fieldstation/tests/test_libvirt_backend.py
+0644 Fieldstation/tests/test_native_importer.py
+0644 Fieldstation/tests/test_native_portable_backend.py
+0644 Fieldstation/tests/test_portable_export.py
+0644 Fieldstation/tests/test_portable_integration.py
+0644 Fieldstation/tests/test_portable_profile.py
+0644 Fieldstation/tests/test_unix_installers.py
+0644 Fieldstation/tests/test_windows_installers.py
+0644 Fieldstation/tools/backport_flux_enrollment_fix.py
+0644 Fieldstation/tools/enroll_container_host.py
+0644 Fieldstation/tools/export_portable.py
+0644 Fieldstation/tools/import_existing_vm.py
+0755 Fieldstation/tools/import_libvirt_host.py
+0755 Fieldstation/tools/install_host_unix.py
+0644 Fieldstation/tools/install_host_windows.py
+0644 Fieldstation/tools/prepare_container_runtime.py

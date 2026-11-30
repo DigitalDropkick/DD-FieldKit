@@ -1,0 +1,7 @@
+# Keep the audited source bytes stable across Linux, macOS, and Windows clones.
+* text eol=lf
+
+# These two published launchers already use CRLF. Preserve their exact bytes;
+# normalizing them would invalidate Fieldstation/MANIFEST.sha256.
+/Fieldstation/SETUP-Windows.cmd -text
+/Fieldstation/START-Windows.cmd -text
