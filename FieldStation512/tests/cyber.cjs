@@ -10,6 +10,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
   const click=s=>p.locator(s).click(),read=s=>p.locator(s).innerText(),pick=(s,v)=>p.selectOption(s,v)
   await p.goto(pathToFileURL(path.join(root,'OPEN-TOOLS.html')).href)
   await click('a[href="INCIDENT.html"]')
+  // count() reads immediately. Cold USB and network mounts can still be streaming the inline art.
+  await p.waitForURL(pathToFileURL(path.join(root,'INCIDENT.html')).href,{waitUntil:'load'})
   assert.equal(await p.locator('#cards summary').count(),9)
   const width=async n=>{await p.setViewportSize({width:n,height:820});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'overflow '+n)}
   await width(320);await width(1140)
