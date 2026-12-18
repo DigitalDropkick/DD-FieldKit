@@ -2,11 +2,15 @@
 
 Private recovery edition · December 18, 2026
 
+## First flight and Wi-Fi
+
+On the Acer choose **Wi-Fi remote** in the installed picker to include optional guest control. On other supported computers open the matching **1-START** launcher for local tools and portable library sharing. For the quickest offline path open **OPEN-TOOLS.html**. Set a session password or leave it blank to generate one. The host displays the HTTPS address with port and a QR. Approve the matching digits for one device and select its permissions. [Pairing, limitations and build instructions](remote/README.md).
+
 ## Celestial edition
 
 Choose **Star map** from the local Acer picker or any of the eight library pages. Hover, tab or use the left and right arrows to explore. Selecting a planet opens its destination. In the Live console the same map points to the eight diagnostics panels. **Return** or Escape dismisses the map. The direct controls are always available.
 
-**Observatory** offers four illustrated instruments. **Gravity** runs a separate dust simulation. Drag to rotate, or focus its canvas and use the arrow keys. Adjust the mass or pause and reset. These interactions run locally, before any VM starts. The Acer picker can ask the host browser to open one of eight checked HTML pages. It accepts only the exact file names and SHA-256 values in the installed picker. No drive files are served by HTTP.
+**Observatory** offers four illustrated instruments. **Gravity** runs a separate dust simulation. Drag to rotate, or focus its canvas and use the arrow keys. Adjust the mass or pause and reset. These interactions run locally, before any VM starts. The Acer picker can ask the host browser to open one of eight checked HTML pages. It accepts only the exact file names and SHA-256 values in the installed picker. The picker itself opens local files. The optional Wi-Fi companion serves a separately verified public catalog over HTTPS after pairing.
 
 For the Ubuntu wallpaper, copy `fieldstation/vesper.jpg` from the DDK_FIELDSTATION optical disc to Pictures inside Ubuntu and choose it in desktop settings. Live applies Pelagos in the temporary Xfce session. The two persistent volumes keep their existing identities and contents.
 

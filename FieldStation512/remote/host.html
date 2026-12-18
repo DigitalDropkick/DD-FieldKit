@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/sky.css"><title>FieldStation · First flight</title>
+<main><header><img src="/mark.png" alt="">FieldStation <span id="badge">Local only</span></header>
+<div class="orbit">Digital Dropkick &nbsp; / &nbsp; Host console</div>
+<div id="intro"><h1>First flight</h1><p>Pick only what you need. No guest or model starts here.</p>
+<div class="grid"><section><h2>Tools on this PC</h2><p>Open the offline star map in your browser. No network or virtual machine required.</p><button id="tools">Open tools ↗</button></section>
+<section><h2>Wi-Fi remote</h2><p>Pair an iPad or laptop on a trusted local network. Leave this tab open.</p>
+<label for="network" class="orbit">Host adapter</label><select id="network"></select>
+<label for="chosen" class="orbit">Session password</label>
+<input type="password" id="chosen" minlength="12" maxlength="128" placeholder="Choose your own or leave blank" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+<small>12–128 characters. Leave blank to generate one. Use a fresh password for this session.</small>
+<button id="share" class="primary">Start Wi-Fi remote</button></section></div>
+<p id="note"></p></div>
+<div id="live" hidden><h1 id="title">Pair a device</h1>
+<div class="orbit">Connection address · IP and port</div><strong id="url"></strong>
+<div id="requests"></div>
+<section id="pair"><div class="row"><img id="qr" alt="Local address QR"><div style="flex:1;min-width:190px"><h2>Scan on the same Wi-Fi</h2><div class="orbit">Session password</div><code id="pass"></code><p>Check the certificate, then enter the password on your device. Approve only matching digits. The QR contains just the address.</p></div></div>
+<small>Temporary self-signed certificate · SHA-256</small><code id="fingerprint"></code>
+<small>If your browser cannot verify this fingerprint, stop here. Never install a root certificate to pair.</small></section>
+<section id="connected" hidden><h2 id="scope"></h2><p id="device"></p><button id="revoke">Disconnect device</button></section>
+<div class="row"><button class="warn" id="stop">Stop sharing</button><small id="ttl"></small></div>
+<p>Keep this tab open. Stopping sharing leaves any running VM on the host.</p></div>
+<p id="error" role="alert"></p><button id="quit">Close companion</button>
+</main><script>
+const $=id=>document.getElementById(id);
+if(location.hash){sessionStorage.setItem('station',location.hash.slice(1));history.replaceState(null,'','/')}
+let list='',requests='',url='',closed=false,chain=Promise.resolve();
+async function run(op,args){
+ if(closed)return;
+ try{
+ const r=await fetch('/'+op,{method:'POST',headers:{'Content-Type':'application/json','X-Station':sessionStorage.getItem('station')||''},body:JSON.stringify(args||{IP:url})});
+ if(!r.ok)throw Error(await r.text());
+ const s=await r.json();if(op!=='status')$('error').textContent='';
+ if(op==='quit'){closed=true;sessionStorage.removeItem('station');document.querySelector('main').textContent='Companion closed. Shut down any running guest before ejecting the TUF.';return}
+ $('pass').textContent=s.password?s.password.match(/.{4}/g).join(' '):s.url&&!s.active?'Use your chosen password':'';
+ $('intro').hidden=!!s.url;$('live').hidden=!s.url;
+ $('badge').textContent=s.active?'Paired':s.url?'Sharing':'Local only';
+ if(!s.url){
+ url='';requests='';$('qr').removeAttribute('src');$('url').textContent='';$('requests').replaceChildren();
+ const n=JSON.stringify(s.addresses);
+ if(n!==list){list=n;$('network').replaceChildren(...s.addresses.map(a=>new Option(a.Name+' · '+a.IP,a.IP)));
+ if(!s.addresses.length)$('network').add(new Option('No private adapter available',''))}
+ $('share').disabled=!s.addresses.length;
+ $('note').textContent=s.bridge?'For a local VM, return to your FieldStation picker. You can grant guest control after pairing.':'Portable mode shares the library. Use an enrolled host picker for virtual machines.';
+ return}
+ url=s.url;
+ $('title').textContent=s.active?'Device connected':'Pair a device';
+ $('connected').hidden=!s.active;$('pair').hidden=!!s.active;
+ $('scope').textContent=s.vm?'Tools + guest control':'Tools only';
+ $('device').textContent=s.active||'';
+ $('ttl').textContent=s.minutes+' min remaining';
+ if(s.qr)$('qr').src=s.qr;
+ $('url').textContent=s.url;$('fingerprint').textContent=s.fingerprint;
+ if(requests!==JSON.stringify(s.pending)){
+ requests=JSON.stringify(s.pending);$('requests').replaceChildren();
+ for(const p of s.pending||[]){
+ const card=document.createElement('section');
+ card.innerHTML='<div class="orbit">Compare digits before approving</div><div class="digits"></div><p></p><div class="row"></div>';
+ card.querySelector('.digits').textContent=p.Code;card.querySelector('p').textContent=p.IP;
+ for(const [label,Mode] of [['Allow tools','tools'],['Allow tools + VM control','vm'],['Deny','deny']]){
+ if(Mode==='vm'&&!s.bridge)continue;
+ const btn=document.createElement('button');btn.textContent=label;if(Mode==='tools')btn.className='primary';
+ btn.onclick=()=>act(Mode==='deny'?'reject':'approve',{Code:p.Code,Mode});card.lastChild.append(btn)}
+ if(s.bridge){const note=document.createElement('small');note.textContent='VM control can start either guest and operate its desktop, including signed-in apps and storage.';card.append(note)}
+ $('requests').append(card)
+ }}
+ }catch(e){$('error').textContent=e.message==='Failed to fetch'?'Companion unavailable. Reopen it from the drive or picker.':e.message}
+}
+function act(...args){chain=chain.then(()=>run(...args))}
+$('share').onclick=()=>{
+ const f=$('chosen');
+ if(f.value&&f.value.trim().length<12){$('error').textContent='Use at least 12 characters, or leave the field blank to generate one.';f.focus();return}
+ act('share',{IP:$('network').value,Password:f.value});f.value=''
+};
+$('chosen').onkeydown=e=>{if(e.key==='Enter'&&!$('share').disabled)$('share').click()};
+$('tools').onclick=()=>act('library');
+for(const id of ['revoke','stop','quit'])$(id).onclick=()=>act(id);
+act('status');setInterval(()=>act('status'),2000)
+</script></html>

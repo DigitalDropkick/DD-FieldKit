@@ -1,5 +1,19 @@
 DIGITAL DROPKICK   /   FIELDSTATION 512   /   LIVE 1.0
 
+First flight
+
+  On the Acer use Wi-Fi remote in the enrolled picker for optional guest
+  control. For the portable library use the matching 1-START file at the
+  top of this drive. OPEN-TOOLS.html works without a server or VM.
+
+  On a trusted private network, choose an adapter and a 12-128 character
+  session password or leave it blank for a generated password. Select
+  Start Wi-Fi remote. The host shows the IP and port. Scan its QR, verify
+  the certificate fingerprint, enter the password and match the digits
+  on the host before allowing one device. Keep that host tab open.
+  Stop sharing and close the companion when finished. Shut guests down
+  separately. See Tools/WiFi/README.md for setup and limitations.
+
 Star map and Observatory
 
   Choose Star map from the Acer picker or any of the eight library pages.

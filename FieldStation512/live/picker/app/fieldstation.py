@@ -172,6 +172,9 @@ class LauncherServer(http.server.ThreadingHTTPServer):
 
     def __init__(self, manager):
         self.manager = manager
+        self.remote_guard = threading.Lock()
+        self.remote_closed = threading.Event()
+        self.remote_thread = None
         self.token = secrets.token_urlsafe(32)
         self.nonce = secrets.token_urlsafe(24)
         self.last_activity = time.monotonic()
@@ -243,7 +246,10 @@ class LauncherHandler(http.server.BaseHTTPRequestHandler):
             self.server.last_activity = time.monotonic()
             action = self.path[len(self.server.prefix):]
             manager = self.server.manager
-            if action == "library":
+            if action == "wifi" and hasattr(manager, "start_live") and not body:
+                from dual import launch_remote
+                result = launch_remote(self.server)
+            elif action == "library":
                 if not isinstance(body, dict) or set(body) != {"page"}:
                     raise FieldstationError("Choose a library page.")
                 open_station(manager.drive, body["page"])
@@ -330,6 +336,10 @@ def serve(drive, host_config=None, no_browser=False):
                     break
                 print("VM is still running. Shut it down in the guest or launcher before disconnecting the drive.", flush=True)
     finally:
+        server.remote_closed.set()
+        with server.remote_guard:
+            if server.remote_thread:
+                server.remote_thread.join(timeout=6)
         server.server_close()
         try:
             if read_json(record_path).get("url") == server.url:

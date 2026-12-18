@@ -15,6 +15,14 @@ def main():
     pins=next(ast.literal_eval(node.value) for node in code.body if isinstance(node,ast.Assign) and any(getattr(x,'id',None)=='LIBRARY' for x in node.targets))
     shared=manifest(root/'catalog/shared.sha256')
     require(pins=={s['file']+'.html':shared[s['file']+'.html'] for s in stations},'Library hashes differ from picker')
+    exposed=manifest(root/'remote/public.sha256')
+    for key,h in exposed.items():
+        require(shared.get(key)==h and (key in pins or key in {'ISO-CATALOG.tsv','REPAIR-README.txt'} or key.startswith(('ISO/','Tools/Atlas/','Tools/Incident/','Tools/Repair/','Tools/Windows/','Tools/Night-Shift/','Tools/Ventoy/'))),'Review remote file '+key)
+    require(pins.keys()<=exposed.keys(),'Missing browser destination')
+    helper=shared['Tools/WiFi/linux-amd64']
+    for k in ('live/picker/app/dual.py','live/project/picker/install.py'):
+        require(helper in (root/k).read_text(),'Unpinned companion')
+    require(digest(root/'remote/README.md')==shared['Tools/WiFi/README.md'],'Update portable guide')
     extra=manifest(root/'catalog/drive-extra.sha256')
     data=json.loads((root/'catalog/additions.json').read_text())
     seen=set()

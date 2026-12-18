@@ -43,6 +43,7 @@ def live_args(iso,work,ram,cpu,folder,network=False):
         *(['-drive','file='+str(atlas(iso))+',media=cdrom,readonly=on,format=raw'] if atlas(iso) else []),
         '-drive','file='+str(work)+',format=raw,id=work,if=none','-device','virtio-blk-pci,drive=work,serial=DDK-LIVE-WORK-1',
         '-nic',('user,model=virtio-net-pci' if network is True else 'none'),'-vga','virtio','-device','qemu-xhci','-device','usb-tablet','-display','gtk,gl=off,window-close=off',
+        '-vnc','unix:'+str(folder/'screen'),
         '-qmp','unix:'+str(folder/'monitor')+',server=on,wait=off','-no-reboot']
 class Dual(LibvirtVMManager):
     choice='ubuntu'
@@ -133,3 +134,112 @@ class Dual(LibvirtVMManager):
                     require('return' in r,'Use the guest power menu.')
             self.shutdown_requested=True
             return {'requested':True}
+
+# The controller accepts only requests from the companion on a private Unix
+# socket. It never exports the picker URL, a drive path or the libvirt socket.
+REMOTE_SHA='e9747a4f3412aa70dc7a8aae610ee2c13de15f667964b2270420fc69963ba03e'
+
+def remote_state(manager):
+    s=manager.readiness()
+    h=s['host']
+    cpu=min(64,max(h['cpu_threads']-1,1))
+    free=not (s['running'] or s.get('cleanup_pending'))
+    ready=free and s.get('hardware_accelerated') and h['max_ram_mib']>=3072
+    return dict(ok=True,ram=h['max_ram_mib'],cpu=cpu,choice=s.get('choice','ubuntu'),
+                running=bool(s['running']),owned=bool(s.get('owns_vm')),
+                live=bool(ready and s.get('live_ready')),ubuntu=bool(ready and s.get('ready')))
+
+def guest_channel(manager):
+    with manager.guard:
+        require(manager.started and not manager.finished.is_set() and manager.is_running(),
+                'No owned guest.')
+        if manager.workproc is not None:
+            require(manager.workproc.poll() is None,'Guest stopped.')
+            sock=socket.socket(socket.AF_UNIX)
+            try:
+                sock.connect(str(Path(manager.private.name)/'screen'))
+                return sock
+            except BaseException:
+                sock.close()
+                raise
+        import libvirt
+        conn=libvirt.open('qemu:///session')
+        try:
+            dom=conn.lookupByUUIDString(manager._active_config['vm']['uuid'])
+            require(dom.isActive(),'Guest stopped.')
+            return socket.socket(fileno=dom.openGraphicsFD(0,0))
+        finally:
+            conn.close()
+
+def handle_remote(manager,client):
+    import select
+    with client:
+        client.settimeout(10)
+        try:
+            with client.makefile('rb',buffering=0) as stream:
+                data=json.loads(stream.readline(1024))
+            require(type(data) is dict,'Invalid request.')
+            if data['Op']=='/screen':
+                with guest_channel(manager) as guest:
+                    guest.settimeout(10)
+                    while True:
+                        for src in select.select([client,guest],[],[],30)[0]:
+                            chunk=src.recv(65536)
+                            if not chunk:return
+                            (guest if src is client else client).sendall(chunk)
+            elif data['Op']=='/state':
+                out=remote_state(manager)
+            elif data['Op']=='/start':
+                mode,ram,cpu=data['Choice'],data['RAM'],data['CPU']
+                with manager.guard:
+                    s=remote_state(manager)
+                    require(mode in ('live','ubuntu') and s[mode],'Unavailable.')
+                    require(type(ram) is int and type(cpu) is int and 3072<=ram<=s['ram']
+                            and 1<=cpu<=s['cpu'],'Invalid resources.')
+                    if mode=='live':manager.start_live(ram,cpu,network=False)
+                    else:manager.start(ram,cpu,'background',remember=False)
+                    out={'ok':True}
+            else:return
+            client.sendall(json.dumps(out).encode()+b'\n')
+        except Exception:
+            # No backend errors, paths or other local information cross the socket.
+            return
+
+def remote_loop(server,folder,listener,child):
+    with folder,listener:
+        listener.settimeout(1)
+        try:
+            while child.poll() is None and not server.remote_closed.is_set():
+                server.last_activity=time.monotonic()
+                try:client,_=listener.accept()
+                except socket.timeout:continue
+                threading.Thread(target=handle_remote,args=(server.manager,client),daemon=True).start()
+        finally:
+            if child.poll() is None:
+                child.terminate()
+                child.wait(timeout=5)
+
+def launch_remote(server):
+    with server.remote_guard:
+        require(not server.remote_closed.is_set(),'Picker is closing.')
+        require(not server.remote_thread or not server.remote_thread.is_alive(),
+                'Companion already open. Check the First flight tab, or wait two minutes after closing it.')
+        binary=Path(__file__).resolve().parent.parent/('wifi-'+REMOTE_SHA)
+        require(binary.resolve()==binary and binary.is_file() and binary.stat().st_uid==os.getuid()
+                and not binary.stat().st_mode&0o077 and hashlib.sha256(binary.read_bytes()).hexdigest()==REMOTE_SHA,
+                'Reinstall the verified companion on this host.')
+        folder=tempfile.TemporaryDirectory(prefix='ddk-wifi-',dir='/tmp')
+        listener=socket.socket(socket.AF_UNIX)
+        try:
+            address=str(Path(folder.name)/'bridge')
+            listener.bind(address)
+            listener.listen(5)
+            child=subprocess.Popen([str(binary),'--drive',str(server.manager.drive),'--bridge',address],
+                                   stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        except BaseException:
+            listener.close()
+            folder.cleanup()
+            raise
+        server.remote_thread=threading.Thread(target=remote_loop,args=(server,folder,listener,child),daemon=True)
+        server.remote_thread.start()
+        return {'opened':True}

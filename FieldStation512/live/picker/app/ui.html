@@ -160,7 +160,7 @@ button:hover:enabled{filter:brightness(1.15);border-color:#bbe7ff}
 button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffbf82;outline-offset:4px}
 button:disabled{opacity:.48;cursor:not-allowed}
 .deck,.bar,.row,.systems{display:flex;align-items:center;gap:12px}
-.deck{justify-content:space-between;margin:18px 0 12px}
+.deck h2{margin-right:auto}.deck{justify-content:space-between;margin:18px 0 12px}
 .deck h2{font-size:18px;letter-spacing:-.025em}
 .deck button{padding:7px 14px;background:#0f1a2f;border-radius:50px;color:#acebfa;border-color:#314961;font-size:13px}
 .deck button svg{width:19px;height:19px;vertical-align:middle;margin-right:6px}
@@ -218,7 +218,7 @@ footer strong{color:#ffcf9e}
     </g><circle cx="551" cy="62" r="2.4" fill="#fff5e3"/>
     </svg><span aria-hidden="true" class="plate-id">01  /  Horizon</span><div class="skycode">512 &nbsp; / &nbsp; VM launcher</div>
 <h1>Choose your<br><span>workspace</span></h1><p id="host">Checking this computer…</p></header>
-<div class="deck"><h2>Environments</h2><button type="button" data-observatory><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(35 12 12)"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35 12 12)"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>Observatory</button></div>
+<div class="deck"><h2>Environments</h2><button id="wifi" type="button">Wi-Fi remote</button><button type="button" data-observatory><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(35 12 12)"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35 12 12)"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>Observatory</button></div>
 <div id="error" role="alert" hidden></div>
 <div class="cards">
 <section class="card" id="live-card"><div class="cap">80 GiB &nbsp; / &nbsp; FieldWork</div><h2>FieldStation Live</h2><p>Debian repair desktop. Work files and approved notes persist. Everything else resets at shutdown.</p><small id="live-rec"></small><div class="row"><button id="live" class="primary" disabled>Start Live</button><button id="tune-live" aria-label="Adjust Live resources" disabled>Adjust</button></div></section>
@@ -257,7 +257,7 @@ async function action(name,data={}){
  if(closed||busy)return;err='';busy=true;draw();
  try{const r=await fetch(name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}),v=await r.json();if(!r.ok)throw Error(v.error||'Action unavailable');
  if(name==='close'){closed=true;el('status').textContent='Launcher closed. You can close this tab.';document.querySelectorAll('button').forEach(b=>b.disabled=true)}
- chosen=null
+ if(name!=='wifi')chosen=null
  }catch(e){err=e.message}finally{busy=false;await poll()}
 }
 for(const k of types){
@@ -266,6 +266,7 @@ for(const k of types){
 }
 el('ram').oninput=el('cpu').oninput=()=>{read();draw()};
 el('start').onclick=()=>action(chosen==='live'?'start-live':'start',{ram_mib:+el('ram').value,vcpus:+el('cpu').value,mode:chosen==='ubuntu'&&el('background').checked?'background':'desktop',network:chosen==='live'&&el('network').checked,remember:chosen==='ubuntu'&&el('remember').checked});
+el('wifi').onclick=()=>action('wifi');
 el('shutdown').onclick=()=>action('shutdown');el('close').onclick=()=>action('close');el('cancel').onclick=()=>{chosen=null;draw()};poll();setInterval(poll,3000)
 </script><script nonce="__NONCE__">// Use one isolated dialog. Never inspect or capture the contents of a repair.
 ;(()=>{

@@ -28,6 +28,8 @@ def copy_file(src,dst,h):
         out.flush()
         os.fsync(out.fileno())
         require(v.hexdigest()==h,'Checksum mismatch reading '+src.name)
+    if dst.name in {'1-START-Linux.sh','1-START-Mac.command'} or (dst.parent.name=='WiFi' and dst.name.startswith(('linux-','darwin-'))):
+        dst.chmod(0o700)
     require(dst.stat().st_size==size and digest(dst)==h,'Bad copy '+dst.name)
 def audit(base,files,quick=False):
     bad=[]

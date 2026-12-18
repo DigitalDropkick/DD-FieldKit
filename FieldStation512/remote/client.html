@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/sky.css"><title>FieldStation · Remote</title>
+<main><header><img src="/mark.png" alt="">FieldStation <span id="badge">Remote</span></header>
+<div class="orbit">Digital Dropkick &nbsp; / &nbsp; Local Wi-Fi</div>
+<div id="pair"><h1>Connect to the TUF</h1><section><p id="message">Check the certificate fingerprint against the host display before requesting access.</p><label id="lock">Host password<input type="password" id="pass" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="128" placeholder="Enter the session password"></label><div id="digits"></div><button class="primary" id="ask">Request access</button></section></div>
+<div id="desk" hidden><h1>Pick a workspace</h1>
+<section><h2>Offline tools</h2><p>Use the browser library here. Downloads go to this device. Native tools run on a compatible computer. Large files may take time to verify.</p>
+<div class="row" id="links"></div></section>
+<section id="machines" hidden><h2>Virtual machines</h2><p id="available">Checking the host…</p>
+<div id="configure" hidden><select id="choice" aria-label="Guest"><option value="live">FieldStation Live · 80 GiB FieldWork</option><option value="ubuntu">Ubuntu · 120 GiB persistent disk</option></select>
+<div class="row"><label>RAM (GiB) <input type="number" min="3" step="1" id="ram" value="4"></label><label>CPU threads <input type="number" min="1" id="cpu" value="2"></label></div>
+<p id="explain"></p>
+<button class="primary" id="start">Start selected VM</button></div>
+<button class="primary" id="view" hidden>Open guest screen</button></section>
+<small>End this connection on the host. Keep the drive attached until the guest has shut down.</small></div>
+<p id="error" role="alert"></p></main>
+<div id="viewer" hidden><nav><button id="back">← Workspaces</button><button id="keys">Keyboard</button><button id="escape">Esc</button><button id="tab">Tab</button><button id="enter">Enter</button><input id="type" hidden placeholder="Type into guest" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" style="width:160px"><small id="label"></small></nav>
+<iframe title="Tool library" id="frame" allow="fullscreen" hidden></iframe><div id="screen" hidden></div></div>
+<script type="module">
+const $=id=>document.getElementById(id);
+let paired=false,pending=false,vm=false,busy=false,info,guest,viewing=false;
+async function request(path,data={}){
+ const r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+ if(!r.ok)throw Error(await r.text());return r.json()
+}
+function closeView(){
+ viewing=false;$('viewer').hidden=true;$('type').hidden=true;
+ if(guest){guest.disconnect();guest=null}
+ $('frame').src='about:blank';$('screen').replaceChildren()
+}
+$('back').onclick=closeView;
+function show(screen){
+ $('viewer').hidden=false;$('frame').hidden=screen;$('screen').hidden=!screen;
+ for(const id of ['keys','escape','tab','enter'])$(id).hidden=!screen;
+ $('label').textContent=screen?'Connecting…':'Library';
+}
+for(const [name,file] of [['All tools','OPEN-TOOLS'],['Repair','REPAIR-DESK'],['Cyber','INCIDENT'],['Atlas','FIELD-ATLAS'],['Radio','RADIO'],['Scope','SCOPE'],['Night shift','NIGHT-SHIFT'],['Arcade','ARCADE']]){
+ const b=document.createElement('button');b.textContent=name;
+ if(file==='OPEN-TOOLS')b.className='primary';
+ b.onclick=()=>{show(false);$('frame').src='/kit/'+file+'.html'};$('links').append(b)
+}
+function tune(){
+ const live=$('choice').value==='live',ram=+$('ram').value,cpu=+$('cpu').value;
+ $('explain').textContent=live?'Starts offline. Changes saved in FieldWork persist.':'Starts with the existing Ubuntu network configuration.';
+ $('start').disabled=busy||!info||!info[$('choice').value]||!Number.isInteger(ram)||!Number.isInteger(cpu)||ram<3||cpu<1||ram*1024>info.ram||cpu>info.cpu;
+}
+for(const id of ['choice','ram','cpu'])$(id).oninput=tune;
+async function status(){
+ if(!vm||busy||viewing)return;
+ const s=await request('state'),ram=Math.floor(s.ram/1024);
+ $('available').textContent=s.running?(s.owned?s.choice+' is running on the host.':'Host busy. Check the picker.'):(s.live||s.ubuntu)?'Host allowance · '+ram+' GiB RAM · '+s.cpu+' CPU threads':'No guest available right now. Tools still work.';
+ $('view').hidden=!(s.running&&s.owned);$('configure').hidden=s.running||!(s.live||s.ubuntu);
+ for(const o of $('choice').options)o.disabled=!s[o.value];
+ if(!s[$('choice').value])$('choice').value=s.live?'live':'ubuntu';
+ if(!info){$('ram').value=Math.min(4,ram);$('cpu').value=Math.min(2,s.cpu)}
+ $('ram').max=ram;$('cpu').max=s.cpu;info=s;tune()
+}
+$('start').onclick=async()=>{
+ busy=true;tune();$('available').textContent='Starting on the host…';$('error').textContent='';
+ try{await request('start',{Choice:$('choice').value,RAM:+$('ram').value*1024,CPU:+$('cpu').value})}
+ catch(e){$('error').textContent=e.message}
+ finally{busy=false;await poll()}
+};
+$('view').onclick=async()=>{
+ try{
+ viewing=true;show(true);$('error').textContent='';
+ const {default:RFB}=await import('/novnc/core/rfb.js');
+ if(!viewing)return;
+ const r=new RFB($('screen'),'wss://'+location.host+'/display');guest=r;r.scaleViewport=true;r.resizeSession=false;
+ r.addEventListener('connect',()=>{$('label').textContent='Guest only'});
+ r.addEventListener('disconnect',()=>{if(guest===r){closeView();$('error').textContent='Guest display disconnected. If the VM is still starting, try again.'}})
+ }catch{closeView();$('error').textContent='Display unavailable. Check the host picker.'}
+};
+$('keys').onclick=()=>{$('type').hidden=!$('type').hidden;if(!$('type').hidden)$('type').focus()};
+for(const [id,key] of [['escape',0xff1b],['tab',0xff09],['enter',0xff0d]])$(id).onclick=()=>guest?.sendKey(key);
+$('type').oninput=e=>{for(const c of e.target.value){const n=c.codePointAt(0);guest?.sendKey(n<256?n:0x01000000+n)}e.target.value=''};
+$('type').onkeydown=e=>{if(e.key==='Backspace'||e.key==='Enter'){e.preventDefault();guest?.sendKey(e.key==='Enter'?0xff0d:0xff08)}};
+function reset(){
+ if(paired||pending){closeView();$('message').textContent='Session ended. Request access again from the host.'}
+ paired=pending=vm=false;$('lock').hidden=false;$('pass').value='';$('digits').textContent='';$('pair').hidden=false;$('desk').hidden=true;$('ask').hidden=false;$('badge').textContent='Remote';
+}
+let polling=false;
+async function poll(){
+ if(polling)return;polling=true;
+ try{
+ const s=await request('status');
+ if(s.pending){pending=true;return}
+ paired=true;pending=false;vm=s.vm;$('pair').hidden=true;$('desk').hidden=false;$('machines').hidden=!vm;
+ $('badge').textContent=vm?'Tools + VM':'Tools only';
+ try{await status()}catch(e){$('error').textContent=e.message}
+ }catch{reset()}finally{polling=false}
+}
+$('pass').onkeydown=e=>{if(e.key==='Enter')$('ask').click()};
+$('ask').onclick=async()=>{
+ $('ask').hidden=true;$('error').textContent='';
+ const Password=$('pass').value;$('pass').value='';
+ try{const s=await request('pair',{Password});$('lock').hidden=true;
+ if(s.paired){await poll();return}
+ $('digits').textContent=s.code;$('message').textContent='Match these digits on the host within two minutes. Choose tools or add guest control there.';pending=true}
+ catch(e){$('error').textContent=e.message;$('ask').hidden=false}
+};
+await poll();setInterval(()=>{if(pending||paired)poll()},3000)
+</script></html>

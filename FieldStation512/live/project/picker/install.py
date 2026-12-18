@@ -28,9 +28,21 @@ def safe():
     for p in (BASE,DST):
         st=p.stat()
         check(st.st_uid==os.getuid() and not st.st_mode&0o022,'Check host app owner or permissions.')
+def companion():
+    pin="e9747a4f3412aa70dc7a8aae610ee2c13de15f667964b2270420fc69963ba03e"
+    dest=BASE/('wifi-'+pin)
+    if not dest.exists():
+        src=SOURCE/'Tools/WiFi/linux-amd64'
+        check(src.resolve()==src and not dest.is_symlink() and digest(src)==pin,'Verify the portable companion first.')
+        move(src,dest)
+        check(digest(dest)==pin,'Companion changed while copying.')
+        dest.chmod(0o700)
+    check(dest.resolve()==dest and digest(dest)==pin and dest.stat().st_uid==os.getuid()
+          and not dest.stat().st_mode&0o077 and os.access(dest,os.X_OK),'Check the installed Wi-Fi helper.')
 def deploy():
     safe()
     os.umask(0o077)
+    companion()
     prev=json.loads((DIR/'baseline.json').read_text())
     new={n:digest(APP/n) for n in ['fieldstation.py','ui.html','dual.py']}
     if all((DST/n).exists() and digest(DST/n)==v for n,v in new.items()):print('Already installed');return
