@@ -1,5 +1,23 @@
 DIGITAL DROPKICK   /   FIELDSTATION 512   /   LIVE 1.0
 
+Star map and Observatory
+
+  Choose Star map from the Acer picker or any of the eight library pages.
+  Hover or focus a planet to see its purpose. Select it to open a station.
+  In the picker this opens the local page in a separate browser tab.
+  Inside Live the eight planets switch between its own diagnostic panels.
+  Select Return or press Escape to close the map without leaving the panel.
+
+  Observatory has four interactive physics instruments. Choose Gravity
+  for a dust disk. Drag to rotate it or focus the disk and use arrow keys.
+  Change the mass, pause motion or reset the experiment. These controls
+  do not launch a guest, turn on networking or start a scan.
+
+  Live has the blue Pelagos wallpaper. To use Vesper in Ubuntu, open
+  DDK_FIELDSTATION in Files, copy fieldstation/vesper.jpg to Pictures,
+  then choose that image in desktop background settings. The choice
+  stays in Ubuntu. Leave the optical disc attached during the session.
+
 Choose a workspace
 
   Prepared Acer

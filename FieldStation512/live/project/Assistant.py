@@ -31,7 +31,17 @@ def gui():
     box=Gtk.Box(orientation=Gtk.Orientation.VERTICAL,spacing=11);box.set_border_width(24);w.add(box)
     def label(s):
         l=Gtk.Label(label=s,xalign=0);l.set_line_wrap(True);box.pack_start(l,False,False,0);return l
-    label('FieldStation   /   Offline assistant').set_name('title')
+    hero=Gtk.Box(spacing=10)
+    hero.set_name('sky')
+    box.pack_start(hero,False,False,0)
+    css_sky=Gtk.CssProvider()
+    wallpaper=ROOT/'vesper.jpg'
+    image=',url("'+wallpaper.as_uri()+'")' if wallpaper.is_file() else ''
+    css_sky.load_from_data(('#sky {background-image:linear-gradient(to right,#071328,rgba(5,10,28,.88),rgba(5,10,28,.14))'+image+';background-position:center;background-size:cover;border:1px solid #344664;border-radius:10px;padding:12px} #sky label {color:#eef8ff;font-size:22px;font-weight:bold}').encode())
+    Gtk.StyleContext.add_provider_for_screen(Gdk.Screen.get_default(),css_sky,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+    from gi.repository import GdkPixbuf
+    hero.add(Gtk.Image.new_from_pixbuf(GdkPixbuf.Pixbuf.new_from_file_at_scale(str(ROOT/'orbit.png'),44,44,True)))
+    hero.add(Gtk.Label(label='FieldStation  /  Offline assistant'))
     c=probe.choices()
     label(f"{c['available']} GiB available  ·  {c['threads']} CPU threads  ·  No internet required")
     menu=Gtk.ComboBoxText()

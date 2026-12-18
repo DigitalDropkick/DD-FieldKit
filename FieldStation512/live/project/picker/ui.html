@@ -1,22 +1,81 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FieldStation • Digital Dropkick</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080b16;color:#f6f5ff;font:16px/1.55 system-ui,sans-serif;color-scheme:dark}
-main{max-width:960px;padding:4vh 26px;margin:auto}header,.card,.panel{border:1px solid #343650;border-radius:19px;background:#15182c;padding:26px}
-header{background:linear-gradient(90deg,#10142bf5,#11132d6b 60%,#11132d11),url(data:image/jpeg;base64,__SKY__) center/cover;padding:34px}
-h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,44px);letter-spacing:-.045em;margin:9px 0}h2{font-size:23px;letter-spacing:-.025em;margin:14px 0 5px}
-p,small{color:#bac4e2}.cap{color:#82efd3;font:600 12px/1.45 monospace;letter-spacing:.13em;text-transform:uppercase}.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}.card{display:flex;flex-direction:column;gap:10px}
-.card:nth-child(2) .cap{color:#cbb1ff}.card p{flex-grow:1}.card small{display:block;margin:10px 0 0}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-button{border:1px solid #454660;border-radius:10px;font:600 15px system-ui;color:#eeeefc;background:#252946;padding:12px 17px;cursor:pointer}
-button.primary{background:#78ebce;border-color:#78ebce;color:#061827;flex-grow:1}.card:nth-child(2) .primary{background:#c1acff;border-color:#c1acff}button:hover{filter:brightness(1.15)}button:disabled{opacity:.48;cursor:default}
-input{accent-color:#79ebd1}input[type=range]{width:100%}.panel{margin-bottom:16px}.panel h2{margin:0 0 12px}.panel div{margin:15px 0}.panel p{font-size:14px}.bar{display:flex;gap:12px;align-items:center;justify-content:space-between}
-footer{font-size:14px;color:#b9c0d1;margin-top:13px;border-top:1px solid #353956;padding-top:14px}#error{color:#ffbdab;white-space:pre-wrap;margin:13px 0}.selected{border-color:#a5b4fc;box-shadow:0 0 0 2px #41497b}#status{color:#b7f7ed}#shutdown{color:#ffdebe}a{color:#9beed9}
-@media(max-width:720px){main{padding:16px}.cards{grid-template-columns:1fr}header,.card,.panel{padding:19px}.bar{flex-wrap:wrap}}
+@SKIN@
+*{box-sizing:border-box}html{background:#040813;color-scheme:dark}
+body{margin:0;font:16px/1.52 system-ui,sans-serif;color:var(--paper);background:radial-gradient(ellipse at 63% 18%,#182441 0%,transparent 65%),#030711;min-height:100vh}
+[hidden]{display:none!important}
+main{max-width:1180px;width:92%;margin:auto;padding-bottom:30px}
+.skybar{padding:0}.skybar:after{content:'';height:1px;background:linear-gradient(90deg,#75899855,transparent);flex-grow:1;order:-1}.skybar .identity{order:-2}
+.skyhero,.card,.panel{border:1px solid #334761;border-radius:18px}
+.skyhero{padding:clamp(24px,3.5vw,52px);position:relative;min-height:clamp(228px,28vh,350px);display:flex;flex-direction:column;justify-content:center}
+.skyhero::before{background-size:auto 145%;background-position:right 46%}
+.skyhero::after{background:linear-gradient(90deg,#060e1c 5%,#060e1ccd 34%,transparent 67%),linear-gradient(0deg,#0308158c,transparent 23%)}
+h1,h2,p{margin:0}
+h1{font-size:clamp(36px,4.65vw,66px);line-height:1.01;letter-spacing:-.056em;margin:13px 0 16px;font-weight:680}
+h1 span{color:#c7e4fc}
+#host{font-size:14px;color:#cfdef0;text-shadow:1px 1px 4px #01040d}
+button{border:1px solid #48627c;border-radius:10px;font:650 15px system-ui;color:#ebf5ff;background:#17263c;padding:12px 15px;cursor:pointer}
+button:hover:enabled{filter:brightness(1.15);border-color:#bbe7ff}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #ffbf82;outline-offset:4px}
+button:disabled{opacity:.48;cursor:not-allowed}
+.deck,.bar,.row,.systems{display:flex;align-items:center;gap:12px}
+.deck{justify-content:space-between;margin:18px 0 12px}
+.deck h2{font-size:18px;letter-spacing:-.025em}
+.deck button{padding:7px 14px;background:#0f1a2f;border-radius:50px;color:#acebfa;border-color:#314961;font-size:13px}
+.deck button svg{width:19px;height:19px;vertical-align:middle;margin-right:6px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:clamp(14px,1.6vw,24px)}
+.card{--c:#8ef1f6;--sky:var(--pelagos);min-width:0;position:relative;isolation:isolate;overflow:hidden;background:#0b1626;display:flex;flex-direction:column;padding:clamp(18px,2.2vw,32px)}
+.card:before{content:"";position:absolute;inset:0 0 auto;height:65%;background:linear-gradient(0deg,#0b1626,transparent 75%),linear-gradient(90deg,#0b1626 8%,#0b1626ce 37%,transparent 86%),var(--sky) right 23%/cover;z-index:-1}
+#ubuntu-card{--c:#ffc18f;--sky:var(--vesper)}
+.card.selected,.card:focus-within,.card:hover{border-color:var(--c);box-shadow:0 8px 36px -20px var(--c)}
+.card .cap{font:600 11px/1.6 ui-monospace,monospace;letter-spacing:.105em;text-transform:uppercase;color:var(--c);text-shadow:0 1px 4px #000}
+.card h2{font-size:clamp(23px,2.3vw,32px);font-weight:650;letter-spacing:-.043em;margin:16px 0 7px;line-height:1.2;text-shadow:0 2px 10px #010711}
+.card p{font-size:15px;color:#d2dfed;max-width:42ch;flex:1;text-shadow:0 1px 3px #000}
+.card small{display:block;margin:16px 0 13px;color:#c2d1e5;font-size:14px}
+.row{flex-wrap:wrap}
+.primary{background:var(--c,var(--ice));border-color:transparent;color:#071320;flex:1}
+.primary:after{content:"  ↗";padding-left:8px}
+.panel{margin:16px 0;background:#0d1929;padding:24px;--c:var(--ice)}
+#ubuntu-card.selected{border-color:#ffba83}
+main:has(#ubuntu-card.selected) .panel{--c:#ffc18f}
+.panel h2{font-size:21px;color:var(--c);margin-bottom:14px}
+.panel input{accent-color:var(--c)}
+.panel input[type=range]{width:100%;display:block;margin:10px 0 18px}
+.panel label strong{float:right;color:var(--c)}
+.panel p{margin:12px 0;color:var(--dim)}
+.panel .row{margin-top:16px}
+.bar{margin:18px 0 15px;color:var(--dim);font-size:14px}
+.bar p{margin-right:auto}
+.bar button{padding:9px 20px}
+#error{padding:16px;border-radius:12px;border:1px solid #834955;background:#361d2c;color:#ffd0c7;white-space:pre-wrap;overflow-wrap:anywhere;margin:12px 0}
+footer{border-top:1px solid #22334c;padding:15px 0;font-size:14px;color:var(--dim)}
+footer strong{color:#ffcf9e}
+@media(prefers-reduced-motion:no-preference){
+ .card,.card:before,button{transition:border-color .24s,box-shadow .24s,transform .52s}
+ .card:hover:before{transform:scale(1.045)}.panel{animation:dock .28s ease-out}
+ @keyframes dock{from{transform:translateY(-10px);opacity:.2}}
+}
+@media(min-width:761px) and (max-height:820px){
+ .skybar{min-height:63px}.skyhero{padding:24px 30px;min-height:205px}h1{font-size:46px;margin:11px 0}
+ .deck{margin:12px 0}.card{padding:20px 22px}.card h2{margin-top:12px}
+ .card small{margin:12px 0}.bar{margin:12px 0}
+}
+@media(max-width:760px){
+ .skybar{padding:10px 0}.cards{grid-template-columns:1fr}.deck{flex-wrap:wrap;gap:4px}.deck h2{font-size:16px}
+ .deck button{font-size:12px;padding:7px 9px}.skyhero{padding:19px;min-height:227px}
+ .skyhero:before{background-size:auto 105%;background-position:73% center}
+ .skyhero:after{background:linear-gradient(90deg,#03091ee0,#03091e29),linear-gradient(0deg,#03091ed4,transparent)}
+ .bar{flex-wrap:wrap}.bar p{flex-basis:100%}#host{font-size:13px}
+}
 </style></head><body><main>
-<header><div class="cap">Digital Dropkick &nbsp; / &nbsp; FieldStation 512</div><h1>Choose your workspace</h1><p id="host">Checking this computer…</p></header>
+@BAR@
+<header class="skyhero">@CHART@<div class="skycode">512 &nbsp; / &nbsp; VM launcher</div>
+<h1>Choose your<br><span>workspace</span></h1><p id="host">Checking this computer…</p></header>
+<div class="deck"><h2>Environments</h2><button type="button" data-observatory><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(35 12 12)"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35 12 12)"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>Observatory</button></div>
 <div id="error" role="alert" hidden></div>
 <div class="cards">
-<section class="card" id="live-card"><div class="cap">80 GiB &nbsp; / &nbsp; FieldWork</div><h2>FieldStation Live</h2><p>Debian repair desktop. Work files and approved notes travel with Live. The rest of the session resets at shutdown.</p><small id="live-rec"></small><div class="row"><button id="live" class="primary" disabled>Start Live</button><button id="tune-live" disabled>Adjust</button></div></section>
-<section class="card" id="ubuntu-card"><div class="cap">120 GiB &nbsp; / &nbsp; Persistent disk</div><h2>Ubuntu Workstation</h2><p>Your full desktop, installed software and settings. The same Ubuntu disk, firmware and TPM follow you between launches.</p><small id="ubuntu-rec"></small><div class="row"><button id="ubuntu" class="primary" disabled>Start Ubuntu</button><button id="tune-ubuntu" disabled>Adjust</button></div></section>
+<section class="card" id="live-card"><div class="cap">80 GiB &nbsp; / &nbsp; FieldWork</div><h2>FieldStation Live</h2><p>Debian repair desktop. Work files and approved notes persist. Everything else resets at shutdown.</p><small id="live-rec"></small><div class="row"><button id="live" class="primary" disabled>Start Live</button><button id="tune-live" aria-label="Adjust Live resources" disabled>Adjust</button></div></section>
+<section class="card" id="ubuntu-card"><div class="cap">120 GiB &nbsp; / &nbsp; Persistent disk</div><h2>Ubuntu Workstation</h2><p>Your full desktop, apps and settings. The same disk, firmware and TPM travel with you.</p><small id="ubuntu-rec"></small><div class="row"><button id="ubuntu" class="primary" disabled>Start Ubuntu</button><button id="tune-ubuntu" aria-label="Adjust Ubuntu resources" disabled>Adjust</button></div></section>
 </div>
 <section class="panel" id="tune" hidden><h2 id="target">Choose resources</h2><label for="ram">Memory &nbsp; <strong id="ramv"></strong></label><input id="ram" type="range" min="3072" step="256"><label for="cpu">CPU threads &nbsp; <strong id="cpuv"></strong></label><input type="range" min="1" id="cpu"><p id="reserve"></p>
 <label id="link-live" hidden><input id="network" type="checkbox"> Enable Live networking for this boot (NAT, trusted hosts only)</label><div id="extras"><label><input id="background" type="checkbox"> Start in background</label> &nbsp; <label><input id="remember" type="checkbox"> Remember Ubuntu settings</label></div>
@@ -61,4 +120,4 @@ for(const k of types){
 el('ram').oninput=el('cpu').oninput=()=>{read();draw()};
 el('start').onclick=()=>action(chosen==='live'?'start-live':'start',{ram_mib:+el('ram').value,vcpus:+el('cpu').value,mode:chosen==='ubuntu'&&el('background').checked?'background':'desktop',network:chosen==='live'&&el('network').checked,remember:chosen==='ubuntu'&&el('remember').checked});
 el('shutdown').onclick=()=>action('shutdown');el('close').onclick=()=>action('close');el('cancel').onclick=()=>{chosen=null;draw()};poll();setInterval(poll,3000)
-</script></body></html>
+</script>@LAB@</body></html>

@@ -1,6 +1,7 @@
 """Rebuild the technician pages and Ventoy metadata in a local workspace."""
 from pathlib import Path
-import base64,shutil,json,html,hashlib,subprocess,sys
+from celestial import compact,skin
+import shutil,json,html,hashlib,subprocess,sys
 from pages import build,root,out
 def sha(p):
     with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
@@ -42,16 +43,14 @@ def main():
     write('ventoy/ventoy.json',json.dumps(ventoy,indent=2)+'\n')
     copy(root/'live/project/art/ventoy.png','ventoy/galaxy/ventoy.png')
     copy(base/'ventoy/galaxy/theme.txt','ventoy/galaxy/theme.txt')
-    shortcuts='''<div class="addline"><a href="INCIDENT.html"><b>Cyber</b> · Guided incident checks</a><a href="FIELD-ATLAS.html">Offline books and new tools</a><a href="RADIO.html">Radio desk</a><a href="SCOPE.html">Signal viewer</a><a href="NIGHT-SHIFT.html">Bench tests</a><a href="ARCADE.html">Arcade</a></div>'''
     for file in ('OPEN-TOOLS.html','REPAIR-DESK.html'):
-        text=(base/file).read_text().replace('@ART@',base64.b64encode((root/'live/project/art/banner.jpg').read_bytes()).decode())
+        text=(base/file).read_text().replace('url(data:image/jpeg;base64,@ART@)','var(--horizon)')
         text=text.replace('35 PC boot images','41 PC boot images').replace('36 included packages','77 included packages').replace('17 Dec 2026','18 Dec 2026')
-        text=text.replace('<div class="addline">',shortcuts+'\n<div class="addline">',1)
         for kind,extra in [('iso',newboot),('tool',newtools)]:
             i=text.index('<article class="'+kind+' item')
             text=text[:i]+extra+text[i:]
         assert text.count('class="iso item')==41 and text.count('class="tool item')==79
-        write(file,text)
+        write(file,skin(text,file))
     page=out/'OPEN-TOOLS.html'
     auto='Tools/AutoOpen/'
     files=['OPEN-TOOLS.html']
@@ -67,9 +66,12 @@ def main():
         copy(root/'live/project/FIELDSTATION.txt',rel)
     for parent in ('My-Tools','Tools/Repair'):
         for p in (base/parent).rglob('*'):
-            if p.is_file():copy(p,p.relative_to(base))
+            if p.name=='Refresh.html':write(p.relative_to(base),compact(p.read_text(),False))
+            elif p.is_file():copy(p,p.relative_to(base))
     for name in ('Start-Windows.cmd','Start-Mac.command','Sweep.ps1','Report.template.html','guide.txt','remote.tsv'):
-        copy(root/'incident'/name,'Tools/Incident/'+name)
+        if name=='Report.template.html':
+            write('Tools/Incident/'+name,compact((root/'incident'/name).read_text(),True))
+        else:copy(root/'incident'/name,'Tools/Incident/'+name)
     (out/'Tools/Incident/Start-Mac.command').chmod(0o755)
     copy(root/'catalog/disc-map.json','Tools/Atlas/disc-map.json')
     copy(root/'radio/mesh_local.py','Tools/Atlas/Radio/mesh_local.py')

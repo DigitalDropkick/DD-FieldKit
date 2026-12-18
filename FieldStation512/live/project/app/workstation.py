@@ -69,6 +69,13 @@ def main():
         d=Gtk.Dialog(title='Digital Dropkick  •  Ubuntu Workstation')
         d.add_buttons('Return to Live',Gtk.ResponseType.CANCEL,'Start Ubuntu',Gtk.ResponseType.OK)
         b=d.get_content_area();b.set_border_width(24);b.set_spacing(12)
+        sky=Path(__file__).resolve().parent.parent/'art'
+        d.set_icon_from_file(str(sky/'orbit.png'))
+        title=Gtk.Label(label='Digital Dropkick     /     Ubuntu Workstation',xalign=0)
+        style=Gtk.CssProvider()
+        style.load_from_data(('label {padding:24px 14px;color:#fff9f4;font:bold 17px Sans;border-radius:12px;background-image:linear-gradient(to right,#0c1024,rgba(10,10,26,.66)),url("'+(sky/'vesper.jpg').as_uri()+'");background-size:cover;background-position:center}').encode())
+        title.get_style_context().add_provider(style,Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
+        b.add(title)
         b.add(Gtk.Label(label='Ubuntu Workstation   /   120 GiB on the TUF\nUses this PC’s CPU and RAM. Shut down inside Ubuntu before leaving.\nNetwork uses the live host. Leave the drive connected.'))
         sp=[]
         for text,lo,hi,step,value in [('Memory in MiB',3072,ram,256,8192),('CPU threads',1,cpu,1,4)]:

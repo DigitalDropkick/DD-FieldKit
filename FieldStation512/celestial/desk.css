@@ -1,0 +1,79 @@
+@media screen{
+ html{background:#040913}
+ body{width:min(1190px,94%);margin:auto;background:transparent;color:var(--paper);--teal:var(--ice);--muted:var(--dim);--edge:#27394f;--mint:#88eef2;--line:#2c4057}
+ body:before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(ellipse at 72% 0,#101f39,transparent 60%),#040913;pointer-events:none}
+ body:has(#controls)>main,body:has(#controls)>footer{max-width:none;padding-inline:0}
+ .skybar{padding-inline:0}
+ header.skyhero,.hero.skyhero{background:#060d1a;color:#fff;border:1px solid #354968;border-radius:18px;display:flex;align-items:center;padding:clamp(24px,3vw,44px);min-height:clamp(220px,28vh,336px);text-shadow:0 1px 8px #030916}
+ .skyhero .intro{margin:0;padding:0;max-width:96%;width:100%}
+ .skyhero h1{color:#f5f9ff;font:700 clamp(40px,5.1vw,72px)/1.05 system-ui;letter-spacing:-.052em;margin:11px 0 13px;max-width:76%}
+ .skyhero p{color:#d2e4f6;max-width:min(53%,58ch);font-size:16px;margin:0}
+ .skyhero nav{gap:8px;margin-top:21px}
+ .skyhero nav .action,.skyhero nav button{font-size:14px;line-height:1.55;border-radius:9px;padding:9px 14px;background:#0b182bc9;border-color:#56718d;color:#e7f1fd}
+ .skyhero nav .primary{color:#011727;background:#8aebf4}
+ .skyhero nav .action:hover,.skyhero nav button:hover{color:#fff;background:#21435a;border-color:#adecf5}
+ .skyhero:before{background-size:auto 160%;background-position:right 43%}
+ .skyhero:after{background:linear-gradient(90deg,#060d1a 5%,#060d1aed 31%,#060d1a9c 49%,transparent 83%),linear-gradient(0deg,#03081973,transparent 40%)}
+ .notice{border-radius:8px;background:#261f26;border-color:#ffc183;padding:12px 16px;line-height:1.48}
+ .addline{padding:8px 0 3px;background:transparent;gap:5px 20px;margin:10px 0;color:#bdcbe1}
+ .addline a{font-weight:550}
+ .controls{gap:12px}.controls input{padding:13px 16px;border-radius:12px;font-size:16px}
+ .bar{gap:12px}
+ main>section,details,article,.panel{background:#0c1627;border-color:#293b54;border-radius:13px}
+ #Guides,#Tools,#ISOs{background:transparent}
+ details[open]{border-color:#43798d}
+ summary{padding-block:17px}
+ article.tool{padding:21px;background:linear-gradient(145deg,#112137,#0a1322)}
+ .tool h3{font-size:20px;margin-top:6px}
+ .tool .meta,.number{color:#93e8f2;letter-spacing:.085em}
+ .tool .act{border-top:1px solid #2b3c51;padding-top:12px}
+ .download{display:inline-flex;align-items:center;justify-content:center;background:#14354a;color:#abf6ff;text-decoration:none;border:1px solid #275572;padding:8px 12px;border-radius:8px;font-size:14px}
+ .download:hover{background:#21526d;color:white}
+ .iso{grid-template-columns:minmax(0,1fr) 87px minmax(100px,auto)}
+ .hazard{background:#351d2b;border-color:#824854}
+ button,input,select,.action{border-radius:9px;border-color:#384f6e;background:#101e33}
+ button[aria-pressed=true],aside button[aria-pressed=true]{background:#164354;color:#d6fcff;border-color:#6fc9de}
+ button:hover:enabled,summary:hover{border-color:#87e1f7}
+ a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible{outline:3px solid #ffc78a;outline-offset:3px}
+ .night-top{background:transparent;border:0}
+ .night-top>div{padding:0;margin:0;width:100%;justify-content:flex-end}
+ .night-top .row{gap:18px}
+ .shell{width:100%;margin-top:14px}
+ .hero.skyhero h1{font-size:clamp(34px,4vw,54px)}
+ .hero.skyhero>div{width:100%;max-width:none}
+ .hero.skyhero #lead{max-width:62%}
+ body:has(.game-top){width:min(94vw,1050px,132vh)}
+ .game-top{border-top:1px solid #334761}
+ .game-top strong{color:#95e5fb}
+ body:has(.game-top) .orrery canvas{aspect-ratio:auto}
+}
+@media(max-width:760px){
+ header.skyhero,.hero.skyhero{padding:22px 17px;min-height:200px}
+ .skyhero h1{max-width:100%;font-size:clamp(33px,8vw,49px)}
+ .skyhero p,.hero.skyhero #lead{max-width:100%;font-size:15px}
+ .skyhero:before{background-size:cover;background-position:74% center}
+ .skyhero:after{background:linear-gradient(90deg,#050c1bef,#06101d45),linear-gradient(0deg,#040914ad,#04091436)}
+ .skyhero nav .action,.skyhero nav button{font-size:13px;padding:8px 10px}
+ .skycode{font-size:10px}
+ .iso{grid-template-columns:auto 1fr}
+ .tool{overflow-wrap:anywhere}
+ .filter,.tabs{gap:4px}
+ .filter button,.tabs button{padding:8px 10px;font-size:14px}
+ .bar,.addline{gap:8px 12px}
+ article.tool{padding:16px}
+ body:has(.game-top){width:94vw}
+}
+@media(prefers-reduced-motion:no-preference){
+ @view-transition{navigation:auto}
+ ::view-transition-old(root){animation:depart .15s ease-in both}
+ ::view-transition-new(root){animation:arrive .33s cubic-bezier(.2,.7,.1,1) both}
+ @keyframes depart{to{opacity:0;transform:scale(.985)}}
+ @keyframes arrive{from{opacity:0;transform:translateY(8px) scale(1.015)}}
+ article.tool,details,button,.download{transition:border-color .18s ease,background-color .18s ease}
+ article.tool:hover,details:hover{border-color:#5385a8}
+}
+input[type=file]{display:block;min-width:0;max-width:100%;width:100%}
+.skyhero .intro p{text-wrap:pretty}
+#headline{max-width:85%;text-wrap:balance}
+@media(min-width:920px){body:has(#controls) .intro p{max-width:70%;text-shadow:0 1px 5px #000}}
+@media(max-width:440px){.skyhero #headline{font-size:clamp(30px,9vw,40px);max-width:100%}}

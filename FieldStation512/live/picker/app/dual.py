@@ -5,7 +5,7 @@ import core
 from libvirt_backend import LibvirtVMManager
 ISO='ISO/DDK-FieldStation-Live-1.0-amd64.iso'
 DISK='VM/DDK-Live-Work-80.raw'
-SIZE=14057457664
+SIZE=14059763712
 WORK_UUID='@WORK_ID@'
 def require(ok,msg):
     if not ok:raise core.FieldstationError(msg)

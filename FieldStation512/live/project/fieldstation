@@ -4,6 +4,15 @@ if [ "$1" = "--autostart" ] 2>/dev/null; then
   xfconf-query -c xsettings -p /Net/ThemeName -s Adwaita-dark 2>/dev/null || true
   (
     sleep 3
+    # XFCE 4.20 uses output names for new displays. The legacy monitor0 keys
+    # in the Debian defaults do not cover them. Only touch the ephemeral session.
+    xrandr --query | awk '$2=="connected" {print $1}' | while read -r display; do
+      case "$display" in *[!a-zA-Z0-9_.-]*|'') continue ;; esac
+      for workspace in 0 1 2 3; do
+        key="/backdrop/screen0/monitor$display/workspace$workspace/last-image"
+        xfconf-query -c xfce4-desktop -p "$key" -n -t string -s /opt/fieldstation/art/galaxy.jpg || true
+      done
+    done
     xfconf-query -c xfce4-desktop -l | grep '/last-image$' | while read -r p; do
       xfconf-query -c xfce4-desktop -p "$p" -s /opt/fieldstation/art/galaxy.jpg || true
     done

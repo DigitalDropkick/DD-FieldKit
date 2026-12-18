@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import ctypes
 import http.server
+import hashlib
 import json
 import os
 import platform
@@ -140,6 +141,32 @@ def portable_local_command(drive, args):
     return command
 
 
+LIBRARY = {
+    "OPEN-TOOLS.html": "78b20adf65dd5072c9249d32997acce707c5654efc6242f62754b53723771f5a",
+    "REPAIR-DESK.html": "4faa25b8027bbe809d50cba9dfe8d8e7ee41adad6cabcec36f409cd278088327",
+    "INCIDENT.html": "fe904a88272d3b33d6a49767b15b52d0863888a405597c39f6c92fbf01437857",
+    "FIELD-ATLAS.html": "0b4cb494ee2a91766250c00abf8d7e1bd664be6a2d23a8ed0101d368dab55a0c",
+    "RADIO.html": "2e4dac7582ab2d377ba370ed13078d0e4d3b3577601dc675a6fc63524fb99afc",
+    "SCOPE.html": "43478c38c8cbf6d2e51c1cfb3fbf6c7d16432f42ce5b5e6c518c35e4ddd98bb4",
+    "NIGHT-SHIFT.html": "08c6011022b3aeffd39aeb1c38aa2a23549cdd92b0bda9559efdd6d40d1b2ded",
+    "ARCADE.html": "aeea18bb2b61b3ab692c535fe8d73f1adbf1b298ec8fd8874d3389e1317f4f98"
+}  # Generated from the offline page bundle by tools/celestial.py.
+
+
+def open_station(drive, page):
+    # No arbitrary paths, URI handlers, server-side file access or client-supplied URLs.
+    if not isinstance(page, str) or page not in LIBRARY:
+        raise FieldstationError("Unknown library page.")
+    root = Path(drive).resolve(strict=True)
+    file = root / page
+    if file.is_symlink() or not file.is_file() or file.stat().st_size > 12 * 1024**2:
+        raise FieldstationError("Check the local library.")
+    if hashlib.sha256(file.read_bytes()).hexdigest() != LIBRARY[page]:
+        raise FieldstationError("Library page differs from the installed build.")
+    if not webbrowser.open(file.as_uri(), new=2):
+        raise FieldstationError("Open this page directly on the TUF.")
+
+
 class LauncherServer(http.server.ThreadingHTTPServer):
     daemon_threads = True
 
@@ -216,7 +243,12 @@ class LauncherHandler(http.server.BaseHTTPRequestHandler):
             self.server.last_activity = time.monotonic()
             action = self.path[len(self.server.prefix):]
             manager = self.server.manager
-            if action == "start":
+            if action == "library":
+                if not isinstance(body, dict) or set(body) != {"page"}:
+                    raise FieldstationError("Choose a library page.")
+                open_station(manager.drive, body["page"])
+                result = {"opened": True}
+            elif action == "start":
                 result = manager.start(body.get("ram_mib"), body.get("vcpus"), body.get("mode"),
                                        allow_emulation=body.get("allow_emulation") is True,
                                        remember=body.get("remember") is True)

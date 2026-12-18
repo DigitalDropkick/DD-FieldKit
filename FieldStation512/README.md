@@ -2,6 +2,16 @@
 
 Private recovery edition · December 18, 2026
 
+## Celestial edition
+
+Choose **Star map** from the local Acer picker or any of the eight library pages. Hover, tab or use the left and right arrows to explore. Selecting a planet opens its destination. In the Live console the same map points to the eight diagnostics panels. **Return** or Escape dismisses the map. The direct controls are always available.
+
+**Observatory** offers four illustrated instruments. **Gravity** runs a separate dust simulation. Drag to rotate, or focus its canvas and use the arrow keys. Adjust the mass or pause and reset. These interactions run locally, before any VM starts. The Acer picker can ask the host browser to open one of eight checked HTML pages. It accepts only the exact file names and SHA-256 values in the installed picker. No drive files are served by HTTP.
+
+For the Ubuntu wallpaper, copy `fieldstation/vesper.jpg` from the DDK_FIELDSTATION optical disc to Pictures inside Ubuntu and choose it in desktop settings. Live applies Pelagos in the temporary Xfce session. The two persistent volumes keep their existing identities and contents.
+
+See [the artwork and build guide](celestial/README.md) and [original prompts](celestial/PROMPTS.md).
+
 ## On the bench
 
 Open **OPEN-TOOLS.html** for Windows or Mac. **REPAIR-DESK.html** opens on guides. An enrolled desktop watcher opens the local page when the drive mounts. Refresh any previous watcher using the matching instructions in Tools/AutoOpen. Unknown hosts need a manual launch. Use a disposable, verified copy of the relevant tools on an untrusted machine. Keep this drive off suspect hosts once it holds private accounts.
@@ -60,6 +70,7 @@ python3 -B tools/bind.py "$VENTOY" "$PRIVATE_BUILD"
 cd "$PRIVATE_BUILD"
 python3 -B tools/prepare.py "$LIBRARY"
 python3 -B tools/library.py
+python3 -B tools/celestial.py
 python3 -B live/project/build.py trial "$NEW_ISO" full
 ```
 

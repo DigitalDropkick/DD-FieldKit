@@ -604,8 +604,8 @@
   {
     "name": "DDK-FieldStation-Live-1.0-amd64.iso",
     "group": "Live",
-    "size": 14057457664,
-    "sha256": "ca4f25e39840d36ea2382cb5ba4866b2b7d89b4857a59a1f7a7613812f15c9ba",
+    "size": 14059763712,
+    "sha256": "d62c7f9ab4902230017e1d0565b99652cf92371542a3464ef926e044d9302725",
     "title": "DDK FieldStation | Live + Atlas and Ubuntu VM",
     "url": "FieldStation512/live/project/build.py",
     "provenance": "Local build from verified Debian Xfce Live + Qwen3 + Atlas",

@@ -1,0 +1,141 @@
+/* Offline chart frame. No external fonts or network requests. */
+:root{--ice:#8beaf4;--paper:#f4f8ff;--dim:#b3c5da;--line:#283950;--void:#040913;--amber:#ffbd8b;
+ --horizon:url(data:image/jpeg;base64,@horizon@);--pelagos:url(data:image/jpeg;base64,@pelagos@);
+ --vesper:url(data:image/jpeg;base64,@vesper@);--bridge:url(data:image/jpeg;base64,@bridge@)}
+.skybar,.skybar *,.orrery,.orrery *{box-sizing:border-box}
+.skybar{margin:0 auto;max-width:1240px;padding:0 6px;display:flex;align-items:center;gap:16px 26px;min-height:74px;font:500 14px/1.3 system-ui,sans-serif;color:var(--paper)}
+.skybar .identity,.orrery .identity{display:flex;align-items:center;gap:9px;white-space:nowrap;color:var(--paper);text-decoration:none;font:750 20px/1.1 system-ui;letter-spacing:-.055em}
+.identity img{width:48px;height:48px;filter:drop-shadow(0 0 10px #98faff30)}
+.identity em,.skycode,.plate-id,.orrery small,.skytune{font:600 11px/1.45 ui-monospace,'Cascadia Mono',Consolas,monospace;letter-spacing:.16em;text-transform:uppercase}
+.identity em{color:var(--ice);display:block;font-size:9px;letter-spacing:.21em;margin-top:4px}
+.skybar .routes{display:flex;flex:1;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 clamp(12px,1.4vw,24px);padding:0;margin:0}
+.skybar .routes a{color:#bdcce0;font-size:14px;display:inline-flex;align-items:center;min-height:40px;white-space:nowrap;text-decoration:none;border-bottom:2px solid transparent}
+.skybar .routes a[aria-current=page]{border-color:#9cf3fa;color:#a9f7ff}
+.skybar .routes a:hover{color:white;border-color:var(--amber)}
+.skybar button.skyview,.orrery button{margin:0;display:inline-flex;align-items:center;justify-content:center;gap:9px;color:#d6edff;border:1px solid #8eb5de55;background:#0b1526ce;border-radius:50px;padding:10px 16px;font:600 13px/1.35 system-ui;cursor:pointer;text-transform:none;letter-spacing:.01em}
+.skybar button.skyview{margin-left:auto;white-space:nowrap}
+.skyview svg{width:19px;height:19px;color:var(--ice)}
+.skybar .skyview:hover,.orrery button:hover{background:#1b3349;border-color:var(--ice)}
+.skyhero{position:relative;isolation:isolate;overflow:hidden;--sky:var(--horizon);background:#061021}
+.skyhero::before,.skyhero::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1}
+.skyhero::before{background:var(--sky) no-repeat right 48% / auto 153%}
+.skyhero::after{background:linear-gradient(90deg,#060d1a 2%,#060d1adb 31%,#060d1a00 72%),linear-gradient(0deg,#0208158c,transparent 26%)}
+.skycode{display:flex;align-items:center;gap:11px;color:var(--ice)}
+.skycode:before{content:"";height:2px;width:29px;background:var(--ice);box-shadow:0 0 11px #50daef96}
+.plate-id{color:#effaff;display:flex;gap:10px;align-items:center;position:absolute;bottom:18px;right:23px;font-size:10px;letter-spacing:.17em;text-shadow:0 1px 4px #000}
+.plate-id:before{content:"";background:repeating-linear-gradient(90deg,#e9faffae 0 1px,transparent 1px 5px);width:42px;height:7px}
+.chart-lines{position:absolute;top:0;bottom:0;right:0;height:100%;width:auto;pointer-events:none;z-index:-1;overflow:visible}
+.orrery{color:var(--paper);padding:0;inset:0;position:fixed;background:#02060d;border:0;max-width:none;max-height:none;width:100%;height:100%;overscroll-behavior:contain;color-scheme:dark}
+.orrery:not([open]){display:none}.orrery::backdrop{background:#01050c}
+html:has(.orrery[open]){overflow:hidden}
+.orrery .starplate{position:absolute;inset:0;overflow:hidden;background-image:var(--plate);background-size:cover;background-position:70% center}
+.orrery .starplate:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#01050ce6,#010611a6 29%,transparent 64%),linear-gradient(0deg,#010610d9,transparent 29%,transparent 83%,#01071390)}
+.orrery .star-map{display:flex;flex-direction:column;justify-content:space-between;position:relative;min-height:100%;gap:40px;padding:clamp(20px,4vw,62px);font:16px/1.55 system-ui;color:#dae7fa}
+.orrery .skyrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.orrery .skytext{width:min(410px,46%);text-shadow:0 1px 7px #030914}
+.orrery h2{font:740 clamp(42px,6vw,96px)/1 system-ui;color:white;margin:10px 0 18px;letter-spacing:-.06em}
+.orrery small{color:var(--ice)}.orrery p{font:inherit;color:inherit;margin:0 0 20px}
+.orrery output{font:600 18px/1.4 ui-monospace,monospace;color:#ffdbad;display:block}
+.orrery label{display:block;margin:20px 0 10px;font-size:14px}
+.orrery input[type=range]{padding:0;display:block;width:100%;margin:10px 0 14px;accent-color:var(--ice);cursor:pointer}
+.orrery .skytune{letter-spacing:.07em;color:#bddeef;font-size:12px}
+.orrery .skynext{display:flex;gap:10px}
+.orrery button{min-height:44px}
+.orrery .skyplain{padding:8px;border:0;border-radius:0;border-bottom:2px solid transparent;color:#c4d5e6;background:#02081466}
+.orrery .skyplain[aria-current=true]{color:white;border-color:var(--ice)}
+.skybar :focus-visible,.orrery :focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+@media(min-width:761px) and (prefers-reduced-motion:no-preference){
+ .skyhero:before{animation:rise 3.7s cubic-bezier(.2,.75,.3,1)}
+ .chart-lines .trace{stroke-dasharray:1500;animation:trace 3.9s ease-out}
+ .orrery[open] .starplate{animation:rise 4.5s ease-out}
+ @keyframes rise{from{transform:scale(1.045);opacity:.65}to{transform:scale(1);opacity:1}}
+ @keyframes trace{from{stroke-dashoffset:1500}to{stroke-dashoffset:0}}
+}
+@media(max-width:1020px){
+ .skybar{flex-wrap:wrap;gap:0 12px;padding:10px 0}.skybar .routes{order:3;flex-basis:100%;gap:0 18px}.skybar .routes a{font-size:13px;min-height:36px}
+}
+@media(max-width:760px){
+ .skybar .identity{font-size:17px;gap:5px}.identity img{width:39px;height:39px}
+ .skybar button.skyview{padding:8px 10px;font-size:12px}.skybar .routes{gap:0 14px;margin-top:7px}
+ .skyhero::before{background-size:auto 120%;background-position:75% 48%}
+ .skyhero::after{background:linear-gradient(90deg,#050b1aec,#050b1a3b),linear-gradient(0deg,#030a17be,transparent)}
+ .chart-lines,.plate-id{display:none}
+ .orrery .skytext{width:100%;padding-top:25vh}.orrery .starplate{height:58vh;background-position:78% center}
+ .orrery .starplate:after{background:linear-gradient(0deg,#02060d 0,#02060df5 16%,transparent 62%,#02060d99 100%)}
+ .orrery .star-map{gap:15px}.orrery .skyplain{font-size:12px;padding:7px 4px}.orrery .skyrow{gap:6px}
+}
+@media(max-width:374px){.skyview svg{display:none}.identity em{letter-spacing:.12em}.skybar button.skyview{padding:8px}.orrery .identity{font-size:16px}}
+@media print{.skybar,.plate-id,.chart-lines,.orrery,.skyhero:before,.skyhero:after{display:none!important}}
+
+.orrery [hidden],button.skyview[hidden]{display:none!important}
+.orrery .star-map{padding:clamp(16px,3vw,54px) clamp(16px,5vw,92px);gap:24px}
+.orrery .charttabs{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.orrery .charttabs button{font:600 14px/1.2 system-ui;padding-inline:14px}
+.orrery .mapscene{display:grid;grid-template-columns:32fr 66fr;gap:2%;align-items:center}
+.orrery.chart .starplate{height:100%;background-position:74% center}
+.orrery.chart .starplate:after{background:linear-gradient(90deg,#01050df5,#03081988 48%,#09102a40),linear-gradient(0deg,#020615d9,transparent 25%,transparent 75%,#020614cc)}
+.orrery .orbits{position:relative;width:100%;max-width:min(92vh,940px);aspect-ratio:720/560;margin:auto}
+.orrery .orbits svg{display:block;position:absolute;width:100%;height:100%;inset:0;overflow:visible;pointer-events:none}
+.orrery .planet{position:absolute;display:flex;flex-flow:column;transform:translate(-50%,-50%);background:none;border:0;gap:9px;padding:0;max-width:none;border-radius:6px}
+.orrery .planet:hover{background:none}
+.orrery .planet i{position:relative;display:block;width:var(--d);height:var(--d);background:radial-gradient(circle at 28% 24%,#fff,var(--c) 20%,#0d1b30 65%,#020817 88%);box-shadow:0 0 22px var(--c),inset -2px -2px 3px #000b;border-radius:50%}
+.orrery .planet:nth-of-type(3n) i:after{content:"";position:absolute;inset:35% -46%;border:1px solid var(--c);border-radius:50%;transform:rotate(-23deg)}
+.orrery .planet span{white-space:nowrap;display:block;background:#040c1bef;border:1px solid #8eabcf50;border-radius:5px;padding:5px 10px;font-size:14px}
+.orrery .planet[aria-current=true] span{background:var(--c);color:#050c16}
+.orrery .planet[aria-current=true] i:before{content:"";position:absolute;inset:-10px;border:1px dashed var(--c);border-radius:50%}
+.orrery .destination{padding:12px 0;max-width:450px}
+.orrery .destination h2{font:720 clamp(40px,5vw,78px)/1 system-ui;letter-spacing:-.055em;overflow-wrap:anywhere}
+.orrery .destination small{color:var(--c)}.orrery .destination button{background:var(--c);color:#071122;padding:14px 23px;font-size:15px;white-space:normal}
+.arrival{margin-top:12px;font-size:14px;color:#fff}
+.orrery .skytext canvas{display:block;width:100%;height:auto;border:1px solid #637d9d6b;background:#040a17aa;border-radius:12px}
+@media(prefers-reduced-motion:no-preference){
+ .orrery .planet i{transition:transform .38s}
+ .orrery .planet:hover i{transform:scale(1.2)}
+ .orrery .course{animation:orbitline 4s linear}
+ @keyframes orbitline{to{stroke-dashoffset:-90}}
+}
+@media(max-width:920px),(max-aspect-ratio:1/1){
+ .orrery .mapscene{display:flex;flex-direction:column-reverse;align-items:stretch;gap:15px}
+ .orrery .destination{max-width:100%}.orrery .destination p{margin:0 0 10px}
+ .orrery .orbits{max-width:560px}.orrery .star-map{gap:15px}
+ .orrery .destination h2{margin:6px 0 12px;font-size:34px}
+ .orrery .planet i{width:calc(.75 * var(--d));height:calc(.75 * var(--d))}
+}
+@media(max-width:550px){
+ .orrery .star-map{padding:17px 11px}.orrery .planet span{font-size:11px;padding:4px 5px}
+ .orrery .charttabs button{font-size:12px;padding:5px}.orrery .planet{gap:6px}
+ .orrery .orbits{max-width:95%}.orrery .skyfoot{justify-content:center}
+ .orrery .planet i{width:17px;height:17px}.orrery .planet[aria-current=true] i:before{inset:-5px}
+ .orrery .destination,.orrery .skytext{padding-inline:8px}
+ .orrery [data-close]{padding:7px 9px}
+}
+
+@media(min-width:761px){
+ .skyhero:before{left:auto;width:min(100%,840px);mask-image:linear-gradient(90deg,transparent 0%,#000 38%)}
+ .skyhero:before{background-size:100% auto!important}
+}
+.orrery .skyplain:hover{background:#1b33497a}
+.orrery button.planet,.orrery button.skyplain{touch-action:manipulation}
+.orrery .star-map small{display:block}
+
+.orrery .gravity{display:grid;align-items:center;gap:20px;grid-template-columns:34fr 66fr}
+.orrery .gravity canvas{display:block;width:100%;max-height:68vh;aspect-ratio:680/510;object-fit:contain;background:transparent;cursor:grab;touch-action:none;border:0}
+.orrery .gravity canvas:active{cursor:grabbing}
+.orrery.gravity-mode .starplate{background-image:radial-gradient(ellipse at 68% 43%,#172649c9,#05071bec 70%),var(--bridge)}
+.orrery .gravity h2{font-size:clamp(38px,5vw,68px)}
+.orrery .gravity output{display:inline;margin-left:10px}
+.orrery .gravity .skytune{margin-top:1.25em}
+.orrery .skyfoot .skytune{max-width:42ch}
+.orrery .star-map button{letter-spacing:0}
+@media(max-width:920px){
+ .orrery .gravity{display:flex;flex-direction:column-reverse;gap:0}
+ .orrery .gravity canvas{max-height:42vh}
+ .orrery .gravity p{font-size:14px}
+ .orrery .gravity h2{font-size:36px}
+ .orrery .gravity{padding:0 12px}
+}
+@media(max-width:495px){
+ .orrery .star-map .charttabs button{font-size:12px;padding-inline:4px}
+ .orrery .star-map .skyrow{gap:3px}
+ .orrery [data-close]{padding:6px;font-size:12px}
+}

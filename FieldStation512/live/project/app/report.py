@@ -38,11 +38,15 @@ def render(before,after):
     esc=html.escape
     snap=base64.b64encode(json.dumps(after,separators=(',',':')).encode()).decode()
     title='Before and after' if before else 'Bench inspection'
+    mark=base64.b64encode((Path(__file__).resolve().parent.parent/'art/orbit.png').read_bytes()).decode()
     result=f"""<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data:;style-src 'unsafe-inline'">
 <title>Digital Dropkick | {title}</title><style>body{{font:15px/1.5 system-ui;max-width:980px;padding:4%;margin:auto;color:#172442}}header{{border-top:6px solid #6952ae;padding-top:16px}}b{{color:#513b9d}}h1{{margin:.3em 0}}
-table{{width:100%;border-collapse:collapse}}td,th{{text-align:left;padding:9px;overflow-wrap:anywhere;border-bottom:1px solid #c2c9d8;vertical-align:top}}th{{color:#312363}}td:first-child{{font-weight:600;width:28%}}tr{{break-inside:avoid}}.changed{{background:#e9f2fe}}p{{color:#435069}}@media print{{body{{padding:0;font-size:11px}}}}</style>
-<header><b>DIGITAL DROPKICK &nbsp; / &nbsp; FIELDSTATION LIVE 1.0</b><h1>{title}</h1>
+table{{width:100%;border-collapse:collapse}}td,th{{text-align:left;padding:9px;overflow-wrap:anywhere;border-bottom:1px solid #c2c9d8;vertical-align:top}}th{{color:#312363}}td:first-child{{font-weight:600;width:28%}}tr{{break-inside:avoid}}.changed{{background:#e9f2fe}}p{{color:#435069}}@media print{{body{{padding:0;font-size:11px}}}}
+header img{{width:44px;vertical-align:middle;margin-right:10px}}
+@media screen{{html{{background:#050a15}}body{{color:#e7f3ff}}header{{padding:24px;border:1px solid #355678;background:radial-gradient(ellipse at 100% -35%,#72436c,transparent 62%),linear-gradient(133deg,#132946,#0c1223);border-radius:16px}}th,b{{color:#89ecec}}td,th{{border-color:#26425c}}.changed{{background:#193458}}p{{color:#b8cbe0}}table{{margin-top:22px}}}}
+</style>
+<header><img alt="" src="data:image/png;base64,{mark}"><b>DIGITAL DROPKICK &nbsp; / &nbsp; FIELDSTATION LIVE 1.0</b><h1>{title}</h1>
 <p>Live Debian session on the tested PC. Review the drive models and capacities when comparing sessions. Device names may change. Observations alone cannot certify hardware health.</p></header>
 <table><thead><tr><th>Reading</th>{'<th>Before</th>' if before else ''}<th>{'After' if before else 'Observed'}</th></tr></thead><tbody>"""
     for k in dict.fromkeys([*(before or {}),*after]):

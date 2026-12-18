@@ -9,7 +9,12 @@ def main():
         if set(path.relative_to(root).parts)&{'build','work','bundle','__pycache__'}:continue
         ast.parse(path.read_text(),str(path))
         sources+=1
+    from celestial import picker,stations
+    require((root/'live/picker/app/ui.html').read_text()==picker(),'Regenerate the picker with tools/celestial.py')
+    code=ast.parse((root/'live/picker/app/fieldstation.py').read_text())
+    pins=next(ast.literal_eval(node.value) for node in code.body if isinstance(node,ast.Assign) and any(getattr(x,'id',None)=='LIBRARY' for x in node.targets))
     shared=manifest(root/'catalog/shared.sha256')
+    require(pins=={s['file']+'.html':shared[s['file']+'.html'] for s in stations},'Library hashes differ from picker')
     extra=manifest(root/'catalog/drive-extra.sha256')
     data=json.loads((root/'catalog/additions.json').read_text())
     seen=set()

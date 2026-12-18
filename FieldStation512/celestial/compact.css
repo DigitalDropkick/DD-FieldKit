@@ -1,0 +1,8 @@
+.signature{font:700 17px/1.3 system-ui;display:flex;align-items:center;gap:12px;margin-bottom:17px}
+@media screen{body{color:#f2f6ff;background:radial-gradient(ellipse at 80% 0,#19304b,transparent 34rem),#050b16;color-scheme:dark}
+.signature{border-bottom:1px solid #4d647c;padding:0 0 14px}
+section,article{border-color:#344964;background:#0c182a;border-radius:14px}
+button[aria-pressed=true]{color:#0a1b25;background:#92edfa}
+h1{color:#f5f7ff;font-weight:700}
+.signature img{filter:drop-shadow(0 0 14px #6dafff40)}}
+@media print{.signature img{width:32px;height:32px}}

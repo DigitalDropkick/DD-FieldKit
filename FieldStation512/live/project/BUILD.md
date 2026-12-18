@@ -59,3 +59,12 @@ Tailscale tarball, gocryptfs package and offline model weights. The ZIP
 preserves the matched picker and Live source. It omits the build cache
 and all private account state. The portable Ubuntu sign-in script runs
 only from the trusted disc inside the Ubuntu guest.
+
+## Celestial edition
+
+The private ZIP includes project/art/chart.html for an offline guest build.
+A full checkout generates it from celestial/sky.js and gravity.js instead.
+Keep the matching picker/app/ui.html and the pinned library page hashes.
+After changing pages in a checkout, run tools/library.py and then
+tools/celestial.py from FieldStation512 before preparing the enrollment.
+The star map in the guest only navigates the Live console.

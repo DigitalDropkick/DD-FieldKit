@@ -3,12 +3,12 @@ import signal
 import threading
 import gi
 gi.require_version('Gtk','3.0')
-from gi.repository import Gtk, Gdk, GLib
+from gi.repository import Gtk, Gdk, GLib, GdkPixbuf
 
 def launch(lab):
     style=Gtk.CssProvider()
     style.load_from_data(('''
-    window { background:#090d1f; color:#f8f7ff; font:15px Sans; }
+    window { background:#060d19; color:#f8f7ff; font:15px Sans; }
     #hero { background-image:linear-gradient(to right,rgba(9,13,31,0.94),rgba(9,13,31,0.18)),url("ART"); background-size:cover; background-position:center; }
     #title { font:bold 32px Sans; }
     #status { color:#a1f9dd; }
@@ -16,8 +16,8 @@ def launch(lab):
     #explain { color:#b6bfda; font:14px Sans; }
     button { border:1px solid #394266; background:#171e38; color:#f3f5ff; border-radius:9px; padding:9px 16px; box-shadow:none; text-shadow:none; }
     button:hover { background:#2c3658; }
-    button:checked { border-color:#9986fb; background:#32275d; }
-    #start { color:#071828; background:#77edce; font-weight:bold; }
+    button:checked { border-color:#73d7ec; background:#163348; }
+    #start { color:#071828; background:#8beaf4; font-weight:bold; }
     #start:hover { background:#affde9; }
     button:disabled,#start:disabled { opacity:.58; }
     button:focus { outline:2px solid #c7bcff; outline-offset:-3px; }
@@ -42,8 +42,11 @@ def launch(lab):
     win.add(page)
     hero=put(page,box(True))
     hero.set_name('hero')
-    group=put(hero,box(True,5))
-    group.set_border_width(24)
+    heading=put(hero,box(False,14))
+    heading.set_border_width(20)
+    mark=GdkPixbuf.Pixbuf.new_from_file_at_scale(str(lab.HERE/'orbit.png'),54,54,True)
+    put(heading,Gtk.Image.new_from_pixbuf(mark))
+    group=put(heading,box(True,5))
     text(group,'DIGITAL DROPKICK   /   FIELDSTATION','tag')
     text(group,'Live Lab','title')
     text(group,'11 temporary systems  ·  Scroll to explore')

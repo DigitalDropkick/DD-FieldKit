@@ -33,8 +33,18 @@ def make(work,project,metadata,out):
     write('etc/systemd/system/ddk-tailscale.service',(project/'ddk-tailscale.service').read_text())
     for p in (project/'app').iterdir():
         if p.suffix in ('.py','.html','.json'):copy(p,app/p.name)
+    # The optical source zip includes the compiled guest chart for stand-alone remasters.
+    chart=project/'art/chart.html'
+    if chart.exists():
+        chart_html=chart.read_text()
+    else:
+        sys.path.insert(0,str(project.parents[1]/'tools'))
+        from celestial import guest_chart
+        chart_html=guest_chart()
+    console=app/'console.html'
+    console.write_text(console.read_text().replace('<!-- GUEST_CHART -->',chart_html))
     copy(work/'radio.json.gz',app/'radio.json.gz')
-    for name in ['orbit.png','galaxy.jpg','banner.jpg']:copy(project/'art'/name,desk/'art'/name)
+    for name in ['orbit.png','galaxy.jpg','banner.jpg','vesper.jpg']:copy(project/'art'/name,desk/'art'/name)
     for f in (work/'runtime').iterdir():
         copy(f,desk/'runtime'/f.name)
         if os.access(f,os.X_OK):(desk/'runtime'/f.name).chmod(0o755)
@@ -50,6 +60,7 @@ def make(work,project,metadata,out):
     # Also install the secondary client on the optical disc for Ubuntu.
     portable=out/'fieldstation'
     for f in [app/'models.json',app/'probe.py',app/'identity.py',app/'atlas.py',app/'radio.py',app/'radio.json.gz',app/'atlas.json',project/'Assistant.py',project/'art/orbit.png']:copy(f,portable/f.name)
+    copy(project/'art/vesper.jpg',portable/'vesper.jpg')
     copy(project/'Tailnet-Ubuntu.sh',portable/'Tailnet-Ubuntu.sh')
     copy(metadata/'qwen-license',portable/'QWEN-LICENSE.txt')
     shutil.copytree(cpudir,portable/'cpu',symlinks=True)
@@ -69,6 +80,8 @@ def make(work,project,metadata,out):
     mask=base/'etc/systemd/system/smartmontools.service';mask.parent.mkdir(exist_ok=True,parents=True);mask.symlink_to('/dev/null')
     xf='usr/share/desktop-base/profiles/xdg-config/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml'
     xml=subprocess.check_output(['unsquashfs','-cat',str(work/'root.sq'),xf],text=True).replace('/usr/share/images/desktop-base/default','/opt/fieldstation/art/galaxy.jpg')
+    # New XFCE outputs default to the packaged backdrop before per-workspace keys exist.
+    copy(project/'art/galaxy.jpg',base/'usr/share/backgrounds/xfce/xfce-blue.jpg')
     write(xf,xml)
     write('etc/xdg/xfce4/xfconf/xfce-perchannel-xml/xfce4-desktop.xml',xml)
     subprocess.run(['mksquashfs',str(base),str(out/'zz-fieldstation.squashfs'),'-all-root','-comp','zstd','-Xcompression-level','8','-noappend','-no-progress','-processors','3'],check=True)
