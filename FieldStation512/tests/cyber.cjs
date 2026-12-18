@@ -5,6 +5,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  try{
   const p=await b.newPage({offline:true,viewport:{width:1160,height:800}}),errors=[]
   p.setDefaultTimeout(5000)
+  p.setDefaultNavigationTimeout(90000) // Allow a cold NAS read. Keep action checks at five seconds.
   p.on('pageerror',e=>errors.push(e.message));p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push('Network request')})
   p.on('dialog',d=>d.accept())
   const click=s=>p.locator(s).click(),read=s=>p.locator(s).innerText(),pick=(s,v)=>p.selectOption(s,v)

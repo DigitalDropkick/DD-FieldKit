@@ -142,14 +142,14 @@ def portable_local_command(drive, args):
 
 
 LIBRARY = {
-    "OPEN-TOOLS.html": "78b20adf65dd5072c9249d32997acce707c5654efc6242f62754b53723771f5a",
-    "REPAIR-DESK.html": "4faa25b8027bbe809d50cba9dfe8d8e7ee41adad6cabcec36f409cd278088327",
-    "INCIDENT.html": "fe904a88272d3b33d6a49767b15b52d0863888a405597c39f6c92fbf01437857",
-    "FIELD-ATLAS.html": "0b4cb494ee2a91766250c00abf8d7e1bd664be6a2d23a8ed0101d368dab55a0c",
-    "RADIO.html": "2e4dac7582ab2d377ba370ed13078d0e4d3b3577601dc675a6fc63524fb99afc",
-    "SCOPE.html": "43478c38c8cbf6d2e51c1cfb3fbf6c7d16432f42ce5b5e6c518c35e4ddd98bb4",
-    "NIGHT-SHIFT.html": "08c6011022b3aeffd39aeb1c38aa2a23549cdd92b0bda9559efdd6d40d1b2ded",
-    "ARCADE.html": "aeea18bb2b61b3ab692c535fe8d73f1adbf1b298ec8fd8874d3389e1317f4f98"
+    "OPEN-TOOLS.html": "08120af1df21b3cdf9f266d3def0f52c81dada661c8f6ded890394171ed7d684",
+    "REPAIR-DESK.html": "0a22b7df8b7465906e7760225c9ef4a798bd228eef7dc22bd8b005f21e5ac50b",
+    "INCIDENT.html": "471b0f6638e823c15c283ccc542150df79b5abe869ab553bd5ccbb4cdd4493a1",
+    "FIELD-ATLAS.html": "1604e5ae3064a460ea93d74aec9929fa1e0f6ab71b7a4af74ab490b7bfdd3767",
+    "RADIO.html": "9707ffb3a37d32a0c719cac2ae5bbe2ee7638573d32d2d56784af2d44a6cf19b",
+    "SCOPE.html": "d867083adb1f9e6a07aa8ce5696a07e4ea6e45925b14b96da90d4eb45c46be21",
+    "NIGHT-SHIFT.html": "3bfb9a50073ecab4bbd7bcdb425b06e13dc731be31a7cfac65e4ea35845d16d1",
+    "ARCADE.html": "d0b85d32b7636ccd17128b8c3c3e47c14dfb7d9d18b30abcb1140ac05cd73c05"
 }  # Generated from the offline page bundle by tools/celestial.py.
 
 

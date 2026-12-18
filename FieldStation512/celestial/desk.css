@@ -64,11 +64,9 @@
  body:has(.game-top){width:94vw}
 }
 @media(prefers-reduced-motion:no-preference){
- @view-transition{navigation:auto}
- ::view-transition-old(root){animation:depart .15s ease-in both}
- ::view-transition-new(root){animation:arrive .33s cubic-bezier(.2,.7,.1,1) both}
- @keyframes depart{to{opacity:0;transform:scale(.985)}}
- @keyframes arrive{from{opacity:0;transform:translateY(8px) scale(1.015)}}
+ /* Page-local entry works even when a file takes seconds to arrive from the NAS. */
+ .skyhero .intro,.hero.skyhero>div,.game-top strong{animation:arrive .36s cubic-bezier(.2,.7,.1,1) both}
+ @keyframes arrive{from{opacity:.5;transform:translateY(8px)}}
  article.tool,details,button,.download{transition:border-color .18s ease,background-color .18s ease}
  article.tool:hover,details:hover{border-color:#5385a8}
 }
