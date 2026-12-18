@@ -1,0 +1,55 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Field Atlas • Digital Dropkick</title><style>@CSS@</style>
+<header><span class="tag">Digital Dropkick &nbsp; / &nbsp; 512 &nbsp; • &nbsp; Offline edition</span><h1>Field Atlas</h1><p>Look up a repair, test the bench or take a radio into the field. Everything here opens from this drive or the mounted NAS.</p>
+<nav><a class="action primary" href="INCIDENT.html">Cyber</a><a class="action primary" href="RADIO.html">Radio desk</a><a class="action" href="SCOPE.html">Signal viewer</a><a class="action" href="NIGHT-SHIFT.html">Bench tests</a><a class="action" href="OPEN-TOOLS.html">Host tools</a><a class="action" href="REPAIR-DESK.html">Guides &amp; 41 ISOs</a><a class="action" href="ARCADE.html">Arcade</a></nav></header>
+<section><span class="tag">Quick start / No internet</span>
+<h2>Search inside the manuals</h2><p>Open Local assistant in FieldStation Live or the assistant on the prepared Acer. On Ubuntu open the DDK_FIELDSTATION disc, then <b>fieldstation</b>. Run <code>python3 -B Assistant.py</code>. If books are absent, open DDK_ATLAS in Files. Use <code>/books</code> to check availability.</p>
+<div class="grid"><article><h3>Get the article immediately</h3><code>/find @ifixit iPhone screen</code><code>/find @mesh range test</code><code>/find @wx Scott KY</code><p>Open any reference with <code>/read book:number</code>. These commands skip generation and work with limited RAM.</p></article>
+<article><h3>Ask a local model</h3><code>/ask @field How do I check the roof node?</code><p>Normal repair questions also search likely collections. Confirm the appended sources and equipment version. Use <code>/plain</code> before a question to bypass search. Keep private data out.</p></article>
+<article><h3>Read on a PC or Mac</h3><p>Open a compatible Kiwix reader and choose a .zim in <b>Tools/Atlas/Books</b>. Use Radio desk directly for the radio manuals. No browser extension needed.</p><button onclick="filter('Readers')">Show readers</button></article></div></section>
+<details><summary>Service call calculators • Subnets, camera retention and power</summary>
+<div class="mini"><label>IPv4 address / prefix<input id="ip" value="192.168.10.53/26"></label><label>Camera count<input type="number" id="count" value="4"></label><label>Mbps per camera<input type="number" id="rate" value="4"></label><label>Usable storage (TB)<input type="number" id="tb" value="4"></label><label>Rated watts per camera<input type="number" id="watts" value="12"></label></div>
+<div class="result" id="net"></div><div class="result" id="retention"></div><p>Estimates use decimal storage and continuous recording. Check actual variable bitrate, filesystem overhead, nighttime IR draw, startup peaks, per-port PoE limits and switch budget separately.</p></details>
+<details><summary>Start a job or add a tool</summary><p>Confirm permission and the recovery key situation before a change. If a disk is unstable, stop and plan recovery first. Use a separate protected destination for customer files. Only open this private kit on trusted hardware. Use a clean transfer copy on an unknown computer.</p>
+<p>For Windows or Mac additions, follow <a href="My-Tools/READ-ME.txt">My-Tools</a>. From Debian copy your package to the matching My-Tools subfolder, then use <a href="My-Tools/Refresh.html">Refresh</a> and reload Host tools. The NAS and portable copies are separate.</p><p>For guests and direct boot read <a href="Tools/FieldStation/FIELDSTATION.txt">FieldStation instructions</a>. Choose a live or try option for a temporary system. Installer and imaging tools can erase disks.</p></details>
+<h2 id="shelf" style="margin-top:2rem">Expansion library</h2><p>Filter by name, platform, task or archive ID. Full article search runs in the assistant, Kiwix or Radio desk. Software may require host drivers, libraries or installation rights.</p>
+<div class="bar"><input id="q" type="search" placeholder="Search this list, e.g. scanner, OpenWrt, SDR…" aria-label="Filter additions"><select id="os" aria-label="Platform"><option value="">Any platform</option><option>Windows</option><option>Mac</option><option>Linux</option><option>Android</option></select></div><div id="filters" class="bar"></div><p role="status" id="summary"></p>
+<div id="cards" class="grid"></div><footer>Digital Dropkick • 18 Dec 2026 &nbsp; / &nbsp; <a href="SHA256SUMS">Private library hashes</a> &nbsp; / &nbsp; <a href="ISO-CATALOG.tsv">ISO catalog</a> &nbsp; / &nbsp; <a href="#shelf">Back to search</a></footer>
+<script type="application/json" id="data">@DATA@</script><script>
+const el=id=>document.getElementById(id),items=JSON.parse(el('data').textContent).filter(x=>!['Pack','Live','Tool'].includes(x.group)),q=el('q'),os=el('os');let area='All';
+function math(){
+ const [c,b,t,w]=['count','rate','tb','watts'].map(k=>Number(el(k).value));
+ el('retention').textContent=[c,b,t,w].every(v=>v>0&&Number.isFinite(v))&&Number.isInteger(c)?(c*b).toFixed(1)+' Mbps · '+(c*b*10.8).toFixed(1)+' GB/day · '+(1000*t/(c*b*10.8)).toFixed(1)+' days · '+(w*c).toFixed(1)+' W camera load':'Enter positive quantities and a whole camera count.';
+ let m=el('ip').value.trim().match(/^(\d{1,3}\.){3}\d{1,3}\/\d{1,2}$/),[a,p]=el('ip').value.trim().split('/'),parts=a.split('.').map(Number);
+ if(!m||p>32||parts.some(v=>v>255)){el('net').textContent='Use an IPv4 address with prefix /0 to /32.';return}
+ let ip=parts.reduce((v,x)=>v*256+x,0),size=2**(32-p),first=Math.floor(ip/size)*size,end=first+size-1;
+ const dotted=x=>[3,2,1,0].map(i=>Math.floor(x/256**i)%256).join('.');
+ el('net').textContent='Network '+dotted(first)+' · Mask '+dotted(2**32-size)+(p==32?' · Single address':p==31?' · Point-to-point pair ending '+dotted(end):' · Broadcast '+dotted(end)+' · '+(size-2).toLocaleString()+' usable, '+dotted(first+1)+' – '+dotted(end-1))
+}
+document.querySelectorAll('.mini input').forEach(t=>t.oninput=math);math();
+function render(){
+ const terms=q.value.toLowerCase().trim().split(/\s+/),cards=el('cards');cards.replaceChildren();
+ for(const b of el('filters').children)b.setAttribute('aria-pressed',String(b.dataset.filter===area));
+ let size=0;
+ for(let x of items){
+  const book=x.group==='Books',radio=x.category==='Radio',group=['ISO','Readers','Books'].includes(x.group)?x.group:'Software';
+  if(area!=='All'&&!(area==='Incident'?x.category==='Incident':area==='Radio'?radio:area===group))continue;
+  if(os.value&&!book&&!x.group.startsWith(os.value)&&!(x.group==='Readers'&&x.title.includes(os.value))&&!['Radio','Definitions'].includes(x.group))continue;
+  if(!terms.every(t=>[x.title,x.group,x.path,x.key,x.category].join(' ').toLowerCase().includes(t)))continue;
+  let a=document.createElement('article'),add=(tag,t)=>{let n=document.createElement(tag);n.textContent=t;a.append(n);return n};
+  const [title,hint]=x.title.split(' | ');
+  add('small',x.group+' / '+(x.size>=1073741824?(x.size/2**30).toFixed(2)+' GiB':(x.size/2**20).toFixed(1)+' MiB'));add('h3',title);
+  if(book)add('code','/find @'+x.key+' search terms');
+  add('p',book?'Choose this ZIM in Kiwix or type its archive ID in the offline assistant.':hint||'Verify platform compatibility before opening.');
+  add('small',x.path);
+  const link=add('a',book?'Save archive':group==='ISO'?'Save image':'Save package');link.href=x.path;link.download=x.name;link.className='action';
+  cards.append(a);size+=x.size
+ }
+ el('summary').textContent=cards.childElementCount+' results · '+(size/2**30).toFixed(2)+' GiB'
+}
+function filter(v){area=v;q.value=os.value='';render();el('shelf').scrollIntoView()}
+for(const [id,label] of Object.entries({All:'All',Books:'52 books',Readers:'Kiwix readers',Radio:'Radio',Incident:'Cyber',Software:'Software',ISO:'New boots'})){
+ let b=document.createElement('button');b.dataset.filter=id;b.textContent=label;b.onclick=()=>filter(id);el('filters').append(b)
+}
+q.oninput=os.onchange=render;function route(){if(location.hash==='#incident')filter('Incident');else if(location.hash==='#radio')filter('Radio');else render()}route();addEventListener('hashchange',route)
+</script></html>

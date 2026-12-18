@@ -1,0 +1,314 @@
+{
+  "3dprinting": {
+    "digest": "97be8fa0145f9940dc40da7faea17f99aa8f88fc9d0b7d675249aa83c9ded378",
+    "name": "3dprinting.stackexchange.com_en_all_2026-10.zim",
+    "size": 120337699,
+    "title": "3D Printing"
+  },
+  "android": {
+    "digest": "33ee7b1b3a08328c0700ba5518ab8c73588d41e7e4629c886f32357fbc826342",
+    "name": "android.stackexchange.com_en_all_2026-10.zim",
+    "size": 412511918,
+    "title": "Android"
+  },
+  "apple": {
+    "digest": "ea6901c9c79ff37d46b2b1bad68b7ff79db1c8b024967b6505e8e55e87a24834",
+    "name": "apple.stackexchange.com_en_all_2026-10.zim",
+    "size": 1195599014,
+    "title": "Ask Different"
+  },
+  "archlinux": {
+    "digest": "e0cabb299ce29d7a60e0a65cab4d3e14d8e60b5995daeb60b2932bbac04e505b",
+    "name": "archlinux_en_all_maxi_2026-10.zim",
+    "size": 38311014,
+    "title": "ArchWiki"
+  },
+  "arduino": {
+    "digest": "a7fb8bba8845f4c30712d587cc369c994baf120bc1e881abfb0ca8d7937d387b",
+    "name": "arduino.stackexchange.com_en_all_2026-10.zim",
+    "size": 259577739,
+    "title": "Arduino"
+  },
+  "askubuntu": {
+    "digest": "126123033e9f06b9a98461be2c57c926b9501e80cf7851ba110a57574a97d248",
+    "name": "askubuntu.com_en_all_2026-10.zim",
+    "size": 2767228112,
+    "title": "Ask Ubuntu"
+  },
+  "dev-ansible": {
+    "digest": "b5b124f507a5e27e5ee45e5480e8cb38830f066ff37b69eaa0c46ab3e666e0e4",
+    "name": "devdocs_en_ansible_2026-10.zim",
+    "size": 28163289,
+    "title": "Devdocs / Ansible"
+  },
+  "dev-apache-http-server": {
+    "digest": "e0c8bb45e9e7040cdf9ddd0d75e47aaabde1782c9cd71d6c68c17318a97b1ed5",
+    "name": "devdocs_en_apache-http-server_2026-10.zim",
+    "size": 1349431,
+    "title": "Devdocs / Apache-Http-Server"
+  },
+  "dev-astro": {
+    "digest": "82a624e1c2999d5dce062207e852eb84ae5114b4ff7ac5234397af63b777495d",
+    "name": "devdocs_en_astro_2026-10.zim",
+    "size": 2344346,
+    "title": "Devdocs / Astro"
+  },
+  "dev-bash": {
+    "digest": "ea4afb04ddf90f31363829ef9fa2485405dc05bd1fc62b4626245fe70c24735d",
+    "name": "devdocs_en_bash_2026-10.zim",
+    "size": 572117,
+    "title": "Devdocs / Bash"
+  },
+  "dev-c": {
+    "digest": "5b5c00cd83c0cbfc7e89220721afbbc15ce82210d62229ac3639a169a3352431",
+    "name": "devdocs_en_c_2026-10.zim",
+    "size": 1356873,
+    "title": "Devdocs / C"
+  },
+  "dev-cpp": {
+    "digest": "ee485e3551b3b8fcd7690126ddfd8d96a63b8c85b7bd81c6cb34a89a1a0a0179",
+    "name": "devdocs_en_cpp_2026-10.zim",
+    "size": 8048596,
+    "title": "Devdocs / Cpp"
+  },
+  "dev-css": {
+    "digest": "3f286000670d80d013d0385c580ef13b9307a2065bd3be0cf7d6cf792c00bab2",
+    "name": "devdocs_en_css_2026-10.zim",
+    "size": 2732639,
+    "title": "Devdocs / Css"
+  },
+  "dev-docker": {
+    "digest": "3deccfa4bdac936c1377aef585414636695f8d67bf75302c6d7af130a29ee76c",
+    "name": "devdocs_en_docker_2026-10.zim",
+    "size": 1782594,
+    "title": "Devdocs / Docker"
+  },
+  "dev-fastapi": {
+    "digest": "e01d42a555a67479d31fc402d277c755106a34f9935108b4af7e038e47197a4e",
+    "name": "devdocs_en_fastapi_2026-10.zim",
+    "size": 2548714,
+    "title": "Devdocs / Fastapi"
+  },
+  "dev-git": {
+    "digest": "9f458df135af723d54279b0a55cffe8428b4f6453adeeef830635a01f63f5a6a",
+    "name": "devdocs_en_git_2026-10.zim",
+    "size": 1588644,
+    "title": "Devdocs / Git"
+  },
+  "dev-go": {
+    "digest": "ce9ac3fa1b480e4707e53ecabb8b1e98764bd806cafb8d562bc15fe0e05accf8",
+    "name": "devdocs_en_go_2026-10.zim",
+    "size": 1696105,
+    "title": "Devdocs / Go"
+  },
+  "dev-html": {
+    "digest": "c0e1f40b73fd9831b48cda124e167c0847a779972afc406a27cd842edc909516",
+    "name": "devdocs_en_html_2026-10.zim",
+    "size": 1721660,
+    "title": "Devdocs / Html"
+  },
+  "dev-http": {
+    "digest": "738f2c9992d20b90757320a81d3cb9df67cc716f13f99074d3d181b1977d6551",
+    "name": "devdocs_en_http_2026-10.zim",
+    "size": 1949240,
+    "title": "Devdocs / Http"
+  },
+  "dev-javascript": {
+    "digest": "a4a70cffdc68d2c70d40ff6bd55bf42c70d2e18c2445e5b481b22d6b9495f344",
+    "name": "devdocs_en_javascript_2026-10.zim",
+    "size": 2641021,
+    "title": "Devdocs / Javascript"
+  },
+  "dev-jq": {
+    "digest": "0e9f3b476e6b4409dbfc844924e15fb95b7c0f183d49166314e029d2efd7624b",
+    "name": "devdocs_en_jq_2026-10.zim",
+    "size": 385775,
+    "title": "Devdocs / Jq"
+  },
+  "dev-kubernetes": {
+    "digest": "92d85286c9150d13a33512b2c46de59a96e9716b62e7cab016ac8b5c463c23c5",
+    "name": "devdocs_en_kubernetes_2026-10.zim",
+    "size": 617645,
+    "title": "Devdocs / Kubernetes"
+  },
+  "dev-man": {
+    "digest": "89f699d6b77df358847f36bd72129eeb1b7d9f9f2a16c35e550005d04cda51ac",
+    "name": "devdocs_en_man_2026-10.zim",
+    "size": 29591154,
+    "title": "Devdocs / Man"
+  },
+  "dev-markdown": {
+    "digest": "1faf9c17c014c8b7cd83b69665ba1b801f9b52d1b6768fadc8d8e65cce6c3a41",
+    "name": "devdocs_en_markdown_2026-10.zim",
+    "size": 333145,
+    "title": "Devdocs / Markdown"
+  },
+  "dev-nginx": {
+    "digest": "aad063027f766e2c97b5036170334113d390cd1cde9f69df66023f11c5c5c508",
+    "name": "devdocs_en_nginx_2026-10.zim",
+    "size": 839446,
+    "title": "Devdocs / Nginx"
+  },
+  "dev-node": {
+    "digest": "3060bd03ee436920b03b54de908de368a58e34d9e96534ebd85bda7120686921",
+    "name": "devdocs_en_node_2026-08.zim",
+    "size": 1416442,
+    "title": "Devdocs / Node"
+  },
+  "dev-php": {
+    "digest": "ac92b7fee19758c6bb349ca470e44ca8d5a50597e0fabee5e87cc0b9a8906460",
+    "name": "devdocs_en_php_2026-11.zim",
+    "size": 7593608,
+    "title": "Devdocs / Php"
+  },
+  "dev-powershell": {
+    "digest": "845e4664886e3b6b51e5313786d9848b7b6759b58a6a2e7491459dfb4551611f",
+    "name": "devdocs_en_powershell_2026-10.zim",
+    "size": 1987834,
+    "title": "Devdocs / Powershell"
+  },
+  "dev-react": {
+    "digest": "955ca0b52b2fda01af8807971313836bb4d45e85d0165206b3f06e14465b5be1",
+    "name": "devdocs_en_react_2026-11.zim",
+    "size": 2700271,
+    "title": "Devdocs / React"
+  },
+  "dev-redis": {
+    "digest": "8924b8693cf099214d709d6e5670cc9a1184ddaf91bac49b3e3808fa2916787a",
+    "name": "devdocs_en_redis_2026-10.zim",
+    "size": 871738,
+    "title": "Devdocs / Redis"
+  },
+  "dev-rust": {
+    "digest": "90350f0cf55b26190b7fdc3b52f06fb263d835d4458f7c870be15a0a6a856023",
+    "name": "devdocs_en_rust_2026-10.zim",
+    "size": 6229825,
+    "title": "Devdocs / Rust"
+  },
+  "dev-sqlite": {
+    "digest": "d83fda4ba97a83a68d8c369cf1b2f3185a1d2683e5acdeca79be365df690f538",
+    "name": "devdocs_en_sqlite_2026-10.zim",
+    "size": 3487091,
+    "title": "Devdocs / Sqlite"
+  },
+  "dev-tailwindcss": {
+    "digest": "ee1ceef210481dee274241135d4ac04b6d0ae11a302080fb52ccde02c1fb7668",
+    "name": "devdocs_en_tailwindcss_2026-11.zim",
+    "size": 599736,
+    "title": "Devdocs / Tailwindcss"
+  },
+  "dev-typescript": {
+    "digest": "127b42420f86d71c76444a2f0c7726265cfa376dfded159a455a5729779ec402",
+    "name": "devdocs_en_typescript_2026-10.zim",
+    "size": 994227,
+    "title": "Devdocs / Typescript"
+  },
+  "diy": {
+    "digest": "df795a094698282164ddee422814f88bf84841a2413c89ac23401efd71f22731",
+    "name": "diy.stackexchange.com_en_all_2026-10.zim",
+    "size": 2086024326,
+    "title": "Home Improvement"
+  },
+  "electronics": {
+    "digest": "b28e58b24ed55c602265729b34b0c6cc4e12228e6fe2f55df5b5e9eae169b266",
+    "name": "electronics.stackexchange.com_en_all_2026-10.zim",
+    "size": 4261397539,
+    "title": "Electronics"
+  },
+  "ham": {
+    "digest": "cb8a0cd7ae0078279ace1cd2a05e60505aa2494c29e82dac1942bf4cd54fcf9c",
+    "name": "ham.stackexchange.com_en_all_2026-10.zim",
+    "size": 77108284,
+    "title": "Amateur Radio"
+  },
+  "ifixit": {
+    "digest": "42a7940cd71c44468055fd7d40837d45e51f2762a4e7da33a28f7ee3e2e6e003",
+    "name": "ifixit_en_all_2026-12.zim",
+    "size": 4261438116,
+    "title": "iFixit repair manuals"
+  },
+  "networkengineering": {
+    "digest": "358b4bd4cc4691c3c78358a28095b6a16bde10979fe545a68f635706e8e2a1c5",
+    "name": "networkengineering.stackexchange.com_en_all_2026-10.zim",
+    "size": 130182665,
+    "title": "Network Engineering"
+  },
+  "openwrt": {
+    "digest": "87f0cc7df86f33f0c265d424b6722ac9be1d19dc2c9f6920c9fef32890ca1399",
+    "name": "openwrt.org_en_all_2026-07.zim",
+    "size": 519894596,
+    "title": "OpenWrt"
+  },
+  "photo": {
+    "digest": "338c32c943ec84b52e27d0d0b3da0baf89b1b924b902ccf4f1b2ddd440ea01d9",
+    "name": "photo.stackexchange.com_en_all_2026-10.zim",
+    "size": 450628117,
+    "title": "Photography"
+  },
+  "raspberrypi": {
+    "digest": "e66ad00f65531d2e8863ad6c7a24a1e4d29cb837abebfd0b83ce2e2c16e99e9b",
+    "name": "raspberrypi.stackexchange.com_en_all_2026-10.zim",
+    "size": 298502933,
+    "title": "Raspberry Pi"
+  },
+  "retrocomputing": {
+    "digest": "7762074421e410a83af83fb425f6990d45afa7bfff06568ec70d596cf978f9dc",
+    "name": "retrocomputing.stackexchange.com_en_all_2026-10.zim",
+    "size": 125769870,
+    "title": "Retrocomputing"
+  },
+  "serverfault": {
+    "digest": "b734f98236e2190d508f60e73cd24ac1f2708b16c2b1d9f7ba5851228a781692",
+    "name": "serverfault.com_en_all_2026-10.zim",
+    "size": 1636338002,
+    "title": "Server Fault"
+  },
+  "superuser": {
+    "digest": "e2392c0ccb7627740c4bd8e922d41b5d592da35ab4985f89d833298dc7e92f76",
+    "name": "superuser.com_en_all_2026-10.zim",
+    "size": 4014454341,
+    "title": "Super User"
+  },
+  "unix": {
+    "digest": "793f0fbaf64e9eb8d2fd59fec80f62cf94acb22ca94c87eb25ae145dd589e551",
+    "name": "unix.stackexchange.com_en_all_2026-10.zim",
+    "size": 1316253305,
+    "title": "Unix and Linux"
+  },
+  "wiki-astronomy": {
+    "digest": "546e2429749f91c98cf6d1662b24531122ef0e64eccfc73f88d261692d5b7b13",
+    "name": "wikipedia_en_astronomy_maxi_2026-11.zim",
+    "size": 1295887319,
+    "title": "Wikipedia / Astronomy"
+  },
+  "wiki-computer": {
+    "digest": "fbaade6136c2e1d3d49b6fc74bedf1bd669ccaa344bd38aa10a9da505e523653",
+    "name": "wikipedia_en_computer_maxi_2026-09.zim",
+    "size": 910009884,
+    "title": "Wikipedia / Computer"
+  },
+  "wiki-knots": {
+    "digest": "29a3ffa52a725d0ef9dd5359d27b864ec8454c61430c0bfb15fd1929f4b73390",
+    "name": "wikipedia_en_knots_maxi_2026-10.zim",
+    "size": 14093352,
+    "title": "Wikipedia / Knots"
+  },
+  "wiki-mathematics": {
+    "digest": "069b5c59f508d795f223e91e875190007e5d9ac23681cf07cfb72ee6d64d5793",
+    "name": "wikipedia_en_mathematics_maxi_2026-09.zim",
+    "size": 996187168,
+    "title": "Wikipedia / Mathematics"
+  },
+  "wiki-physics": {
+    "digest": "2751c32efda00e18093e7ff4934269fcf916b6f0c7e5f2304efa83699d25442f",
+    "name": "wikipedia_en_physics_maxi_2026-10.zim",
+    "size": 911983158,
+    "title": "Wikipedia / Physics"
+  },
+  "wikibooks": {
+    "digest": "835014cde2c385f80a6388847fb8962429966a3a64a03b58552f1684cc83e7c8",
+    "name": "wikibooks_en_all_maxi_2026-10.zim",
+    "size": 4739739728,
+    "title": "Wikibooks"
+  }
+}

@@ -1,8 +1,10 @@
 # DDK Fieldstation
 
+**December 18, 2026** · For the 512 GB Atlas, radio desk, dual picker, Live Lab and 41-image library, start with the [FieldStation 512 recovery guide](FieldStation512/README.md). The v0.3.1 launcher below is the original baseline.
+
 A portable VM launcher for Digital Dropkick's Ventoy field drive. A prepared host detects the mounted drive, opens a resource picker, and runs the guest using that host's CPU and RAM. The guest disk, TPM state, and UEFI variable store travel together.
 
-This repository preserves the **0.3.1 source baseline**, including the correction already backported to Addam's existing 0.3.0 USB kit. It also includes the runtime-preparer source and tests, release packaging, and recovery instructions. The repository is prepared for a private GitHub project; no remote URL has been assigned yet.
+This repository preserves the **0.3.1 source baseline**, including the correction already backported to Addam's existing 0.3.0 USB kit. It also includes the runtime-preparer source and tests, release packaging, and recovery instructions. Keep this repository private.
 
 ## What can be recovered
 

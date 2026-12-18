@@ -1,0 +1,75 @@
+Three radios • What can I send?
+The Heltec WiFi LoRa 32 V3, mobile RAK4631 and Elecrow ThinkNode M6 use SX1262 packet transceivers. Check the exact board and band first. The Heltec and mobile RAK have MuziWorks whips. The solar M6 has an ALFA antenna. Treat those as equipment notes. Gain, feed loss, frequency rating and connector type still need checking. Use the correct matched antenna before applying power. Never raise transmit power to compensate for a fault.
+
+All three can exchange short messages, status, telemetry and permitted position reports with compatible Meshtastic nodes. A message to a channel reaches participants using that channel. A direct message targets a particular node. Neither guarantees human receipt. Use an agreed reply and time window. No internet or gateway is needed for local LoRa. Sender and intended receiver need matching region, preset, actual frequency slot and compatible channel settings. The primary channel name can change an automatically selected slot. Leave the working settings in place.
+
+The SX1262 also supports other packet modulations such as (G)FSK. That is a chip capability. Stock Meshtastic has no FSK voice or broadcast radio switch. These boards cannot serve as general-purpose wideband SDRs or analog FM walkie-talkies. Different firmware needs compatible peers and can strand a working node or wipe identity. See the alternate network card. Use a separate appropriate radio for voice and only transmit where the service, station, equipment and operator are authorized.
+https://www.semtech.com/products/wireless-rf/lora-connect/sx1262
+https://meshtastic.org/docs/configuration/radio/lora/
+https://meshtastic.org/docs/configuration/radio/channels/
+
+---
+First five minutes • Outage check-in
+Use normal emergency services first when available. A hobby mesh may be unattended. Have an established backup route and meeting point. Do a dry run with the actual people ahead of time.
+
+1. Check local hazards and power. Use the regular app on a charged phone. Confirm the selected node locally. Keep the roof node and at least one handset on the working settings. Leave the existing radio owner connected if a service already manages it.
+2. Choose the agreed channel. Send one brief check-in with time, condition, need and next check time. Example “1410 local • safe • need charging • next 1440 • reply OK”. Use no addresses or private names on shared channels. The factory public channel is public.
+3. Have the other operator reply explicitly. An acknowledgment alone does not prove a person saw it. Retry sparingly. If no response, try an open position at ground level, keep the whip upright and away from your body and metal, then try the other agreed contact method.
+4. Keep the screen dim. Prefer short manual updates over tracking. Carry a known-good data cable and charged USB pack. Use a separate weather receiver if available. Never depend on solar, an SDR, a single link or these notes as a life-safety system.
+
+---
+Heltec V3 • USB field terminal and range beacon
+Use the Heltec WiFi LoRa 32 V3 as the bench unit. With an antenna connected, use a known data cable. Close any other serial owner normally. Open the local Meshtastic client in a trusted Chromium browser, choose a serial connection and select this Heltec only. Merely connecting firmware can cause normal mesh traffic. Do not share console logs, configuration exports, QR codes or keys. Check board name and firmware and send a short agreed test from Messages. Confirm the reply before going farther. USB and Bluetooth are practical alternatives. Enabling Wi-Fi can displace Bluetooth.
+
+For a short authorized coverage walk use two accessible nodes on a quiet test arrangement. In Module Configuration → Range Test enable both ends. Use sender interval 0 on the mobile receiver. On the stationary V3 set a conservative 60 seconds for LongFast if local rules and channel conditions permit. Leave CSV-to-flash off when using the phone. Keep location sharing off unless deliberately required. Check a few sequence numbers with the mobile, then set the sender interval to 0, disable Range Test at both ends and confirm the tests stop. Stop immediately if others need the channel. Do not depend on an automatic timeout.
+https://meshtastic.org/docs/configuration/module/range-test/
+https://meshtastic.org/docs/hardware/devices/heltec-automation/lora32/
+
+---
+Mobile RAK4631 • Telemetry, position and coverage
+The RAK4631 is a WisBlock core. GPS, display and environmental measurements depend on the modules actually fitted. Connect by Bluetooth or a supported USB base. In the phone app check the local node → Telemetry / Device metrics. A remote reading can be stale. In Module Configuration → Telemetry use a conservative device interval consistent with the local mesh. For a compatible sensor, confirm the sensor is identified, enable environment measurement, choose a slow update interval, save and verify one reading at another node. Restore the original values if it fails. A missing metric is unknown, never zero.
+
+For a location check use the local map first. If needed, choose a trusted channel and review its position precision together with Position settings before enabling a one-time share. Check whether the fix is from the phone or an attached GNSS module and confirm fix age. Never assume a private chat makes node broadcasts private. Afterward restore the previous sharing settings. For a range walk use the phone to record results. The nRF52 unit lacks the ESP32 range-test flash CSV feature. Keep real position exports away from this drive and GitHub.
+https://meshtastic.org/docs/hardware/devices/rak-wireless/wisblock/core-module/
+https://meshtastic.org/docs/configuration/module/telemetry/
+https://meshtastic.org/docs/configuration/radio/position/
+
+---
+M6 solar roof node • Keep the relay reachable
+Assumes Elecrow ThinkNode M6. Verify the hardware name, band and firmware from the app before using this card. With its ALFA antenna, treat the installation as a fixed station. Leave it in service. Do not climb or open a powered enclosure during a fault. Check the timestamps on its device telemetry from an existing permitted client. Compare dawn and afternoon voltage over several days. Falling morning readings, missed updates or restarts merit a ground-level comparison with another receiver before blaming the battery. A missing report can be a path problem. GNSS may expose the station location. Check the configured precision.
+
+If planning a change during scheduled service, first test on accessible hardware. For a private home relay the documented CLIENT_BASE role can prioritize your own other nodes marked as favorites on that base. Mark the intended handhelds as favorites on the base itself. Under Radio Configuration → Device review Role. Use CLIENT_BASE only on supporting firmware with local recovery access, after recording the prior role. Verify handheld-to-handheld replies and power trend. Restore the prior role if either suffers. Avoid blind remote changes to the preset, role, keys, radio, channel or firmware. A roof location alone does not justify ROUTER.
+https://meshtastic.org/docs/hardware/devices/elecrow/thinknode/
+https://meshtastic.org/docs/configuration/tips/
+
+---
+Alternate network • Changing packet modes on a spare
+The least disruptive change is a different payload on the existing network. Try telemetry, a channel announcement or a short range test first. Changing the LoRa modem preset changes airtime, reliability and compatibility. A slower preset can crowd a busy network. To trial one, keep the emergency network operational, use two spare compatible radios with matching antennas, privately record the original settings, and choose the legal regional profile. In Settings → LoRa use the same supported preset and slot on both ends. Check the actual slot after any primary channel change. On your agreed channel exchange a short message and reply. Restore both profiles locally and verify a reply from the original group. Never change the only available link in an outage.
+
+A separate project such as MeshCore uses a different network and client. Learn it on a spare Heltec V3 and another compatible peer before deployment. First verify the exact board and band in the official device picker, secure a private, tested recovery for its identity, configuration and original firmware, then use the project's matching companion build and app on the spare. Select the authorized local radio profile and exchange a test with an agreed MeshCore peer. It cannot directly join an ordinary Meshtastic conversation. Keep production nodes intact. No firmware or settings are applied by this library. Store & Forward server support needs compatible firmware and PSRAM. Do not count on it for this trio.
+https://wiki.meshcore.co.uk/index.php?n=Main.DeviceFlashing
+https://meshtastic.org/docs/configuration/module/store-and-forward-module/
+
+---
+Weather radio • Georgetown, Scott County, Kentucky
+On an appropriate receiver start with Lexington KIH41 at 162.400 MHz. Try Owenton KZZ48 at 162.450 MHz. Scott County SAME code 021209 includes a leading zero. Check the spoken station identification and counties served. The national list is a static directory. A directory match says nothing about live availability. An SDR waterfall alone will not alert you. For unattended alerts use a tested dedicated weather radio. The three Meshtastic boards cannot tune this service.
+
+On a PC boot DragonOS on compatible hardware or open SDR++ on the host. Use a supported receiver and VHF antenna. Select the USB source, tune a weather frequency, choose narrow FM, start low on gain and open the squelch until you hear noise. Start receiving, adjust the passband for clear speech and try another listed station. Compare reception near a window and away from chargers. Check audio output before blaming the antenna. A direct host sees USB hardware that an isolated VM may lack.
+https://www.weather.gov/lmk/wr_lexington
+https://www.weather.gov/nwr/counties
+
+---
+SDR • Replay exported files or connect live
+Identify your file before opening it. Keep the original and any sidecars together. A spectrum CSV contains measured levels, an audio WAV contains sound and raw I/Q retains complex samples around a center frequency. Audio cannot reconstruct the original radio band. Bring along the exact sample rate in samples/second, center frequency in Hz, integer or float format, byte order and I/Q order. Check the source application's export settings.
+
+For an authorized public signal, start SDR++ with a supported USB source, choose the receiver and sample rate, then press play. To replay a compatible baseband WAV choose File as the source and open the stereo I/Q recording. In SDRangel start a receive set and select File Input for SDRIQ, or SigMF File Input with the metadata and matching data file. Use the local scope for raw I/Q, mono WAV or an rtl_power table. A mirrored spectrum suggests reversed I and Q. A carrier exactly at the center can be a DC artifact. Lower gain if the display fills with copies of strong stations. An FFT peak alone cannot identify a transmitter or prove interference. Use only your own recordings or authorized public broadcasts.
+https://www.sdrpp.org/manual.pdf
+https://github.com/f4exb/sdrangel/tree/v8.3.0/plugins/samplesource/sigmffileinput
+
+---
+Low-cost receive kit • Spend on the bottleneck
+First borrow or reuse a compatible RTL2832U-based receiver if one is already available. Check the tuner, driver, oscillator stability and supported bands. An ordinary TV USB stick is not automatically an SDR. Test public FM and NOAA weather first. A short USB extension and moving the receiver away from the computer may help more than an amplifier.
+
+For VHF reception try a telescopic dipole and a nonconductive indoor support. A starting quarter-wave length for each side in metres is 74.95 divided by MHz. At 162.400 MHz that is about 46 cm per side before practical adjustment. This is a receive estimate. Keep antennas away from power lines and avoid outdoor work in storms. Check adapters and SMA versus RP-SMA carefully. Leave bias power off unless every part in the path explicitly supports it. Never connect a transmitter directly to an SDR.
+
+Next buy a tested used RTL-SDR with the correct connector, an inexpensive antenna and a return policy. A second receiver can stay on weather while the other explores. Buy a filter only after diagnosing overload. For HF, check the model's HF support before spending. Borrow club equipment before buying a transceiver. The mesh whips should stay on their properly matched nodes.

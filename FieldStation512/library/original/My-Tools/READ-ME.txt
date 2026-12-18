@@ -1,0 +1,25 @@
+DIGITAL DROPKICK   /   ADD OR REMOVE TOOLS
+
+1. Drop a trusted package into the Windows or Mac folder here.
+   Use one file per tool. Give it a clear name. Zip multi-file apps first.
+   To remove an entry, move its file out of the folder before refreshing.
+2. Double-click Refresh-Windows.cmd or Refresh-Mac.command in My-Tools.
+   Reopen OPEN-TOOLS.html or reload its tab. The new entries appear first.
+   On Linux use bash Refresh-Mac.command from this directory.
+3. If a shortcut is blocked by policy or a Mac cannot launch the file, keep
+   protections on. Open Refresh.html instead and follow its folder picker.
+   Replace only My-Tools/INDEX.css. Never edit the launcher or watcher.
+
+The index lists direct child files. Hidden metadata, subdirectories and
+unpacked app bundles are excluded. Only names are indexed. No installer is
+run. Verify signatures, licenses and compatibility before using additions.
+Keep customer data, private files and credentials outside the tool folders.
+These entries have no vendor verification and are separate from SHA256SUMS.
+
+Each copy has its own folders. To bring additions to the other location,
+copy the desired packages into the matching folders there and refresh there.
+Nothing syncs, deletes or uploads automatically. If two people are adding
+packages, wait for all file copies to finish before refreshing.
+
+A missing or broken index does not affect the original library. Recreate
+it with Refresh.html. Keep the folders and file names as supplied.

@@ -1,0 +1,25 @@
+#!/bin/sh
+set -e
+if [ "$1" = "--autostart" ] 2>/dev/null; then
+  xfconf-query -c xsettings -p /Net/ThemeName -s Adwaita-dark 2>/dev/null || true
+  (
+    sleep 3
+    xfconf-query -c xfce4-desktop -l | grep '/last-image$' | while read -r p; do
+      xfconf-query -c xfce4-desktop -p "$p" -s /opt/fieldstation/art/galaxy.jpg || true
+    done
+  ) &
+fi
+if [ "$1" = "--autostart" ]; then
+  sudo -n /usr/local/lib/fieldstation-mount >/tmp/fieldstation-mount.log 2>&1 || true
+  if grep -qw 'ddk.ubuntu' /proc/cmdline; then
+    /usr/bin/python3 -B /opt/fieldstation/app/workstation.py || true
+  fi
+  if mountpoint -q /mnt/FieldWork && [ -w /mnt/FieldWork ]; then
+    test -e "$HOME/FieldWork" || ln -s /mnt/FieldWork "$HOME/FieldWork"
+    mkdir -p "$HOME/Desktop"
+    test -e "$HOME/Desktop/FieldWork" || ln -s /mnt/FieldWork "$HOME/Desktop/FieldWork"
+  fi
+fi
+if [ "$1" = "--autostart" ] && grep -qw 'ddk.desktop' /proc/cmdline; then exit 0; fi
+export LIBGL_ALWAYS_SOFTWARE=1
+exec /usr/bin/python3 -B /opt/fieldstation/app/bench.py

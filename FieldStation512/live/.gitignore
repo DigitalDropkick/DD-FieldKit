@@ -1,0 +1,8 @@
+/work/
+/project/art/preview.jpg
+/picker/tests/
+/picker/app/*
+!/picker/app/dual.py
+!/picker/app/fieldstation.py
+!/picker/app/ui.html
+/logs/

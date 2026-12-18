@@ -1,0 +1,172 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; form-action 'none'; base-uri 'none'">
+<title>Cyber • Digital Dropkick</title><style>@CSS@
+select{width:100%;min-width:0}label{min-width:0}#pick{display:grid;grid-template-columns:1fr 1.2fr 2fr;gap:.9rem;margin:1rem 0}
+.step{display:grid;grid-template-columns:minmax(0,1fr) 10.5rem;align-items:center;gap:.5rem;border-top:1px solid #354264;padding:.85rem 0}
+.step p{margin:0;color:#eef2ff;max-width:74ch}.step small{display:block;margin-bottom:.22rem}.step[data-state="Done"] p{color:#90cfbd}
+.step[data-state="Unverified"],.step[data-state="Needs follow-up"]{border-left:3px solid #fbb45e;padding-left:.8rem}
+.step[data-state="Started"]{border-left:3px solid #ab98ff;padding-left:.8rem}
+#plan section{margin:.7rem 0}#timeline{white-space:pre-wrap;font: .88rem/1.6 monospace}#dock{position:sticky;top:0;background:#111b32f8;padding:.6rem;border-radius:.75rem;z-index:1;box-shadow:0 .35rem .9rem #04061844}
+#dock button{font-size:.9rem}#progress{margin-right:auto}#active h2{margin-top:1rem}#tools summary,.warn{color:#ffda9f}#load{max-width:100%}.paper{display:none}
+@media(max-width:850px){#pick{grid-template-columns:1fr}.step{display:block}.step select{margin-top:.55rem}#dock{position:static}}
+@media print{.screen,#setup,#dock,.step select,#cards,#tools,details,header{display:none!important}.paper{display:block}section,.step{padding:.2rem 0}.step{break-inside:avoid;font-size:10pt}h2,h3{break-after:avoid}#timeline{font-size:9pt}}
+</style>
+<header><span class="tag">Digital Dropkick &nbsp; / &nbsp; Incident response</span><h1>Cyber</h1>
+<p>Start with what happened. Keep a record of checks, changes and what still needs attention. This page works offline on a trusted technician device.</p>
+<nav><a class="action" href="OPEN-TOOLS.html">Host tools</a><a class="action" href="FIELD-ATLAS.html#incident">Analysis tools</a><a class="action" href="#cards">Field guides</a></nav></header>
+<section id="setup"><span class="tag">01 &nbsp; / &nbsp; Choose a case</span>
+<h2>What happened?</h2>
+<div id="pick">
+<label>Platform<select id="platform"><option value="win">Windows</option><option value="mac">Mac</option><option value="net">Wi-Fi router</option></select></label>
+<label>Incident level<select id="level"><option value="1">1 · Routine review</option><option value="2">2 · Likely exposure</option><option value="3">3 · Preserve &amp; escalate</option></select></label>
+<label>Scenario<select id="scenario"></select></label></div>
+<p id="hint" class="result" role="status"></p>
+<p>Money at risk? Reach the bank now from a trusted phone using a verified number. If someone still has control, prioritize safe isolation and evidence preservation. Choose level 3 for active harm or an evidence hold.</p>
+<button id="begin" class="primary">Build checklist</button>
+<details><summary>Resume a saved checklist</summary><p>Only open your own unmodified export. This file holds checklist events, separate from the native scan reports.</p><input type="file" accept=".json" aria-label="Resume checklist" id="load"><p role="alert" class="warn" id="error"></p></details>
+</section>
+<div id="active" hidden>
+<h2 id="title"></h2><small id="case"></small>
+<div class="bar" id="dock"><strong id="progress" role="status"></strong><button id="next">Next open step</button><button id="save" class="primary">Save checklist</button><button id="print">Print</button><button id="reset">New case</button></div>
+<div id="notice" class="result"></div>
+<p class="screen">Choose Started before a step, then its outcome. Changes are time-stamped automatically in this tab. Save to approved encrypted storage before closing. The browser never starts a program, scans a network or changes the device.</p>
+<section id="collector"><h3 id="launch"></h3><p id="keys"></p><p>Use a dedicated transfer copy of the entire <b>Tools/Incident</b> folder on the affected device. Follow local policy. Choose a separate, approved encrypted destination. Confirm permission and select 1–30 days. Keep customer files, keys and identifiers off the kit.</p>
+<p>Use the native menu before each action. The menu logs the request and any result it can observe. Manual steps ask you to confirm the outcome. Work in unrelated windows is invisible to it.</p></section>
+<div id="plan"></div>
+<section><h2>Checklist activity</h2><p>UTC from this computer. These are operator statements. Verify clock differences against the device under review. Save alongside the native case folder, outside the hashed report set. In Report.html choose Load checklist to include these events in the printable timeline.</p><div id="timeline"></div></section>
+</div>
+<details id="tools"><summary>Antivirus, second opinions and advanced tools</summary>
+<p>Preserve evidence before installing or scanning. Check protection and submission policies, update definitions and review skipped files. A negative scan cannot prove a device is clean.</p>
+<div class="grid"><article><h3>Windows Defender</h3><p>Menu 5 opens Protection history. Use 6 for a quick scan or A for a full scan after approval. These scans can quarantine files. Confirm completion in Windows Security. Offline scan requires a reboot.</p></article>
+<article><h3>Mac</h3><p>XProtect runs in the background. Check security updates and recent alerts. For a second opinion, use ClamAV on an approved copy. Use KnockKnock for persistence and TaskExplorer for processes.</p></article>
+<article><h3>ClamAV</h3><p id="definition"></p><p>Extract definitions on a trusted analysis machine. Check freshness with FreshClam. Read the malware scan guide below before using the scanner.</p><a href="FIELD-ATLAS.html#incident">Scanner builds &amp; offline definitions</a></article></div>
+<p>Open Analysis tools for Hayabusa event timelines, osquery inventory and mac_apt offline analysis. Use a protected working copy and record source limitations.</p></details>
+<section id="cards"><span class="tag">Reference &nbsp; / &nbsp; Offline</span><h2>Technician field guides</h2><p>Use <code>/find @case remote</code> in the local assistant or open a guide below. Keep case data out of the assistant.</p></section>
+<footer>Private field kit &nbsp; / &nbsp; <a href="REPAIR-DESK.html">Repair desk</a> &nbsp; / &nbsp; <a href="Tools/Incident/guide.txt">Text reference</a></footer>
+<script>
+'use strict'
+const cases=@SCENARIOS@,guides=@GUIDES@,definition=@VIRUS@;
+const $=id=>document.getElementById(id),options=['Pending','Started','Done','Needs follow-up','Unverified','Declined','Not applicable'];
+const node=(tag,t,parent)=>{let x=document.createElement(tag);x.textContent=t;parent.append(x);return x};
+const level=$('level'),platform=$('platform'),scenario=$('scenario');
+let session=null,dirty=false,rows=[];
+const stamp=()=>new Date().toISOString();
+function hint(){
+ const route=cases[scenario.value],n=route.minimum;
+ for(const o of level.options)o.disabled=Number(o.value)<n;
+ if(+level.value<n)level.value=String(n);
+ $('hint').textContent=+level.value===3?'Preserve first. No collector, cleanup or scan tasks in this plan.':(n===2?'At least level 2 for this scenario. ':'')+(+level.value===2?'Check scope and exposure before any approved changes.':'Review the reported issue. Escalate if access, credentials or money were involved.')
+}
+function populate(){
+ scenario.replaceChildren();
+ for(const [id,item] of Object.entries(cases)){
+  if((id==='router')!==(platform.value==='net'))continue;
+  scenario.add(new Option(item.title,id))
+ }
+ hint()
+}
+platform.onchange=populate;scenario.onchange=level.onchange=hint;populate();
+$('definition').textContent=definition;
+for(const [i,card] of guides.entries()){
+ const [title,...body]=card.trim().split('\n'),d=node('details','',$('cards'));
+ node('summary',title,d);node('small','Assistant · /read case:'+(i+1),d);node('pre',body.join('\n'),d)
+}
+function plan(s){
+ const p=cases[s.scenario],net=s.platform==='net',win=s.platform==='win',hold=s.level===3;
+ const out=[],phase=(name,...list)=>out.push(...list.filter(Boolean).map(text=>({name,text})));
+ phase('Permission and immediate risk',
+ 'Agree on permission, the device, scope and whether evidence matters. Record the owner’s account separately from what you can verify. Note local time, UTC offset and clock error.',
+ 'If there is ongoing harm, coordinate safe isolation. Keep power where practical and avoid disrupting business, safety or medical services. For financial exposure call the bank from a trusted phone now.',
+ 'Set a case reference, preserve available evidence and identify who can authorize cleanup. Keep sensitive material on a separate encrypted case drive.');
+ if(hold){
+  phase('Preserve and escalate',...cases.evidence.review);
+  if(s.scenario!=='evidence')phase('Questions for the responder','Record the reported scenario and affected services without touching the original. Agree which of the following topics can be reviewed from existing evidence only.',
+   net?'Identify responsible router and ISP administrators, available existing logs, affected segments and current support access. No active tests.':
+   ({money:'Confirm the owner has reached the fraud team. Record only the outcome of that contact.',remote:'Document reported session times, control granted and observed financial access.',account:'Record affected account types, suspicious alerts and reported sign-in changes.'}[s.scenario]||'Record the last known good state, first symptom and changes the owner recalls.'));
+  phase('Handoff','Confirm the responder has accepted the case. Record time, transfer status, pending decisions and preservation instructions. Keep the originals protected.');
+  return out
+ }
+ if(s.level===2)phase('Scope the exposure','Establish the earliest possible contact, latest activity and last known good state. Identify other affected devices, cloud services and shared accounts.',
+ 'Check with the owner about access to work, health, financial or other sensitive information. Escalate organizational incidents to the responsible team before independent cleanup.',
+ 'If active control, encryption or a preservation requirement surfaces, stop here. Save this plan and switch to level 3.');
+ if(!net&&s.scenario!=='lockout')phase('Capture a baseline',
+ 'Run the authorized initial sweep using the launcher above. Capture a period covering the incident. Start with Coverage in Report.html and record any denied, missing or capped sources.',
+ 'Compare installation history, Remote software, Startup, Controls and Timeline. Separate observed activity from an application merely being present.',
+ win?'Correlate installer, service, task, account and Defender events in Event Viewer. Review Autoruns with external lookups off. Check Remote Desktop settings and unwanted administrators.':'Check System Information → Installations, General → Sharing and Login Items. Review Accessibility, Input Monitoring, Screen Recording and Full Disk Access with the owner.',
+ s.level===2&&(win?'Use a scoped EVTX working copy and Hayabusa when needed. Match findings to original log, record ID and time.':'Compare running processes and login items with TaskExplorer and KnockKnock. If required, use mac_apt only on an authorized working copy.'));
+ phase('Investigate the report',...p.review);
+ phase('Approval before changes','Confirm evidence is preserved, backups and recovery access are available, and the owner approves specific changes. Without approval mark remaining changes declined. Use a separate trusted device for account recovery.');
+ if(!net&&s.scenario!=='lockout')phase('Malware review',
+ win?'Confirm the active security provider and signature age. Review existing detections and submission policy. With permission run Defender quick scan (6) or full scan (A). Check actual completion and Protection history.':'Verify current security updates and review alerts. XProtect works in the background. Review suspicious persistence on an analysis machine. Open Malware review (M) before starting an independent check.',
+ 'For a second opinion use the ClamAV guide below on a trusted working copy. Check database date, detections, errors and skipped files. Record the outcome under M.',
+ 'If a detection is confirmed, preserve relevant details before approved vendor quarantine. Recheck affected startup entries. Escalate unresolved privileged access or repeated detections.');
+ phase('Approved remediation',...p.repair);
+ phase('Verify and close',...p.verify,
+ !net&&s.scenario!=='lockout'&&'Use F for the closing sweep. Compare first and closing inventories, including new or missing remote tools. Confirm the reason for each difference. Retain Actions.tsv, scans, Report.html and checksums.',
+ 'Separate verified findings, owner statements, unresolved checks and follow-up dates. Confirm owner access. Save the checklist to the encrypted case location and provide a reviewed summary only.');
+ return out
+}
+
+function valid(s){
+ if(!s||s.version!==1||!['win','mac','net'].includes(s.platform)||![1,2,3].includes(s.level)||typeof s.scenario!=='string'||!Object.hasOwn(cases,s.scenario)||
+ (s.platform==='net')!==(s.scenario==='router')||s.level<cases[s.scenario].minimum||!Array.isArray(s.events)||s.events.length>5000)return false;
+ const iso=v=>typeof v==='string'&&v.length===24&&new Date(v).toISOString()===v;
+ return iso(s.opened)&&s.events.every(r=>Array.isArray(r)&&r.length===3&&iso(r[0])&&Number.isInteger(r[1])&&r[1]>=0&&r[1]<plan(s).length&&options.includes(r[2]))
+}
+function update(){
+ const done=rows.filter(r=>r.select.selectedIndex>1).length;
+ const follow=rows.filter(r=>[3,4,5].includes(r.select.selectedIndex)).length;
+ $('progress').textContent=done+' / '+rows.length+' addressed · '+follow+' exceptions';
+ $('timeline').textContent=session.events.map(([at,i,status])=>at+'   '+(i+1)+' · '+status+' · '+rows[i].name).join('\n')||'No steps recorded.';
+ for(const r of rows){r.el.dataset.state=r.select.value;r.paper.textContent=r.select.value}
+}
+function openCase(s){
+ session=s;const net=s.platform==='net',win=s.platform==='win',hold=s.level===3;
+ $('setup').hidden=true;$('active').hidden=false;$('collector').hidden=net||hold||s.scenario==='lockout';$('tools').hidden=net||hold;
+ $('title').textContent=cases[s.scenario].title;
+ $('case').textContent=({win:'Windows',mac:'Mac',net:'Wi-Fi router'})[s.platform]+' / Level '+s.level+' / Opened '+s.opened;
+ $('notice').textContent=hold?'Evidence hold. No scans or remediation here. Coordinate with a qualified responder.':net?'Manual router audit. Keep inside checks, outside evidence and unknowns separate. No traffic is sent by this page.':s.scenario==='lockout'?'Use the recovery guide below. Confirm backup and encryption recovery before an administrative reset.':'Preserve first. Review the observed facts with the owner before changing anything.';
+ $('launch').textContent=win?'Windows • Start-Windows.cmd':'Mac • Start-Mac.command';
+ $('keys').textContent=(win?'Use 64-bit Windows PowerShell with an approved script policy. 3 Apps · 4 Startup · 5 Protection history · 6 Quick scan · A Full scan.':'Run from Finder or use bash Start-Mac.command from the approved folder. 3 Sharing · 4 Login Items · 5 Privacy · 6 Activity Monitor.')+' 1 Report · 2 Rescan · 7 Isolation · 8 Remote cleanup · 9 Accounts · B Browser · M Malware review · E Evidence · V Owner access · F Closing scan.';
+ rows=[];$('plan').replaceChildren();let group,section;
+ for(const [i,item] of plan(s).entries()){
+  if(group!==item.name){group=item.name;section=node('section','',$('plan'));node('h3',group,section)}
+  const el=node('div','',section);el.className='step';
+  const label=node('label','',el);label.htmlFor='step-'+i;
+  node('small','Step '+(i+1),label);node('span',item.text,label);
+  const select=node('select','',el);select.id=label.htmlFor;
+  for(const choice of options)select.add(new Option(choice,choice));
+  const paper=node('b','',el);paper.className='paper';rows.push({...item,el,select,paper});
+  select.onchange=()=>{
+   if(session.events.length>=5000){alert('Save this log and start another checklist.');openCase(session);return}
+   session.events.push([stamp(),i,select.value]);dirty=true;update()
+  }
+ }
+ for(const [,i,v] of session.events)rows[i].select.value=v;
+ update();$('active').scrollIntoView()
+}
+$('begin').onclick=()=>openCase({version:1,platform:platform.value,scenario:scenario.value,level:+level.value,events:[],opened:stamp()});
+$('next').onclick=()=>{const r=rows.find(r=>r.select.selectedIndex<2)||rows.find(r=>[3,4,5].includes(r.select.selectedIndex));if(r){r.el.scrollIntoView({block:'center'});r.select.focus()}else $('timeline').scrollIntoView()};
+$('save').onclick=()=>{
+ const blob=new Blob([JSON.stringify({...session,steps:rows.map(r=>r.text)},null,2)],{type:'application/json'});
+ const a=document.createElement('a');a.download='DDK-checklist-'+session.opened.replace(/\D/g,'')+'.json';
+ a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+ dirty=false;$('notice').textContent='Download requested. Verify its location before closing. Move it from Downloads to the approved case folder if needed.'
+};
+$('print').onclick=()=>window.print();
+$('reset').onclick=()=>{
+ if(!confirm('End this checklist? Verify you saved a copy first.'))return;
+ session=null;dirty=false;rows=[];$('active').hidden=true;$('tools').hidden=false;$('setup').hidden=false;
+ $('timeline').textContent='';$('plan').replaceChildren();$('error').textContent='';$('setup').scrollIntoView()
+};
+$('load').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value='';
+ try{
+  if(file.size>1000000)throw Error();
+  const parsed=JSON.parse(await file.text());
+  if(session||!valid(parsed))throw Error();
+  const {version,platform,scenario,level,events,opened}=parsed;openCase({version,platform,scenario,level,events,opened})
+ }catch{$('error').textContent='Cannot load this checklist. Choose an original export from this version.'}
+};
+window.onbeforeunload=e=>{if(dirty){e.preventDefault();e.returnValue=''}};
+</script></html>

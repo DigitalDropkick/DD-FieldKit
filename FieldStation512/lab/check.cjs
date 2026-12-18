@@ -1,0 +1,66 @@
+const {chromium}=require('playwright')
+const assert=require('node:assert/strict'), {pathToFileURL}=require('node:url'),fs=require('node:fs/promises')
+;(async()=>{
+ const browser=await chromium.launch({executablePath:'/usr/bin/google-chrome',headless:true,args:['--disable-background-networking','--disable-sync','--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream','--no-first-run']})
+ try{
+ const pg=await browser.newPage({viewport:{width:1240,height:880},offline:true,acceptDownloads:true})
+ const fails=[]
+ pg.setDefaultTimeout(5000)
+ pg.on('request',r=>{if(!r.url().startsWith('file:'))fails.push(r.url().slice(0,15))})
+ pg.on('pageerror',e=>fails.push(e.message))
+ pg.on('console',e=>{if(e.type()==='error')fails.push(e.text().slice(0,100))})
+ await pg.goto(pathToFileURL(process.argv[2]||'bundle/NIGHT-SHIFT.html').href)
+ const click=sel=>pg.locator(sel).click(),tab=n=>pg.locator('#tabs button').nth(n).click(),text=s=>pg.locator(s).textContent()
+ assert.equal(await pg.locator('#tabs button').count(),9)
+ for(let i=0;i<9;i++){
+  await pg.locator('#colors button').nth(i).click()
+  assert.match(await text('#pattern'),new RegExp('^'+(i+1)))
+ }
+ await click('#big');await pg.keyboard.press('ArrowRight');assert.match(await text('#pattern'),/^1 /)
+ await pg.keyboard.press('Escape');await pg.locator('#curtain').waitFor({state:'hidden'})
+ await click('[data-verdict="1"]');await click('#next');await click('#keys')
+ await pg.keyboard.down('a');await pg.keyboard.down('b');assert.equal(await text('#held'),'2')
+ await pg.keyboard.up('a');await pg.keyboard.up('b');assert.equal(await text('#held'),'0')
+ assert.equal(await text('#peak'),'2');assert.equal(await text('#seen'),'2')
+ await click('#clearKeys');assert.equal(await text('#seen'),'0');await click('[data-verdict="2"]')
+ await tab(2);await click('#pad');await pg.locator('#pad').click({button:'right'})
+ await pg.mouse.wheel(0,99);await pg.waitForFunction(()=>document.querySelector('#wheel').textContent.includes('Down'))
+ assert.equal(await text('#clicks'),'1 / 0 / 1')
+ await tab(3)
+ for(let pan of ['-1','0','1']){
+  await click('[data-pan="'+pan+'"]')
+  await pg.waitForFunction(()=>document.querySelector('#audioStatus').textContent.includes('Playing'));await click('#silence')
+ }
+ console.log('PASS nine display patterns, fullscreen exit, chords, clicks, wheel, three synthetic audio playbacks')
+ await tab(4)
+ await pg.evaluate(()=>{window.seenTracks=[];const get=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);navigator.mediaDevices.getUserMedia=async opts=>{const s=await get(opts);window.seenTracks.push(...s.getTracks());return s}})
+ await click('#cam')
+ await pg.waitForFunction(()=>document.querySelector('video').videoWidth>0)
+ await click('#mic');await pg.waitForFunction(()=>document.querySelector('#sensor').textContent.includes('mic'))
+ assert.equal(await pg.evaluate(()=>seenTracks.length),2)
+ await tab(5);assert.equal(await pg.evaluate(()=>seenTracks.every(t=>t.readyState==='ended')),true)
+ await pg.evaluate(()=>Object.defineProperty(navigator,'getGamepads',{configurable:true,value:()=>[{connected:true,mapping:'standard',axes:[.5,0,-.33,.02],buttons:[{pressed:true}]}]}))
+ await pg.waitForFunction(()=>document.querySelector('#xy0').textContent.includes('0.500'))
+ assert.equal(await pg.locator('.padbtn.on').count(),1)
+ await pg.evaluate(()=>delete navigator.getGamepads)
+ console.log('PASS synthetic camera, microphone, auto-stop, gamepad stick and button')
+ await tab(6)
+ await click('#launch');await pg.keyboard.down('ArrowUp');await pg.waitForTimeout(100);await pg.keyboard.up('ArrowUp')
+ await pg.evaluate(()=>window.dispatchEvent(new Event('blur')))
+ assert.equal(await text('#launch'),'Resume')
+ await tab(7);assert.match(await text('#content'),/Astronomy/)
+ await click('#results');assert.equal(await text('#passed'),'1');assert.equal(await text('#issues'),'1');assert.equal(await text('#left'),'4')
+ const [dl]=await Promise.all([pg.waitForEvent('download'),click('#save')])
+ const saved=await fs.readFile(await dl.path(),'utf8');assert.match(saved,/Keyboard +— +Issue/);assert(!saved.includes('KeyA'))
+ pg.once('dialog',d=>d.accept());await click('#wipe');assert.equal(await text('#results'),'Results · 0/6')
+ for(const w of [1366,1000,820,375,320]){
+  await pg.setViewportSize({width:w,height:790})
+  for(let n=0;n<9;n++){
+   await tab(n)
+   assert(await pg.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Overflow width '+w+' panel '+n)
+  }
+ }
+ assert.deepEqual(fails,[])
+ console.log('PASS lander controls and pause, Live Lab, manual report save and reset, 45 layout checks, zero external requests')
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

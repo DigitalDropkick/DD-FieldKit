@@ -1,0 +1,71 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Night Signals • FieldStation Arcade</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(96vw,1050px,145vh);background:radial-gradient(ellipse at top,#29254b,#080c1b 76%);min-height:100vh;font:16px/1.5 system-ui;color:#e8ecff}
+header,nav,footer{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap}header{justify-content:space-between;padding:1.8vh 0}strong{letter-spacing:.19em;color:#78eddb;font:700 clamp(.78rem,2vw,1.12rem) monospace}
+button{font:inherit;font-weight:600;background:#1f284b;border:1px solid #4b5884;color:inherit;border-radius:12px;padding:.6em .98em;touch-action:none;cursor:pointer}button[aria-pressed=true],#play{background:#86f2d5;color:#0b2330}button:hover{border-color:white}canvas{width:100%;height:auto;border-radius:18px;border:1px solid #504873;display:block;touch-action:none}
+footer{padding:1vh 0;justify-content:center}#info{color:#c6cbe9;margin:.6rem 0;text-align:center}small{color:#bdb4eb}button:focus-visible{outline:3px solid white}
+@media(max-width:720px){nav,footer{gap:.25rem}button{padding:.5em .73em;font-size:.85rem}header{justify-content:center}small{display:none}}
+</style>
+<header><strong>DDK / NIGHT SIGNALS</strong><nav><button aria-pressed="true">01 · Relay</button><button>02 · Slalom</button><button>03 · Phase lock</button></nav></header>
+<canvas width="960" height="500" aria-label="Game display"></canvas>
+<footer><button id="play">Start</button><button data-key="ArrowLeft">◀</button><button data-key="ArrowUp">▲</button><button data-key="ArrowDown">▼</button><button data-key="ArrowRight">▶</button><button data-key="Space">Pulse</button><button id="reset">Restart</button></footer>
+<p id="info"></p><center><small>Arrow keys / WASD · Space to pulse · Enter to start or pause · Alt + F4 to exit the live arcade</small></center>
+<script>
+'use strict';
+const d=document,el=id=>d.getElementById(id),c=d.querySelector('canvas'),g=c.getContext('2d'),nav=[...d.querySelectorAll('nav button')],keys=new Set(),mint='#82ffdc',gold='#ffbf79',purple='#bb9aff',red='#ff7894',white='#e8f0ff';
+const bg=g.createLinearGradient(0,0,940,520);bg.addColorStop(0,'#0f1d38');bg.addColorStop(.62,'#201539');bg.addColorStop(1,'#0b0e25');
+const stars=Array.from({length:300},()=>[Math.random()*960,Math.random()*500,.5+Math.random()*1.3]);
+let mode=0,state,score,lives,x,y,vx,vy,time,last=0,objects,angle,target,flash,delay,period,streak;
+const high=[0,0,0],title=['Orbital relay','Solar slalom','Phase lock'],hint=['Collect mint beacons. Avoid the red satellites. Thrust gently and countersteer to brake.','Steer through each pair of buoys. Fly near the middle of a gate for a bonus.','Press Pulse as the hand crosses the mint arc. Chain exact hits. Misses cost one shield.'];
+function updateButtons(){el('play').textContent=state==='play'?'Pause':state==='paused'?'Resume':'Start';el('info').textContent=hint[mode]}
+function newGate(y){const a=objects.length?objects.at(-1).x:480;objects.push({x:Math.min(802,Math.max(158,a+Math.random()*410-205)),y,done:false})}
+function beacon(){let b;do{b={x:70+Math.random()*820,y:90+Math.random()*350}}while(Math.hypot(b.x-x,b.y-y)<160);return b}
+function reset(run=false){
+ state=run?'play':'ready';keys.clear();score=0;lives=3;x=480;y=mode===1?418:260;vx=vy=angle=time=flash=delay=streak=0;period=2.4;target=1.7;
+ objects=[];if(mode===0){objects.push(beacon());for(let i=0;i<4;i++)objects.push({x:i*245+80,y:i%2?430:108,vx:80-i*39,vy:66+i*13})}
+ if(mode===1)for(let i=0;i<5;i++)newGate(205-i*180);
+ updateButtons();draw()
+}
+function toggle(){if(state==='ready'||state==='end')reset(true);else state=state==='play'?'paused':'play';updateButtons()}
+function hit(){flash=.45;lives--;streak=0;if(lives<=0){state='end';updateButtons()}}
+function win(n){score+=n;high[mode]=Math.max(score,high[mode])}
+function pulse(){if(state!=='play'){toggle();return}if(mode!==2||delay>0)return;
+ const err=Math.abs(Math.atan2(Math.sin(angle-target),Math.cos(angle-target)));delay=.16;
+ if(err<.23){win(err<.075?3:1);streak++;period=Math.max(.92,period-.085);target=angle+1.7+Math.random()*3.3}
+ else hit()
+}
+function tick(dt){
+ time+=dt;flash=Math.max(0,flash-dt);delay-=dt;
+ const lr=Number(keys.has('ArrowRight'))-Number(keys.has('ArrowLeft')),ud=Number(keys.has('ArrowDown'))-Number(keys.has('ArrowUp'));
+ if(mode===0){
+  vx=(vx+lr*dt*490)*Math.exp(-dt*1.55);vy=(vy+ud*dt*490)*Math.exp(-dt*1.55);x+=vx*dt;y+=vy*dt;
+  if(x<15||x>945)vx*=-.65;if(y<68||y>485)vy*=-.65;x=Math.min(945,Math.max(15,x));y=Math.min(485,Math.max(68,y));
+  for(let i=1;i<objects.length;i++){let b=objects[i];b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.x<16||b.x>944)b.vx*=-1;if(b.y<70||b.y>484)b.vy*=-1;
+    if(delay<0&&Math.hypot(x-b.x,y-b.y)<26){hit();delay=1.6;vx*=-.5;vy*=-.5}}
+  if(Math.hypot(x-objects[0].x,y-objects[0].y)<27){win(1);objects[0]=beacon();if(score%4===0)objects.push({x:30,y:90,vx:155,vy:90})}
+ }else if(mode===1){
+  x=Math.min(940,Math.max(20,x+lr*dt*540));for(let b of objects){b.y+=dt*Math.min(310,133+score*3);if(!b.done&&b.y>=y){b.done=true;const dist=Math.abs(x-b.x);if(dist>93)hit();else win(dist<20?3:1)}}
+  if(objects[0].y>525){objects.shift();newGate(objects.at(-1).y-180)}
+ }else{angle+=dt*2*Math.PI/period;if(angle>target+.23){hit();target+=Math.PI*2}}
+}
+function dot(x,y,r,color){g.fillStyle=color;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function label(s,x,y,size,color=white){g.textAlign='center';g.font='bold '+size+'px system-ui';g.fillStyle=color;g.fillText(s,x,y)}
+function draw(){
+ g.fillStyle=bg;g.fillRect(0,0,960,500);for(const [a,b,r] of stars)dot(a,(b+time*r*18)%500,r,'#ffffff65');
+ g.fillStyle='#080e25cf';g.fillRect(0,0,960,52);label('SCORE    '+score,125,34,18,mint);label('BEST    '+high[mode],480,34,17,purple);label('SHIELDS    '+'◆ '.repeat(Math.max(0,lives)),810,34,18,gold);
+ if(mode===0)objects.forEach((b,i)=>{if(i){dot(b.x,b.y,17,'#ff70962a');dot(b.x,b.y,12,red);dot(b.x-3,b.y-4,4,'#ffcad5')}else{dot(b.x,b.y,21+Math.sin(time*7)*5,'#71ffe535');dot(b.x,b.y,13,mint);dot(b.x,b.y,8,'#153153')}});
+ if(mode===1){g.save();g.beginPath();g.rect(0,53,960,447);g.clip();for(const b of objects){g.fillStyle='#63f1d555';g.fillRect(b.x-93,b.y-2,186,4);dot(b.x,b.y,4,gold);for(const side of [-1,1])dot(b.x+side*103,b.y,11,mint)}g.restore()}
+ if(mode!==2){g.save();g.translate(x,y);g.rotate(mode===0?vx/480:0);if(delay>0&&Math.floor(time*9)%2)g.globalAlpha=.4;g.fillStyle=gold;g.beginPath();g.moveTo(-5,7);g.lineTo(0,21+4*Math.sin(time*30));g.lineTo(5,7);g.fill();g.fillStyle=white;g.beginPath();g.moveTo(0,-17);g.lineTo(14,14);g.lineTo(0,8);g.lineTo(-14,14);g.fill();dot(0,2,4,purple);g.restore()}
+ else{g.save();g.translate(480,275);for(let i=0;i<60;i++)dot(Math.cos(i*.10472)*159,Math.sin(i*.10472)*159,i%5?2:4,purple);
+ g.lineWidth=18;g.strokeStyle=mint;g.beginPath();g.arc(0,0,159,target-.23,target+.23);g.stroke();g.rotate(angle);g.fillStyle=gold;g.fillRect(94,-4,91,8);g.restore();label(String(streak),480,284,56);label('IN SYNC',480,315,15,mint)}
+ if(flash){g.strokeStyle=red;g.lineWidth=10;g.strokeRect(0,0,960,500)}
+ if(state!=='play'){g.fillStyle='#080b20e0';g.fillRect(0,120,960,280);label(state==='end'?'Run complete   /   '+score:state==='paused'?'Paused':title[mode],480,245,53);label(state==='paused'?'Press Enter to resume':'Press Start or Enter',480,300,24,mint)}
+}
+function loop(t){let dt=Math.min(.06,(t-last)/1000);last=t;if(state==='play'){while(dt>0){let step=Math.min(.01,dt);tick(step);dt-=step;if(state!=='play')break}draw()}requestAnimationFrame(loop)}
+const map=x=>({KeyA:'ArrowLeft',KeyD:'ArrowRight',KeyW:'ArrowUp',KeyS:'ArrowDown'})[x]||x;
+window.onkeydown=e=>{let k=map(e.code);if(!['Enter','Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k))return;e.preventDefault();if(e.repeat)return;if(k==='Enter')toggle();else if(k==='Space')pulse();else keys.add(k)};
+window.onkeyup=e=>keys.delete(map(e.code));window.onblur=()=>{keys.clear();if(state==='play')toggle()};
+d.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);if(k==='Space')pulse();else keys.add(k)};b.onlostpointercapture=()=>keys.delete(k)});
+nav.forEach((b,i)=>b.onclick=()=>{mode=i;nav.forEach(t=>t.setAttribute('aria-pressed',String(t===b)));reset()});el('play').onclick=toggle;el('reset').onclick=()=>reset(true);reset();requestAnimationFrame(loop);
+</script></html>

@@ -1,0 +1,12 @@
+[Unit]
+Description=FieldStation Live private Tailscale session
+After=network.target
+ConditionPathIsMountPoint=/run/ddk-private
+
+[Service]
+Type=notify
+UMask=0077
+RuntimeDirectory=tailscale
+ExecStart=/usr/local/sbin/tailscaled --statedir=/run/ddk-private --state=/run/ddk-private/tailscaled.state --socket=/run/tailscale/tailscaled.sock
+TimeoutStartSec=30
+TimeoutStopSec=15

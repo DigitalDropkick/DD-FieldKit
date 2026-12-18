@@ -1,0 +1,36 @@
+Menu label	Filename	Bytes	Source
+Hiren's BootCD PE 2.0.0 | Windows recovery	HBCD_PE_x64_v2.0.0.iso	4146921472	Publisher download
+OPNsense 26.7 | DVD installer	OPNsense-26.7-dvd-amd64.iso	2101714944	Publisher download
+Parrot Security 7.3	Parrot-security-7.3_amd64.iso	8555526144	DDK NAS archive
+Windows 10 22H2 | English x64	Win10_22H2_English_x64v1.iso	6140975104	DDK NAS archive
+Windows 11 25H2 | English x64	Win11_25H2_English_x64_v2.iso	8471603200	DDK NAS archive
+Arch Linux | x86_64	archlinux-x86_64.iso	1597014016	DDK NAS archive
+CAINE 14.0 | Live recovery	caine14.0.iso	4169138176	Publisher download
+Clonezilla Live 3.3.3-15 | Image and clone	clonezilla-live-3.3.3-15-amd64.iso	572522496	DDK NAS archive
+Debian 13.6 | Network installer	debian-13.6.0-amd64-netinst.iso	791674880	Publisher download
+Debian Live 13.6 | Xfce	debian-live-13.6.0-amd64-xfce.iso	3825205248	DDK NAS archive
+GParted Live 1.8.1-3 | Partitions	gparted-live-1.8.1-3-amd64.iso	649068544	DDK NAS archive
+Memtest86+ 8.10 | x64 GRUB	grub-memtest.iso	20207616	Acer collection
+Kali Linux 2026.2 | Installer	kali-linux-2026.2-installer-amd64.iso	4802531328	DDK NAS archive
+Linux Mint 22.2 | Cinnamon	linuxmint-22.2-cinnamon-64bit.iso	3055239168	DDK NAS archive
+Linux Mint 22.3 | Cinnamon	linuxmint-22.3-cinnamon-64bit.iso	3091660800	Publisher download
+Memtest86+ 8.10 | Legacy i586	memtest-i586.iso	6207488	Acer collection
+netboot.xyz | Network required	netboot.xyz.iso	2426880	DDK NAS archive
+Proxmox VE 9.2-1	proxmox-ve_9.2-1.iso	1706178560	DDK NAS archive
+DANGER - ShredOS 0.42 | ERASES DISKS	shredos-2025.11_31_x86-64_v0.42_20260716.iso	360710144	Publisher download
+SystemRescue 13.02 | Linux recovery	systemrescue-13.02-amd64.iso	1381629952	DDK NAS archive
+Tails 7.10.1	tails-amd64-7.10.1.iso	1862719488	DDK NAS archive
+Ubuntu 24.04.4 LTS | Desktop	ubuntu-24.04.4-desktop-amd64.iso	6655619072	Publisher download
+Ubuntu 24.04.4 LTS | Server	ubuntu-24.04.4-live-server-amd64.iso	3405469696	DDK NAS archive
+Ubuntu 26.04 LTS | Desktop	ubuntu-26.04-desktop-amd64.iso	6518974464	DDK NAS archive
+Ubuntu 26.04.1 LTS | Desktop	ubuntu-26.04.1-desktop-amd64.iso	6482409472	DDK NAS archive
+Ubuntu 26.04.1 LTS | Server	ubuntu-26.04.1-live-server-amd64.iso	2927861760	DDK NAS archive
+Ventoy 1.1.17 | Boot media utility	ventoy-1.1.17-livecd.iso	195956736	Publisher download
+Xubuntu 24.04.3 LTS | Desktop	xubuntu-24.04.3-desktop-amd64.iso	4312426496	DDK NAS archive
+DDK FieldStation | Live 80 GiB + Ubuntu VM 120 GiB	DDK-FieldStation-Live-1.0-amd64.iso	13955934208	Local build from signed Debian 13.6 Xfce and pinned assets | Tools/FieldStation/DDK-FieldStation-Live-1.0-source.zip
+OpenSuperClone Live | Failing drive recovery	OSC-Live-25.11.12_amd64.iso	2782298112	SourceForge SHA-1 and MD5. Local SHA-256 | https://downloads.sourceforge.net/project/opensuperclone-live/OSC-Live_25.11.12/OSC-Live-25.11.12_amd64.iso
+DragonOS Resolute | Software-defined radio	DragonOS_Resolute_R2.2.iso	4049315840	Publisher SHA-256 | https://downloads.sourceforge.net/project/dragonos-focal/DragonOS_Resolute_R2.2.iso
+Rescuezilla | Backup and image restore	rescuezilla-2.6.2-64bit.resolute.iso	1722134528	GitHub release SHA-256 | https://github.com/rescuezilla/rescuezilla/releases/download/2.6.2/rescuezilla-2.6.2-64bit.resolute.iso
+Fedora Astronomy 45 | Sky and science	Fedora-Astronomy_KDE-Live-45-1.4.x86_64.iso	6044854272	Signed Fedora 45 CHECKSUM | https://dl.fedoraproject.org/pub/fedora/linux/releases/45/Labs/x86_64/iso/Fedora-Astronomy_KDE-Live-45-1.4.x86_64.iso
+Fedora Games 45 | Offline games	Fedora-Games-Live-45-1.4.x86_64.iso	8932820992	Signed Fedora 45 CHECKSUM | https://mirrors.rit.edu/fedora/fedora/linux/releases/45/Labs/x86_64/iso/Fedora-Games-Live-45-1.4.x86_64.iso
+Super Grub2 Disk | Find installed operating systems	supergrub2-classic-2.06s4-multiarch-CD.iso	24905728	SourceForge SHA-256 | https://downloads.sourceforge.net/project/supergrub2/2.06s4/super_grub2_disk_2.06s4/supergrub2-classic-2.06s4-multiarch-CD.iso

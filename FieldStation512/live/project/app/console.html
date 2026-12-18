@@ -1,0 +1,189 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';img-src data:;style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'none';base-uri 'none';form-action 'none';frame-src 'none'">
+<meta name="color-scheme" content="dark"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FieldStation Live</title>
+<style>
+*{box-sizing:border-box}body{--bg:#090b17;--box:#121527;--edge:#2b3049;--muted:#aab3cd;--ink:#eef3ff;--mint:#66e7cb;--violet:#b59aff;--gold:#ffc889;--bad:#ffa699;margin:0;font:15px/1.52 "DejaVu Sans",sans-serif;background:var(--bg);color:var(--ink)}button,textarea,input,select{font:inherit;color:inherit}button,select{background:#1c2037;border:1px solid #373e5d;border-radius:9px;cursor:pointer;padding:9px 14px;font-size:14px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:9px;line-height:1.45}button:hover,summary:hover{background:#2a3150;color:white}button.primary{background:var(--mint);color:#062626;border-color:var(--mint)}button.primary:hover{background:#a6f7ec}button:disabled{opacity:.48;cursor:wait}button:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
+svg{width:19px;height:19px;flex-shrink:0;vertical-align:middle}h1,h2,h3,h4,p{margin:0}h1{font-size:clamp(24px,2.6vw,35px);line-height:1.22;letter-spacing:-.045em}h2{font-size:18px;letter-spacing:-.025em;margin-bottom:10px;line-height:1.35}h3{font-size:15px}p,small,.muted{color:var(--muted)}p{font-size:14px}small{font-size:12px}
+[hidden]{display:none!important}.row,.spread,.brand,.nav,.actions{display:flex;align-items:center;gap:10px}.spread{justify-content:space-between;flex-wrap:wrap}.actions{gap:8px;flex-wrap:wrap}.row>*{min-width:0}.brand{gap:11px;line-height:1.1;padding:0 12px 25px}.brand img{width:44px;height:44px}.brand strong{font-size:18px;letter-spacing:-.04em;display:block}.brand span,.cap,.tag{font:600 11px/1.5 "DejaVu Sans Mono",monospace;letter-spacing:.09em;text-transform:uppercase}.brand span{color:var(--mint);letter-spacing:.19em}.cap{color:var(--muted);margin-bottom:6px}.tag{display:inline-block;border-radius:5px;color:var(--mint);background:#153032;padding:3px 7px;letter-spacing:.03em}.warn{color:var(--gold);background:#372938}.danger{color:var(--bad);background:#41212f}.grey{color:#d2daf4;background:#252941}.aqua{color:var(--mint)}.purple{color:var(--violet)}
+aside{position:fixed;inset:0 auto 0 0;width:222px;background:linear-gradient(165deg,#16182f 0%,#0d1122 51%,#111127);border-right:1px solid var(--edge);padding:24px 13px 15px;display:flex;flex-direction:column;overflow:auto}
+.nav{flex-direction:column;gap:5px;align-items:stretch}.nav button,.plain{background:transparent;border:1px solid transparent;color:#bbc4de;font-weight:500;justify-content:flex-start;text-align:left;font-size:14px;min-height:40px;padding:10px 12px}.nav button:hover,.plain:hover{background:#1d2037}.nav button[aria-current=true]{border-color:#514379;background:linear-gradient(110deg,#352c59,#25203f);color:#fcfaff;font-weight:600}.nav button[aria-current=true] svg{color:#c6adff}.nav .cap{padding:11px 12px 1px;font-size:10px;letter-spacing:.18em;color:#929dbd}.foot{margin-top:auto;padding-top:18px}.foot small{display:block;border-top:1px solid var(--edge);padding:13px 10px 0;font-size:11px}
+main{margin-left:222px;min-height:100vh;padding:22px 3.1vw 44px;max-width:1650px}.top{margin-bottom:18px}.top strong{font-weight:500;font-size:14px}.dot{width:7px;height:7px;border-radius:50%;display:inline-block;background:var(--mint);box-shadow:0 0 10px #54e1e6;margin-right:5px}.hero{background:linear-gradient(92deg,#12182c 0%,#15192fe6 25%,#201a4230 82%),url(data:image/jpeg;base64,@@banner.jpg@@) 50% 45%/cover;border:1px solid #423e67;border-radius:16px;min-height:154px;padding:25px 26px;display:flex;flex-direction:column;justify-content:center;margin-bottom:18px;box-shadow:0 10px 42px #04061560}.hero h1{max-width:72%;overflow-wrap:anywhere;text-shadow:0 2px 12px #060915}.hero .cap{color:#95f4e0;margin-bottom:8px;letter-spacing:.15em}.hero p{margin-top:8px;max-width:64%;color:#d7dcef;text-shadow:0 2px 3px #000;font-size:13px}
+.grid,.stats,.split{display:grid;gap:14px;margin-bottom:16px}.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1.15fr 1fr}.box,details,.stat{background:var(--box);border:1px solid var(--edge);border-radius:13px;padding:20px;min-width:0}.stat{padding:16px;display:block;text-align:left;font-weight:400;font-size:14px}.stat .cap{display:flex;align-items:center;gap:8px;letter-spacing:.06em}.stat svg{color:var(--violet);width:17px}.value{display:block;font-size:clamp(19px,2.1vw,29px);font-weight:650;letter-spacing:-.04em;margin:6px 0 1px;line-height:1.3}.stat small{display:block;line-height:1.45}.box+.box,details+details,.gap{margin-top:14px}.grid>.box+.box,.split>.box+.box{margin-top:0}.box h2 svg{margin-right:9px;color:var(--violet)}.box p+button,.box p+.actions,.box p+p{margin-top:13px}
+.line{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:11px 0;border-bottom:1px solid #262b43;font-size:13px;overflow-wrap:anywhere}.line>:first-child{color:var(--muted);flex-shrink:0;max-width:46%}.line>:last-child{text-align:right}.line:last-child{border:0;padding-bottom:1px}.entry{padding:13px 0;border-top:1px solid var(--edge)}.entry:first-of-type{border-top:0}.entry p{margin-top:5px}.hint{padding:13px 16px;border-radius:10px;background:#1f2037;border:1px solid #373654;font-size:13px;color:#d1d9ee;margin-bottom:15px}.hint strong{color:#bfa9ff}.caution{background:#2b2230;border-color:#67404b;color:#ffd0a3}
+.heading{margin:12px 0 20px}.heading p{margin-top:7px}.copy{color:var(--muted);font-size:13px}.number{font:600 13px "DejaVu Sans Mono",monospace;color:var(--violet)}.small{padding:7px 10px;font-size:12px}.wide{width:100%}.stack{display:grid;gap:8px}.action{display:flex;justify-content:flex-start;background:#1b1e35;padding:12px 13px}.action svg{color:var(--mint)}.action svg:last-child{margin-left:auto;color:var(--muted);width:15px}.action span{flex:1}.progress{background:#292f4e;height:6px;border-radius:8px;overflow:hidden;margin:10px 0}.progress>div{height:100%;background:linear-gradient(90deg,#9083ff,#74eaca);border-radius:8px}.progress>div.warm{background:#ffad80}
+textarea,input{width:100%;padding:12px 14px;border-radius:10px;background:#0a0e1d;border:1px solid #3e4462;font-size:14px}textarea{resize:vertical;min-height:102px}select{width:100%;display:block;margin:7px 0;padding:12px;max-width:100%}option{background:#14182b;color:white}option:disabled{color:#999}
+details{padding:0;overflow:hidden}summary{cursor:pointer;padding:15px 17px;line-height:1.5;list-style:none;display:flex;align-items:center;gap:10px;justify-content:space-between;font-weight:600}summary::-webkit-details-marker{display:none}details ol{margin:0 18px 15px;padding-left:23px}details li{padding:5px 6px;color:#d5def4;font-size:14px;overflow-wrap:anywhere}details li::marker{color:var(--mint);font-weight:600}
+#message{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);max-width:650px;background:#28324a;padding:14px 19px;border:1px solid #71799b;border-radius:10px;font-size:14px;line-height:1.5;box-shadow:0 6px 34px #0009;z-index:10;cursor:pointer}#message.error{background:#49263a;border-color:#b7667e}
+#work{color:var(--mint);font-size:13px;line-height:1.4}#work:before{content:'◌';display:inline-block;animation:spin 1.3s linear infinite;margin-right:6px;font-weight:700}@keyframes spin{to{transform:rotate(360deg)}}.answer{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65;color:#edf0ff}.compare{overflow:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{border-bottom:1px solid var(--edge);padding:10px 7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}td:first-child{color:var(--muted);width:28%}.changed td{background:#252341}.changed td:last-child{color:var(--mint)}
+#screen{position:fixed;inset:0;z-index:99;cursor:pointer}
+@media(max-width:1100px){aside{width:193px;padding:16px 9px}.brand{padding:0 5px 13px;gap:6px}.brand img{width:37px;height:37px}.brand strong{font-size:16px}main{margin-left:193px;padding:17px 21px 36px}.nav button,.plain{font-size:13px;padding:9px;min-height:36px}.box{padding:15px}.stat{padding:12px}.grid,.split,.stats{gap:10px}.hero{min-height:135px}.stat .cap{font-size:10px}}
+@media(max-width:930px){.grid,.split{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero h1,.hero p{max-width:84%}.hero{padding:18px}.top small{display:none}}
+@media(max-width:710px),(max-height:555px){aside{position:static;width:100%;padding:10px 12px}.brand{padding:0 5px 9px}.brand span{margin-left:10px}.brand strong{display:inline}.brand img{height:27px;width:27px}.nav{display:flex;flex-direction:row;flex-wrap:wrap;gap:3px}.nav button{font-size:12px;min-height:24px;padding:6px;gap:4px}.nav .cap,.foot{display:none}.nav button svg{width:14px;height:14px}main{margin:0;padding:12px}.top{margin-bottom:10px}.hero h1{font-size:22px}#message{width:84%}}
+</style></head><body>
+<aside><div class="brand"><img alt="" src="data:image/png;base64,@@orbit.png@@"><div><strong>FieldStation</strong><span>Live &nbsp; 1.0</span></div></div><nav class="nav" aria-label="Sections" id="nav"></nav><div class="foot"><button class="plain" data-do="close">Return to desktop</button><small>DIGITAL DROPKICK<br>Georgetown, KY &nbsp; · &nbsp; x86-64</small></div></aside>
+<main><div class="spread top"><div class="row"><strong><span class="dot"></span> Live session</strong><small id="time"></small></div><div class="actions"><span id="work" role="status" hidden></span><button class="small" data-do="scan" id="refresh">Rescan</button></div></div><div id="content"><div class="hero"><div class="cap">Digital Dropkick</div><h1>Reading hardware…</h1><p>Checking the local system.</p></div></div></main>
+<div hidden id="message" role="status"></div><div id="screen" hidden title="Click to advance. Escape to exit."></div>
+<script>
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'Unavailable').replace(/[&<>"']/g,k=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[k]));
+const icons={overview:'M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z',storage:'M3 14l3-10h12l3 10v6H3z M3 14h18 M6 17h1 M10 17h1',board:'M5 5h14v14H5z M9 9h6v6H9z M8 2v3m8-3v3M8 19v3m8-3v3M2 8h3m-3 8h3m14-8h3m-3 8h3',power:'M2 7h18v11H2zM22 10v5M12 9l-3 4h4l-2 3',network:'M2 8q10-9 20 0 M5 12q7-6 14 0M8 16q4-3 8 0M12 20h.1',temp:'M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0M12 11v7',book:'M12 6Q7 3 2 5v14q5-2 10 1q5-3 10-1V5q-5-2-10 1v14',ai:'M10 3q0 9 8 9q-8 0-8 9q0-9-8-9q8 0 8-9z M19 2v6m-3-3h6m-2 11v5m-2.5-2.5h5',report:'M5 2h10l4 4v16H5z M14 2v6h5M9 12h6m-6 4h6',tools:'M14 6a5 5 0 0 0-6-3l3 4-4 4-4-3a5 5 0 0 0 6 6l7 7a3 3 0 0 0 4-4l-7-7z',arrow:'M8 5l7 7-7 7',scan:'M20 10a8 8 0 1 0 0 5M20 4v6h-6',screen:'M2 4h20v13H2zM12 17v4M7 21h10'};
+const ic=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.75" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="'+icons[k]+'"/></svg>';
+const nav=[['overview','Overview'],['storage','Storage'],['power','Power & heat'],['network','Network'],['tools','Repair tools'],['book','Field guides'],['ai','Local assistant'],['report','Reports']];
+const button=(label,op,arg='',cls='')=>'<button class="'+cls+'" data-do="'+op+'" data-arg="'+esc(arg)+'">'+esc(label)+'</button>';
+const tag=(label,cls='')=>'<span class="tag '+cls+'">'+esc(label)+'</span>';
+const line=(a,b)=>'<div class="line"><span>'+esc(a)+'</span><span>'+esc(b)+'</span></div>';
+const title=(i,t)=>'<h2>'+ic(i)+esc(t)+'</h2>';
+const head=(s,p)=>'<div class="heading"><h1>'+esc(s)+'</h1><p>'+esc(p)+'</p></div>';
+const box=s=>'<div class="box">'+s+'</div>';
+const hint=(s,c='')=>'<div class="hint '+c+'">'+s+'</div>';
+const grid=(s,cls='grid')=>'<div class="'+cls+'">'+s+'</div>';
+const val=(n,u='')=>n==null?'Unavailable':n+u;
+const card=(i,cap,v,help,to)=>'<button class="stat" data-go="'+to+'"><span class="cap">'+ic(i)+esc(cap)+'</span><span class="value">'+esc(v)+'</span><small>'+esc(help)+'</small></button>';
+const quick=(i,name,to=i)=>'<button class="action" data-go="'+to+'">'+ic(i)+'<span>'+esc(name)+'</span>'+ic('arrow')+'</button>';
+const gauge=(pct,warm=false)=>'<div class="progress"><div class="'+(warm?'warm':'')+'" style="width:'+Math.max(0,Math.min(pct||0,100))+'%"></div></div>';
+let state,scan,view='overview',busy='',guides=[],draft='',answer=null,model='auto',msgTimer;
+$('#nav').innerHTML=nav.map(([id,label],i)=>(i===0?'<div class="cap">Diagnostics</div>':i===4?'<div class="cap">Workbench</div>':'')+'<button data-go="'+id+'">'+ic(id)+label+'</button>').join('');
+$('#refresh').innerHTML=ic('scan')+'Rescan';
+function overview(){
+ const hot=scan.temps.filter(t=>t.limit&&t.c>=t.limit);
+ const n=scan.net.adapters.filter(d=>d.link).length,b=scan.battery[0],free=scan.memory.MemAvailable;
+ const top=scan.temps.length?Math.max(...scan.temps.map(t=>t.c)):null;
+ const inspected=Object.values(scan.smart),flags=inspected.filter(v=>['Failed','Review'].includes(v.health));
+ const alert=flags.length?'Storage warnings reported. Protect the data first.':hot.length?'A sensor is at its reported critical limit. Stop intensive work.':'';
+ return '<div class="hero"><div class="cap">Digital Dropkick &nbsp; / &nbsp; Bench overview</div><h1>'+esc(scan.machine)+'</h1><p>'+esc(scan.cpu)+' &nbsp; · &nbsp; '+esc(scan.firmware)+'</p></div>'+
+ (alert?hint(esc(alert),'caution'):'')+
+ grid(card('board','Memory',val(scan.memory.MemTotal,' GiB'),val(free,' GiB available'),'ai')+
+ card('storage','Storage',scan.disks.length+' drive'+(scan.disks.length===1?'':'s'),inspected.length+' SMART queries','storage')+
+ card('temp','Peak sensor',top===null?'—':top+' °C',scan.temps.length+' current readings','power')+
+ card('network','Network',n?n+' linked':'No link',scan.net.route4||scan.net.route6?'Default route present':'No default route','network'),'stats')+
+ grid(box(title('board','Hardware')+line('CPU threads',scan.threads)+line('Graphics',scan.gpu.join(', ')||'Unavailable')+line('Battery',b?val(b.charge,'%')+' · '+b.state:'None reported')+line('Boot mode',scan.firmware)+line('Work disk',state.work?'FieldWork · attached':'Temporary session'))+
+ box(title('ai','Start here')+'<div class="stack">'+quick('storage','Inspect a drive')+quick('book','Find a repair guide')+quick('ai','Ask the offline assistant')+quick('report','Save a bench report')+'</div>'),'split')+
+ hint('<strong>Before repairs</strong> &nbsp; Verify backups and recovery keys. Avoid tests on a clicking or repeatedly disconnecting drive. Use separate protected storage for customer data.');
+}
+function storage(){
+ return head('Storage','Physical disks reported by the kernel. Refresh after connecting or disconnecting a device.')+
+ hint('SMART reads are optional. They can wake a drive. If media is failing, stop and preserve it before diagnostics. A passed result cannot rule out failure.','caution')+
+ (scan.disks.length?scan.disks.map(d=>{
+ const h=scan.smart[d.device];
+ return box('<div class="spread"><h2>'+esc(d.model)+'</h2>'+tag(h?h.health:'Not queried',!h||h.health==='Unavailable'?'grey':h.health==='Failed'?'danger':h.health==='Review'?'warn':'')+'</div>'+
+ '<p>/dev/'+esc(d.device)+' &nbsp; · &nbsp; '+esc(d.gb)+' GB &nbsp; · &nbsp; '+esc(d.kind)+(d.usb?' · USB':'')+(d.readonly?' · Read only':'')+'</p>'+
+ (h?line('Temperature',val(h.c,' °C'))+line('Power-on hours',val(h.hours))+line('NVMe endurance used',val(h.used,'%'))+h.flags.map(a=>line(a[0],a[1])).join('')+
+ (h.health==='Unavailable'?'<p class="gap">The drive may be asleep or the bridge may hide its telemetry.</p>':''):'')+
+ '<div class="actions gap">'+button('Read SMART','smart',d.device)+button('Recovery guide','guide','1','small')+'</div>')}).join(''):box('<p>No supported disk detected. Check the cable, controller and firmware.</p>'));
+}
+function power(){
+ return head('Power & heat','Current sensor readings. Critical values come from the device when provided.')+
+ (scan.battery.length?scan.battery.map(b=>box(title('power',b.name)+line('Status',b.state)+line('Charge',val(b.charge,'%'))+gauge(b.charge)+line('Full charge vs design',val(b.capacity,'%'))+line('Cycles',val(b.cycles)))).join(''):hint('No system battery reported. This is normal on many desktops and virtual machines.'))+
+ box(title('temp','Temperature sensors')+(scan.temps.length?scan.temps.map(t=>'<div class="entry"><div class="spread"><span>'+esc(t.name)+'</span>'+tag(t.c+' °C',t.limit&&t.c>=t.limit?'danger':'')+'</div>'+(t.limit?gauge(t.c/t.limit*100,t.c>t.limit*.89)+'<small>Device limit '+esc(t.limit)+' °C</small>':'')+'</div>').join(''):'<p>The platform did not expose readable temperature sensors.</p>'));
+}
+function network(){
+ const n=scan.net,t=scan.test;
+ return head('Network','Local link and routing state. No connection test happens until you request it.')+grid(
+ box(title('network','Adapters')+(n.adapters.map((a,i)=>line(a.kind+' '+(i+1),a.link?'Carrier'+(a.speed?' · '+a.speed+' Mbps':''):a.state)).join('')||'<p>No physical interfaces reported.</p>')+'<div class="gap">'+button('Connection editor','app','network','small')+'</div>')+
+ box(title('overview','Configuration')+line('IPv4 route',n.route4?'Present':'Absent')+line('IPv6 route',n.route6?'Present':'Absent')+line('Resolver entry',n.resolver?'Present':'Absent')))+
+ box('<h2>Private network</h2><p>Use only on a trusted host with FieldWork attached. Unlock the Live identity for this session. Use the same button to disconnect. Ubuntu has its own sign-in.</p>'+button('Tailscale','app','tailnet','primary'))+
+ box('<h2>Internet check</h2><p>With permission, resolve www.debian.org and send one HTTPS HEAD request. The site sees your public address. No report data is sent.</p>'+
+ (t?line('DNS',t.dns)+line('HTTPS',t.https)+line('Elapsed',t.ms+' ms'):'')+'<div class="actions gap">'+button('Test internet','internet','','primary')+button('Troubleshoot connectivity','guide','9')+'</div>');
+}
+function tools(){
+ return head('Repair tools','Start with observation. Verify the target, power and backup before opening a tool that can write.')+
+ grid(box(title('overview','Display check')+'<p>Inspect white, black, red, green and blue. Click to advance through solid colors. Press Esc to exit.</p><div class="actions gap">'+button('Test display','screen')+'</div>')+
+ box(title('tools','Desktop utilities')+'<p>Opening a volume in Files can mount it for writing. Keep failing drives offline.</p><div class="actions gap">'+button('Terminal','app','terminal')+button('Files','app','files')+button('Network settings','app','network')+'</div>'))+
+ box(title('storage','Drive utilities')+'<p>GSmartControl can change drive settings and run tests. GParted can overwrite partitions. Identify every device before proceeding.</p><div class="actions gap">'+button('GSmartControl','app','disk')+button('GParted','app','partitions')+button('Recovery guide','guide','1')+'</div>')+
+ box(title('book','Also in the terminal')+line('Inventory','lshw, lsblk, lspci, lsusb')+line('Drive telemetry','smartctl, nvme')+line('Imaging & recovery','ddrescue, testdisk, photorec')+line('Local performance testing','iperf3'));
+}
+function book(){
+ return head('Field guides','Twelve offline workflows. Follow steps for the operating system you are repairing.')+
+ '<div class="row"><input id="search" type="search" aria-label="Find guides" placeholder="Search symptoms, tools or topics"><select id="os" aria-label="Platform" style="width:165px"><option>All systems</option><option>Windows</option><option>Mac</option></select></div><div id="guides" class="gap">'+
+ guides.map((g,i)=>'<details id="guide'+i+'"><summary>'+esc(g.title)+tag(g.platform==='Both'?'General':g.platform,'grey')+'</summary><ol>'+g.steps.map(s=>'<li>'+esc(s)+'</li>').join('')+'</ol></details>').join('')+'</div><p hidden id="empty">No match. Try a shorter search.</p>';
+}
+function filterBook(){
+ const q=$('#search').value.trim().toLowerCase(),os=$('#os').value;
+ let n=0;
+ guides.forEach((g,i)=>{
+  const ok=(os==='All systems'||g.platform==='Both'||os===g.platform)&&[g.title,g.keywords,...g.steps].join(' ').toLowerCase().includes(q);
+  $('#guide'+i).hidden=!ok;if(ok)n++;
+ });
+ $('#empty').hidden=n>0;
+}
+function ai(){
+ const c=state.choices,r=c.recommended;
+ const opts=[{id:'auto',label:r?'Automatic · Qwen3 '+r:'Automatic · insufficient resources'},...c.models];
+ const choice=c.models.find(m=>m.id===(model==='auto'?r:model));
+ return head('Local assistant','Ask one question at a time. Inference runs on this CPU without a network connection.')+
+ box('<div class="spread">'+title('ai','Choose a model')+tag(c.available+' GiB available · '+c.threads+' CPU threads','grey')+'</div>'+
+ '<div class="row gap"><select aria-label="Choose a model" id="model">'+opts.map(m=>'<option value="'+m.id+'" '+(model===m.id?'selected ':'')+(m.reason?'disabled':'')+'>'+esc(m.label+(m.quant?' · '+m.quant:'')+(m.reason?' · '+m.reason:''))+'</option>').join('')+'</select>'+button('Recheck','choices','','small')+'</div>'+
+ '<p class="gap copy">Auto uses the largest model that fits available memory and thread count. Choose a smaller one for speed. Larger models may take several minutes.</p>'+
+ '<details class="gap"><summary>Hardware recommendations</summary>'+c.models.map(m=>line(m.label,m.min_free+' GiB free · '+m.threads+' threads · '+(m.reason||(m.id===r?'Recommended':m.threads>c.threads?'Slower':'Available')))).join('')+'</details>')+
+ box('<label for="question"><strong>Ask or search Atlas</strong></label><textarea id="question" maxlength="640" class="gap" placeholder="Example — The laptop works on AC but turns off when unplugged. What should I check first?">'+esc(draft)+'</textarea>'+
+ '<p class="copy">Includes a brief health summary from this session. Leave out customer details and secrets. Atlas searches locally. Use /books, /find @case remote, /find @field M6, /find @ifixit battery or /read book:number. Only approved notes persist.</p><div class="actions gap">'+(choice&&!choice.reason?button('Ask offline','ai','','primary'):button('Use field guides','guide','0','primary'))+button('Search library','lookup')+button('List books','books')+button('Context & continuity','identity')+button('Clear','forget')+'</div>')+
+ (answer?box('<div id="reply">'+title('ai',answer.model)+'<div class="answer gap">'+esc(answer.text)+'</div></div>'):'')+
+ hint('Advice only. The assistant can make mistakes and cannot run commands. Check recommendations against backups and the field guides.');
+}
+function reports(){
+ const b=state.baseline,a=state.rows;
+ return head('Reports','Compare two inspections or save a printable HTML file. Store exports on separate protected media.')+
+ (state.work?hint('FieldWork is attached at /mnt/FieldWork. Files there persist on the TUF. Use encrypted media for sensitive data.'):'')+
+ box('<div class="spread">'+title('report',b?'Before and after':'Current inspection')+tag(b?'Baseline in RAM':'No baseline',b?'':'grey')+'</div><p>Pin the current results, then rescan and repeat any manual tests. To compare across boots, save a report first and load it as the baseline later.</p><div class="actions gap">'+(b?button('Clear baseline','clear'):button('Pin as before','pin'))+button('Load before','load')+button('Save report','save','','primary')+'</div>')+
+ (b?hint('Confirm the same machine and drive order. Device names can change. Highlighted readings have changed.','caution'):'')+
+ box('<div class="compare"><table><thead><tr><th>Reading</th>'+(b?'<th>Before</th>':'')+'<th>Current</th></tr></thead><tbody>'+[...new Set([...Object.keys(a),...Object.keys(b||{})])].map(k=>'<tr class="'+(b&&b[k]!==a[k]?'changed':'')+'"><td>'+esc(k)+'</td>'+(b?'<td>'+esc(b[k]??'—')+'</td>':'')+'<td>'+esc(a[k]??'—')+'</td></tr>').join('')+'</tbody></table></div>');
+}
+function send(op,arg=null){window.webkit.messageHandlers.desk.postMessage(JSON.stringify([op,arg]))}
+function render(){
+ if(!state)return;
+ all('#nav button').forEach(e=>e.setAttribute('aria-current',String(e.dataset.go===view)));
+ $('#time').textContent='Scanned '+new Date(scan.time).toLocaleTimeString();
+ $('#content').innerHTML=({overview,storage,power,network,tools,book,ai,report:reports})[view]();
+ lock();
+}
+function lock(){
+ const jobs={ai:'Thinking locally…',smart:'Reading SMART…',internet:'Checking internet…',scan:'Reading hardware…'};
+ $('#work').textContent=jobs[busy]||'';$('#work').hidden=!busy;
+ all('[data-do],#model,#question').forEach(e=>e.disabled=!!busy);
+}
+function go(v){
+ if(!state)return;
+ view=v;render();window.scrollTo(0,0);if(v==='ai'&&!busy)send('choices');
+}
+function notify(s,err=false){
+ clearTimeout(msgTimer);const m=$('#message');m.textContent=s;m.hidden=false;m.className=err?'error':'';
+ msgTimer=setTimeout(()=>m.hidden=true,6000);
+}
+const colors=['white','black','red','lime','blue'];let color=0;
+function stop(){ $('#screen').hidden=true;color=0; }
+$('#screen').onclick=()=>{if(++color===colors.length){stop();send('display',false)}else $('#screen').style.background=colors[color]};
+document.addEventListener('input',e=>{
+ if(e.target.id==='question')draft=e.target.value;
+ if(['os','search'].includes(e.target.id))filterBook();
+});
+document.addEventListener('change',e=>{if(e.target.id==='model'){model=e.target.value;render()}});
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button');if(!el||el.disabled||!state)return;
+ const {go:v,do:op,arg}=el.dataset;
+ if(v)return go(v);
+ if(op==='screen'){color=0;$('#screen').style.background=colors[0];$('#screen').hidden=false;send('display',true);return}
+ if(op==='forget'){send('forget');draft='';answer=null;render();return}
+ if(op==='guide'){go('book');const d=$('#guide'+arg);d.open=true;d.scrollIntoView();return}
+ if(op==='app'&&['disk','partitions'].includes(arg)&&!confirm('This utility can change disks. Open it with administrator access?'))return;
+ if(op==='scan'&&(scan.test||Object.keys(scan.smart).length)&&!confirm('Rescan clears current manual test results. Pinned readings will stay. Continue?'))return;
+ if(op==='lookup'||op==='books'){
+  const query=op==='books'||!draft.trim()?'/books':draft.trim().startsWith('/')?draft:'/find '+draft.trim();
+  answer=null;render();send('ai',{question:query.slice(0,640),model});return
+ }
+ if(op==='ai'){
+  if(!draft.trim())return notify('Enter a question first.');
+  answer=null;render();send('ai',{question:draft,model});return;
+ }
+ if(op)send(op,arg);
+});
+window.receive=(event,x)=>{
+ if(event==='data'){state=x;scan=x.scan;render()}
+ if(event==='guides')guides=x;
+ if(event==='busy'){busy=x;lock()}
+ if(event==='stop')stop();
+ if(event==='choices'){state.choices=x;if(view==='ai')render()}
+ if(event==='answer'){answer=x;if(view==='ai'){render();$('#reply').scrollIntoView({block:'nearest'})}else notify('Your offline answer is ready.')}
+ if(event==='notice'||event==='error')notify(x,event==='error');
+};
+</script></body></html>

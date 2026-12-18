@@ -1,0 +1,21 @@
+title-text: ""
+desktop-image: "ventoy.png"
+desktop-color: "#080b17"
++ boot_menu {
+ left = 8%
+ top = 20%
+ width = 84%
+ height = 65%
+ item_height = 24
+ item_spacing = 4
+ item_padding = 3
+ item_color = "#ebeaff"
+ selected_item_color = "#65ffcf"
+ scrollbar = false
+}
++ label {
+ left = 9%
+ top = 89%
+ color = "#bae9ee"
+ text = "Enter   Start      Page Up / Down   Browse      F1   Help      F5   Tools"
+}

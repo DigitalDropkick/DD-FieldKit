@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Signal viewer • FieldStation</title><style>@CSS@</style>
+<header><span class="tag">Digital Dropkick / Radio desk</span><h1>Signal viewer</h1><p>Inspect a recording in your browser. The original stays on this machine. No uploads, playback or transmitting.</p><nav><a class="action" href="RADIO.html">Radio desk</a><a class="action" href="FIELD-ATLAS.html#radio">Live receiver software</a><button id="example">Synthetic demo</button></nav></header>
+<section>
+<div class="mini"><label>Recording or rtl_power CSV<input id="file" type="file"></label><label>Optional SigMF metadata<input type="file" id="meta" accept=".sigmf-meta,.json"></label><label>Input format<select id="form"><option value="wav">WAV • mono / stereo I/Q</option><option>cu8</option><option>ci16_le</option><option>cf32_le</option><option value="csv">rtl_power CSV</option></select></label></div>
+<div class="mini"><label>Samples per second<input id="rate" type="number" min="1" value="2400000"></label><label>Center frequency (Hz)<input id="center" type="number" min="0" value="0"></label><label>Start at second<input id="start" type="number" min="0" value="0" step=".1"></label><label>Waterfall span (s)<input id="span" type="number" min=".001" value="1" step=".1"></label></div>
+<div class="bar"><button class="primary" id="run">Inspect recording</button><button id="save" disabled>Save peak spectrum CSV</button></div>
+<p id="status" role="status">Select a recording or use the demo.</p>
+<canvas width="1024" height="510" aria-label="Peak spectrum above a waterfall. Time advances downward."></canvas>
+<div class="result" id="peak">No samples loaded</div><output id="cursor">Point at the plot to inspect a frequency bin.</output>
+</section>
+<details open><summary>Which file do I have?</summary>
+<p><b>Live USB receiver</b> · Use SDR++ or SDRangel with a compatible driver. Select an input device, then record a short test from a public broadcast. Use a copy of your own recording here.</p>
+<p><b>Raw I/Q</b> · Choose unsigned 8-bit pairs, signed little-endian 16-bit pairs or little-endian float32 pairs. Enter the sample rate and center frequency from the recorder. Zero center displays offsets. A matching SigMF sidecar can supply settings for a single capture with no extra headers or offsets.</p>
+<p><b>WAV</b> · Standard PCM 8/16-bit or IEEE float32. One channel shows audio from DC to Nyquist. Two channels are interpreted as I then Q. Ordinary stereo music is not I/Q. WAV metadata supplies sample rate. Check the center manually.</p>
+<p><b>rtl_power CSV</b> · Date, time, lower Hz, upper Hz, step Hz, sample count, then levels. Only rows matching the first frequency segment appear, up to 300 sweeps, 16,384 bins and 16 MiB. Values use the export's own units.</p>
+<p><b>Measurement limits</b> · 1,024 point Hann-window FFT. Each line samples one frame across the chosen span. Short bursts between frames can be missed. The upper chart holds the maximum of each bin across all shown rows. Levels are relative to full scale, not calibrated power. Peaks can reflect DC, clipping or receiver artifacts. The synthetic demo has no RF input.</p></details>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),cv=document.querySelector('canvas'),g=cv.getContext('2d'),N=1024,sign=z=>Number(z.toFixed(3)).toLocaleString('en-US',{maximumFractionDigits:3});
+let plot=null;
+function check(v,msg){if(!v)throw Error(msg)}
+function fft(re,im,mono){
+ let scale=0;
+ for(let i=0;i<N;i++){const w=.5-.5*Math.cos(2*Math.PI*i/N);scale+=w;re[i]*=w;im[i]*=w}
+ for(let i=1,j=0;i<N;i++){let b=N>>1;while(j&b){j^=b;b>>=1}j^=b;if(i<j){let t=re[i];re[i]=re[j];re[j]=t;t=im[i];im[i]=im[j];im[j]=t}}
+ for(let m=2;m<=N;m*=2){let h=m/2;for(let k=0;k<h;k++){let x=Math.cos(-2*Math.PI*k/m),y=Math.sin(-2*Math.PI*k/m);
+ for(let a=k;a<N;a+=m){let b=a+h,u=re[b]*x-im[b]*y,v=im[b]*x+re[b]*y;re[b]=re[a]-u;im[b]=im[a]-v;re[a]+=u;im[a]+=v}}}
+ return Float32Array.from({length:mono?N/2:N},(_,i)=>{let k=mono?i:(i+N/2)%N;return 20*Math.log10(Math.max(1e-7,Math.hypot(re[k],im[k])/scale*(mono&&i?2:1)))})
+}
+function chart(rows,low,step,unit,status){
+ const n=rows[0].length,peak=new Float32Array(n).fill(-Infinity);
+ for(let a of rows)for(let i=0;i<n;i++)peak[i]=Math.max(a[i],peak[i]);
+ const best=Math.max(...peak),idx=peak.indexOf(best),floor=Math.max(best-85,Math.min(...peak)-1),top=best+5;
+ plot={peak,low,step,unit};
+ g.fillStyle='#060c1b';g.fillRect(0,0,1024,510);
+ const imin=x=>Math.min(n-1,Math.floor(x*n/1024));
+ function value(row,x){let s=row[imin(x)];for(let i=imin(x)+1;i<imin(x+1);i++)s=Math.max(s,row[i]);return s}
+ g.strokeStyle='#344263';g.lineWidth=1;
+ for(let i=0;i<=4;i++){g.beginPath();g.moveTo(256*i,0);g.lineTo(256*i,154);g.stroke()}
+ g.strokeStyle='#88ffcf';g.lineWidth=1.6;g.beginPath();
+ for(let x=0;x<1024;x++){let y=152-145*Math.max(0,(value(peak,x)-floor)/(top-floor));if(x===0)g.moveTo(x,y);else g.lineTo(x,y)}g.stroke();
+ g.font='17px monospace';g.fillStyle='#d3dafa';
+ for(let x of [0,512,1023]){g.textAlign=x===0?'left':x===512?'center':'right';g.fillText(sign(low+imin(x)*step)+' Hz',x,179)}
+ let img=g.createImageData(1024,320),pal=[[6,11,30],[27,31,84],[87,59,163],[71,156,204],[100,245,209],[255,245,153]];
+ for(let y=0;y<320;y++){let r=rows[Math.floor(y*rows.length/320)];for(let x=0;x<1024;x++){let a=Math.max(0,Math.min(4.999,5*(value(r,x)-floor)/(top-floor))),t=Math.floor(a),b=(y*1024+x)*4;for(let j=0;j<3;j++)img.data[b+j]=pal[t][j]+(a-t)*(pal[t+1][j]-pal[t][j]);img.data[b+3]=255}}
+ g.putImageData(img,0,190);$('peak').textContent='Strongest bin  '+sign(low+idx*step)+' Hz   ·   '+best.toFixed(1)+' '+unit+'   ·   '+sign(step)+' Hz per bin';$('status').textContent=status+' · '+rows.length+' measured frames';$('save').disabled=false;
+}
+function wave(v,length){
+ const str=i=>String.fromCharCode(...new Uint8Array(v.buffer,i,4));
+ check(v.byteLength>=44&&str(0)==='RIFF'&&str(8)==='WAVE','Expected a standard RIFF WAV file.');
+ let fmt;
+ for(let i=12;i+8<=v.byteLength;){let id=str(i),n=v.getUint32(i+4,true),j=i+8;
+ if(id==='fmt '&&n>=16&&j+16<=v.byteLength){let code=v.getUint16(j,true),channels=v.getUint16(j+2,true),rate=v.getUint32(j+4,true),bits=v.getUint16(j+14,true);
+ let kind=code===1&&bits===8?'cu8':code===1&&bits===16?'ci16_le':code===3&&bits===32?'cf32_le':'';
+ check(kind&&[1,2].includes(channels)&&rate&&v.getUint16(j+12,true)===channels*bits/8,'Unsupported WAV encoding, channels or rate.');fmt={kind,rate,channels}}
+ if(id==='data'&&fmt){check(j+n<=length,'Truncated WAV data.');return {...fmt,offset:j,size:n}}i=j+n+(n%2)}
+ throw Error('WAV data chunk missing in first MiB.')
+}
+function table(text){
+ let low,step,out=[],skipped=0;
+ for(let line of text.split(/\r?\n/)){if(!line.trim())continue;let a=line.split(',').map(s=>s.trim());if(a[0].toLowerCase()==='date')continue;
+ check(a.length>=8&&a.length<=16390&&a.slice(2).every(t=>t!==''&&Number.isFinite(Number(t)))&&+a[4]>0&&+a[3]>+a[2],'Check the rtl_power CSV columns.');
+ let row=Float32Array.from(a.slice(6),Number);check(row.every(Number.isFinite),'Invalid power value.');
+ if(!out.length){low=+a[2];step=+a[4]}else if(+a[2]!==low||+a[4]!==step||row.length!==out[0].length||out.length>=300){skipped++;continue}
+ out.push(row)}
+ check(out.length,'No data rows.');chart(out,low,step,'export units','rtl_power · '+skipped+' rows skipped')
+}
+async function inspect(){
+ let f=$('file').files[0],m=$('meta').files[0],kind=$('form').value,rate=+$('rate').value,center=+$('center').value,start=+$('start').value,span=+$('span').value,channels=2,offset=0;
+ check(f,'Choose a recording first.');let size=f.size;
+ if(kind==='csv'){check(size<=16*2**20,'Choose a CSV smaller than 16 MiB.');return table(await f.text())}
+ if(m){check(m.size<2**20&&f.name.endsWith('.sigmf-data')&&m.name===f.name.replace(/data$/,'meta'),'Choose matching SigMF data and metadata files.');
+ let d=JSON.parse(await m.text()),a=d.global,b=d.captures;
+ check(a&&b?.length===1&&b[0]['core:sample_start']===0&&!(a['core:offset']||a['core:trailing_bytes']||b[0]['core:header_bytes'])&&(a['core:num_channels']??1)===1,'Only single-channel, single-capture SigMF without headers or offsets is supported.');
+ kind=a['core:datatype'];rate=a['core:sample_rate'];center=b[0]['core:frequency']??0;check(['cu8','ci16_le','cf32_le'].includes(kind),'Unsupported SigMF sample type.');$('form').value=kind;$('center').value=center}
+ else if(kind==='wav'){({kind,rate,channels,offset,size}=wave(new DataView(await f.slice(0,1048576).arrayBuffer()),size));if(channels===1)center=0}
+ $('rate').value=rate;
+ check([rate,center,start,span].every(Number.isFinite)&&rate>0&&rate<=1e10&&center>=0&&center<=1e15&&start>=0&&span>0,'Check the center, sample rate and time range.');
+ const width={cu8:1,ci16_le:2,cf32_le:4}[kind],bytes=channels*width;
+ check(bytes&&size%bytes===0,'File length does not match the sample format.');
+ const first=Math.floor(start*rate),limit=Math.min(size/bytes,first+Math.floor(span*rate)),len=limit-first;
+ check(len>=N,'Need 1,024 samples. Choose an earlier start or longer span.');
+ const count=Math.min(240,Math.floor(len/N)),rows=[];
+ let cached,base=-1;
+ for(let j=0;j<count;j++){
+  const pos=offset+(first+Math.floor((len-N)*j/Math.max(1,count-1)))*bytes;
+  if(!cached||pos+N*bytes>base+cached.byteLength){base=pos;cached=new DataView(await f.slice(pos,pos+Math.min(2**20,Math.max(N*bytes*2,Math.floor(len*bytes/count)))).arrayBuffer())}
+  let v=cached,r=new Float64Array(N),i=new Float64Array(N),k=pos-base;
+  function read(){let a=width===1?(v.getUint8(k)-127.5)/128:width===2?v.getInt16(k,true)/32768:v.getFloat32(k,true);k+=width;check(Number.isFinite(a)&&Math.abs(a)<1e10,'Invalid floats. Check data type and byte order.');return a}
+  for(let n=0;n<N;n++){r[n]=read();if(channels===2)i[n]=read()}rows.push(fft(r,i,channels===1))
+ }
+ chart(rows,channels===1?0:center-rate/2,rate/N,'dBFS',(channels===1?'Audio':kind+' I/Q')+' · '+(first/rate).toFixed(4)+' to '+(limit/rate).toFixed(4)+' seconds')
+}
+function clear(){plot=null;$('save').disabled=true;$('peak').textContent='No samples loaded';$('cursor').textContent='Point at the plot to inspect a frequency bin.';g.clearRect(0,0,1024,510)}
+$('file').onchange=()=>{let f=$('file').files[0];if(!f)return;clear();$('meta').value='';$('status').textContent='Check settings, then inspect.';let ext=f.name.toLowerCase().split('.').pop();$('form').value=({wav:'wav',csv:'csv',cu8:'cu8',cs16:'ci16_le',cf32:'cf32_le',cfile:'cf32_le'})[ext]||'cu8'};
+$('run').onclick=async()=>{clear();$('status').textContent='Reading selected frames…';let controls=document.querySelectorAll('input,button,select');controls.forEach(e=>e.disabled=true);try{await inspect()}catch(e){$('status').textContent=e instanceof SyntaxError?'Invalid metadata JSON.':e.message}finally{controls.forEach(e=>e.disabled=false);$('save').disabled=!plot}};
+$('example').onclick=()=>{clear();let rows=[];for(let j=0;j<148;j++){let r=new Float64Array(N),i=new Float64Array(N);for(let k=0;k<N;k++){let a=k*2*Math.PI/N,b=128*a,t=(j*2-350)*a;r[k]=.64*Math.cos(b)+.24*Math.cos(t)+.055*(Math.random()-.5);i[k]=.64*Math.sin(b)+.24*Math.sin(t)+.055*(Math.random()-.5)}rows.push(fft(r,i,false))}
+chart(rows,-512000,1000,'dBFS','Synthetic • a steady +128 kHz tone and a rising sweep')};
+cv.onpointermove=e=>{if(!plot)return;let rect=cv.getBoundingClientRect(),i=Math.min(plot.peak.length-1,Math.max(0,Math.floor(plot.peak.length*(e.clientX-rect.left)/rect.width)));$('cursor').textContent=sign(plot.low+i*plot.step)+' Hz · '+plot.peak[i].toFixed(1)+' '+plot.unit+' peak'};
+$('save').onclick=()=>{if(!plot)return;let lines=['frequency_hz,peak_'+(plot.unit==='dBFS'?'dBFS':'source_units')];plot.peak.forEach((v,i)=>lines.push((plot.low+i*plot.step)+','+v.toFixed(4)));let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/csv'}));a.download='peak-spectrum.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)};
+$('example').click()
+</script></html>

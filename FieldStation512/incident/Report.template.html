@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Incident desk • Technician report</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:2rem 0;background:#0a1023;color:#ecf1ff;width:min(1150px,94vw);font:16px/1.48 system-ui,sans-serif;color-scheme:dark}h1{font-size:clamp(1.9rem,5vw,3rem);margin:.3rem 0;letter-spacing:-.04em}small,code{color:#89f4d7;overflow-wrap:anywhere}p{max-width:88ch;color:#c7d1eb}strong{font-weight:700}#id{font-family:monospace}#stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:.75rem}
+article,section{background:#121d36;border:1px solid #354164;border-radius:.8rem;padding:1rem}article strong{display:block;font-size:1.9rem;color:#9ef1d7}nav,.bar{display:flex;flex-wrap:wrap;gap:.52rem;margin:1rem 0}button,input{font:inherit;max-width:100%;background:#1c284a;border:1px solid #4c5f83;border-radius:.6rem;color:inherit;padding:.48rem .84rem;cursor:pointer}button[aria-pressed=true]{background:#9ff6df;color:#0c1930}input{flex:auto;cursor:text}section{margin:1rem 0}#caution{color:#ffdb88}.table{overflow-x:auto}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:.9rem}td,th{overflow-wrap:anywhere;text-align:left;padding:.64rem;vertical-align:top;border-bottom:1px solid #34415d}th{color:#9ef1d7}th:first-child{width:18%}th:nth-child(2){width:12%}td:first-child{font-family:monospace}tbody tr:hover{background:#1c2947}label{display:block;margin:.75rem 0;font-weight:bold}textarea{width:100%;font:inherit;border:1px solid #54638c;padding:.6rem;border-radius:.6rem;background:#091328;color:inherit}#notes{display:none;white-space:pre-wrap;overflow-wrap:anywhere}h2{margin:.25rem 0}.hint{font-size:.88rem}#total{font-weight:bold}
+@media(max-width:760px){table,tbody,tr,td{display:block;width:100%}thead{display:none}td{border:none;padding:.16rem}tr{padding:.55rem 0;border-bottom:1px solid #526283}td:first-child{color:#aaeedf}section{padding:.7rem}}
+@media print{*{background:white!important;color:#111!important;box-shadow:none!important}body{font-size:10pt;width:100%;padding:0}input,button,textarea,.hint,nav,label{display:none!important}#notes{display:block}section,article{border:0;padding:0}tr{break-inside:avoid}#stats{display:flex;gap:.5rem}article strong{font-size:13pt}.table{overflow:visible}td,th{padding:3pt;font-size:9pt}}
+</style>
+<small>DDK / INCIDENT DESK &nbsp; · &nbsp; AUTHORIZED TECHNICIAN COPY</small><h1>System change review</h1>
+<div id="id">
+@CASE@
+</div>
+<p id="times"></p><div id="stats"></div>
+<section><strong>Interpretation</strong><p id="caution"></p>These are leads from selected sources. Installed tools can be legitimate. A name match cannot establish use, intent or provenance. A missing match cannot rule out compromise. Dates without a time are installer hints. Other times use UTC from the system clock. Inventory timestamps mark observation, not installation. Compare the original scan files and check Coverage before drawing conclusions.</section>
+<div class="bar"><label>Load checklist <input id="checklist" type="file" accept=".json" style="max-width:100%"></label><button id="clear-plan">Clear checklist</button></div>
+<p id="plan-state">Optional. Select this case’s Cyber export. Check device, session and clock first. The overlay is for review and printing only.</p>
+<nav id="tabs"></nav>
+<div class="bar"><input type="search" id="search" aria-label="Filter shown rows" placeholder="Filter current view by product, event, date or source"><button onclick="showPrint()">Print filtered report</button></div>
+<p id="total"></p><p class="hint">Share only reviewed findings. The interactive page contains both inventories and the action history even when filtered. Notes below are held in memory for printing. The original HTML remains unchanged.</p>
+<section><h2>Technician notes</h2>
+<label>Confirmed observations<textarea id="facts" placeholder="Record the evidence and source. Leave names and secrets out."></textarea></label>
+<label>Assessment and uncertainty<textarea id="assessment"></textarea></label>
+<label>Actions, verification and follow-up<textarea id="next"></textarea></label><div id="notes"></div></section>
+<div class="table"><table><thead><tr><th>When</th><th>Kind</th><th>Observation</th><th>Detail</th><th>Source</th></tr></thead><tbody id="body"></tbody></table></div>
+<button id="more">Show 250 more rows</button>
+<p>Verify SHA256SUMS against a separately protected copy. The action journal records requests, command returns and operator statements. Confirm results independently. For intermediate observations see the numbered Scan files.</p>
+<script type="application/octet-stream" id="first">
+@FIRST@
+</script>
+<script type="application/octet-stream" id="last">
+@LAST@
+</script>
+<script type="application/octet-stream" id="actions">
+@ACTIONS@
+</script>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+function parse(id){
+ const str=atob(el(id).textContent.trim()),text=new TextDecoder().decode(Uint8Array.from(str,ch=>ch.charCodeAt(0)));
+ return text.split(/\r?\n/).map(s=>s.split('\t')).filter(v=>v.length===5)
+}
+const first=parse('first'),last=parse('last'),actions=parse('actions'),start=first.find(v=>v[1]==='Snapshot'),end=last.find(v=>v[1]==='Snapshot');
+const kind=(data,...tags)=>data.filter(r=>tags.includes(r[1])),covers=kind(last,'Coverage'),issues=covers.filter(r=>/partial|unavailable|missing|absent|capped|manual|errors [1-9]|skipped [1-9]|denied|unreadable|no readable/i.test(r[3])),remote=kind(last,'Remote');
+const key=r=>JSON.stringify(r.slice(1)),inv=data=>kind(data,'Installed','Startup','Remote','Control'),map=data=>new Map(inv(data).map(r=>[key(r),r])),before=map(first),after=map(last);
+const diff=[];for(const [left,right,tag] of [[after,before,'New'],[before,after,'Missing']])for(const [k,row] of left)if(!right.has(k))diff.push([end[0],tag,row[2],row[1]+' / '+row[3],row[4]]);
+const events=kind(last,'Event','Install','Change'),history=kind(first,'Event','Install','Change'),timeline=Array.from(new Map([...history,...events,...actions].map(row=>[JSON.stringify(row),row])).values()).sort((a,b)=>b[0].localeCompare(a[0]));
+const compare=actions.filter(r=>r[3].startsWith('Saved SHA-256')).length>1;
+el('times').textContent=start[2]+' · '+start[3]+' · First '+start[0]+' · Latest '+end[0];
+el('caution').textContent=(compare?'Inventory changes are paired by name, state and source. A change of status can appear as two rows. ':'One survey only. Run a closing sweep for comparison. ')+(issues.length?'Review coverage gaps and manual checks.':'Read the coverage limits even when no errors are shown.');
+for(const [n,label] of [[new Set(remote.map(r=>r[2])).size,'Remote tool families'],[events.length,'Recent rows'],[compare?diff.length:'—','Inventory differences'],[issues.length,'Coverage flags'],[actions.length,'Journal entries']]){
+ const a=document.createElement('article'),s=document.createElement('strong');s.textContent=n;a.append(s,label);el('stats').append(a)
+}
+let active='Timeline',limit=250;
+const lists={'Timeline':timeline,'Remote software':remote,'Installs':kind(last,'Install','Installed'),'Startup':kind(last,'Startup'),'Controls':kind(last,'Control'),'Differences':diff,'Work log':actions,'Coverage':covers,'Latest scan':last};
+function fill(){
+ const t=el('search').value.trim().toLowerCase(),rows=lists[active].filter(r=>r.join(' ').toLowerCase().includes(t)),view=rows.slice(0,limit);
+ el('body').replaceChildren();
+ for(const row of view){const tr=document.createElement('tr');for(const s of row){let cell=document.createElement('td');cell.textContent=s;tr.append(cell)}el('body').append(tr)}
+ el('total').textContent=active+' · '+view.length+' of '+rows.length+' rows'+(t?' · Filter applied':'')+(active==='Differences'&&!compare?' · no closing scan yet':'');
+ el('more').hidden=rows.length<=limit;
+ for(const b of el('tabs').children)b.setAttribute('aria-pressed',String(b.textContent===active))
+}
+for(const tab of Object.keys(lists)){let b=document.createElement('button');b.textContent=tab;b.onclick=()=>{active=tab;limit=250;el('search').value='';fill()};el('tabs').append(b)}
+function overlay(rows,description){
+ lists.Timeline=[...timeline,...rows].sort((a,b)=>Date.parse(b[0])-Date.parse(a[0]));
+ lists['Work log']=[...actions,...rows].sort((a,b)=>Date.parse(a[0])-Date.parse(b[0]));
+ el('plan-state').textContent=description;
+ el('tabs').firstElementChild.click()
+}
+el('clear-plan').onclick=()=>overlay([],'Showing original records only.');
+el('checklist').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;e.target.value='';
+ try{
+  if(file.size>1000000)throw Error();
+  const s=JSON.parse(await file.text());
+  const iso=v=>typeof v==='string'&&v.length===24&&new Date(v).toISOString()===v;
+  if(s.version!==1||s.platform!==(start[2]==='Windows'?'win':'mac')||
+     typeof s.scenario!=='string'||!/^[a-z]{2,14}$/.test(s.scenario)||![1,2,3].includes(s.level)||!iso(s.opened)||
+     !Array.isArray(s.steps)||s.steps.length>100||!s.steps.every(x=>typeof x==='string'&&x.length<=600)||
+     !Array.isArray(s.events)||s.events.length>5000)throw Error();
+  const rows=s.events.map(entry=>{
+   if(!Array.isArray(entry)||entry.length!==3)throw Error();
+   const [at,i,state]=entry;
+   if(!iso(at)||!Number.isInteger(i)||i<0||i>=s.steps.length||!['Pending','Started','Done','Needs follow-up','Unverified','Declined','Not applicable'].includes(state))throw Error();
+   return [at,'Checklist',s.steps[i],state,'Operator export / step '+(i+1)]
+  });
+  overlay(rows,'Unverified operator overlay · '+s.scenario+' · Level '+s.level+' · Opened '+s.opened+' · '+rows.length+' entries. Confirm same case and clock before printing.')
+ }catch{overlay([],'Cannot use that file. Verify the platform and Cyber export. Only original observations are shown.')}
+};
+function preparePrint(){
+ el('notes').textContent=['facts','assessment','next'].map(id=>el(id).parentElement.firstChild.textContent+'\n'+(el(id).value||'—')).join('\n\n')
+}
+window.onbeforeprint=preparePrint;
+function showPrint(){limit=Infinity;fill();preparePrint();window.print()}
+el('more').onclick=()=>{limit+=250;fill()};el('search').oninput=()=>{limit=250;fill()};fill()
+</script></html>

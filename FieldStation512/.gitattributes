@@ -1,0 +1,14 @@
+*.png -text
+*.jpg -text
+*.ps1 -text
+*.cmd -text
+*.sh -text
+*.command -text
+*.tsv -text
+*.txt -text
+*.cmd whitespace=cr-at-eol
+*.ps1 whitespace=cr-at-eol
+live/meta/qwen-license -text whitespace=cr-at-eol
+# Preserve final empty TSV fields and the existing guide's exact byte digest.
+library/original/Tools/Repair/TOOL-CATALOG.tsv whitespace=-blank-at-eol
+library/original/Tools/Repair/FIELD-GUIDE.txt whitespace=-blank-at-eof

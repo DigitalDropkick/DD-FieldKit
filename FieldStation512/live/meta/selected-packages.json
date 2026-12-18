@@ -1,0 +1,142 @@
+{
+  "gir1.2-webkit2-4.1": {
+    "Version": "2.52.6-1~deb13u1",
+    "Depends": "libwebkit2gtk-4.1-0 (= 2.52.6-1~deb13u1), gir1.2-gtk-3.0, gir1.2-javascriptcoregtk-4.1 (= 2.52.6-1~deb13u1), gir1.2-soup-3.0",
+    "Filename": "pool/main/w/webkit2gtk/gir1.2-webkit2-4.1_2.52.6-1~deb13u1_amd64.deb",
+    "SHA256": "79ada9d709a892ffc1279384830dc061671f36003332cedbad8ab27dae831c4e",
+    "Size": "109960"
+  },
+  "gir1.2-javascriptcoregtk-4.1": {
+    "Version": "2.52.6-1~deb13u1",
+    "Depends": "libjavascriptcoregtk-4.1-0 (= 2.52.6-1~deb13u1), gir1.2-gobject-2.0",
+    "Filename": "pool/main/w/webkit2gtk/gir1.2-javascriptcoregtk-4.1_2.52.6-1~deb13u1_amd64.deb",
+    "SHA256": "9e57221197602f7e1adebb55dbf01ddcd56d71479faab3392fda5836d4294c03",
+    "Size": "53444"
+  },
+  "libwebkit2gtk-4.1-0": {
+    "Version": "2.52.6-1~deb13u1",
+    "Depends": "libjavascriptcoregtk-4.1-0 (= 2.52.6-1~deb13u1), gstreamer1.0-plugins-base, gstreamer1.0-plugins-good, libgles2, bubblewrap (>= 0.3.1), xdg-dbus-proxy, libatk1.0-0t64 (>= 1.32.0), libatomic1 (>= 4.8), libavif16 (>= 1.2.1), libc6 (>= 2.38), libcairo-gobject2 (>= 1.10.0), libcairo2 (>= 1.14.0), libdrm2 (>= 2.4.107), libenchant-2-2 (>= 2.2.3), libepoxy0 (>= 1.3), libexpat1 (>= 2.1~beta3), libflite1 (>= 2.0.0-release), libfontconfig1 (>= 2.12.6), libfreetype6 (>= 2.11.1), libgbm1 (>= 21.3.0~rc1), libgcc-s1 (>= 4.0), libgcrypt20 (>= 1.11.0), libgdk-pixbuf-2.0-0 (>= 2.22.0), libglib2.0-0t64 (>= 2.80.0), libgpg-error0 (>= 1.14), libgstreamer-gl1.0-0 (>= 1.14.0), libgstreamer-plugins-base1.0-0 (>= 1.23.1), libgstreamer1.0-0 (>= 1.25.1), libgtk-3-0t64 (>= 3.23.0), libharfbuzz-icu0 (>= 0.9.9), libharfbuzz0b (>= 1.8.6), libhyphen0 (>= 2.7.1), libicu76 (>= 76.1-1~), libjpeg62-turbo (>= 1:1.5.0), libjxl0.11 (>= 0.6.1), liblcms2-2 (>= 2.2+git20110628), libmanette-0.2-0 (>= 0.1.2), libpango-1.0-0 (>= 1.14.0), libpangocairo-1.0-0 (>= 1.14.0), libpng16-16t64 (>= 1.6.46), libseccomp2 (>= 0.0.0~20120605), libsecret-1-0 (>= 0.7), libsoup-3.0-0 (>= 3.0.3), libsqlite3-0 (>= 3.8.7), libstdc++6 (>= 12), libsystemd0, libtasn1-6 (>= 4.14), libwayland-client0 (>= 1.20.0), libwayland-egl1 (>= 1.15.0), libwayland-server0 (>= 1.0.2), libwebp7 (>= 1.5.0), libwebpdemux2 (>= 1.5.0), libwebpmux3 (>= 1.5.0), libx11-6, libxml2 (>= 2.7.4), libxslt1.1 (>= 1.1.25), zlib1g (>= 1:1.2.2)",
+    "Filename": "pool/main/w/webkit2gtk/libwebkit2gtk-4.1-0_2.52.6-1~deb13u1_amd64.deb",
+    "SHA256": "6471d989a61a56a7801e88e420789aa6b0eaba630a9787365bba8b9576b7ba1c",
+    "Size": "24163372"
+  },
+  "libjavascriptcoregtk-4.1-0": {
+    "Version": "2.52.6-1~deb13u1",
+    "Depends": "libatomic1 (>= 4.8), libc6 (>= 2.38), libgcc-s1 (>= 3.0), libglib2.0-0t64 (>= 2.66.0), libicu76 (>= 76.1-1~), libstdc++6 (>= 12), libsystemd0, zlib1g (>= 1:1.1.4)",
+    "Filename": "pool/main/w/webkit2gtk/libjavascriptcoregtk-4.1-0_2.52.6-1~deb13u1_amd64.deb",
+    "SHA256": "3383ebb3e13f31225c65f41112420be58493a3de112b5993cf5c417cfedc47c8",
+    "Size": "7511632"
+  },
+  "gddrescue": {
+    "Version": "1.29-1",
+    "Depends": "libc6 (>= 2.38), libgcc-s1 (>= 3.0), libstdc++6 (>= 11)",
+    "Filename": "pool/main/g/gddrescue/gddrescue_1.29-1_amd64.deb",
+    "SHA256": "c19d45f14e11d28f8e87f3ac2e22cef57b0995ffe354e260f26230695a420f03",
+    "Size": "149328"
+  },
+  "nvme-cli": {
+    "Version": "2.13-2",
+    "Depends": "uuid-runtime, libc6 (>= 2.38), libjson-c5 (>= 0.15), libnvme1t64 (>= 1.13)",
+    "Filename": "pool/main/n/nvme-cli/nvme-cli_2.13-2_amd64.deb",
+    "SHA256": "cd78752dd935ba71c676fc6cb1fd0b3d671c447bff33677caf4a20b2f32921d4",
+    "Size": "801800"
+  },
+  "gparted": {
+    "Version": "1.6.0-2",
+    "Depends": "libatkmm-1.6-1v5 (>= 2.28.4), libc6 (>= 2.38), libcairomm-1.0-1v5 (>= 1.14.5), libgcc-s1 (>= 3.0), libglib2.0-0t64 (>= 2.16.0), libglibmm-2.4-1t64 (>= 2.66.8), libgtk-3-0t64 (>= 3.21.4), libgtkmm-3.0-1t64 (>= 3.24.10), libpangomm-1.4-1v5 (>= 2.46.4), libparted-fs-resize0t64 (>= 3.1), libparted2t64 (>= 3.1), libsigc++-2.0-0v5 (>= 2.8.0), libstdc++6 (>= 13.1), libuuid1 (>= 2.16), gparted-common (= 1.6.0-2), pkexec",
+    "Filename": "pool/main/g/gparted/gparted_1.6.0-2_amd64.deb",
+    "SHA256": "67bd11406e0800668d88048dcbacde58f1d29160957f960a1a62e6906cd3b367",
+    "Size": "882032"
+  },
+  "testdisk": {
+    "Version": "7.2-0.1",
+    "Depends": "libc6 (>= 2.38), libext2fs2t64 (>= 1.41.0), libjpeg62-turbo (>= 1.3.1), libncursesw6 (>= 6), libntfs-3g89t64, libtinfo6 (>= 6), zlib1g (>= 1:1.1.4), ntfs-3g",
+    "Filename": "pool/main/t/testdisk/testdisk_7.2-0.1_amd64.deb",
+    "SHA256": "3479bf5ab228ee0f773a5e3b0b0bc193cec777a0ef836bc066c5592adbee38aa",
+    "Size": "439636"
+  },
+  "iperf3": {
+    "Version": "3.18-2+deb13u2",
+    "Depends": "debconf, adduser, libc6 (>= 2.34), libiperf0 (>= 3.1.3), debconf (>= 0.5) | debconf-2.0",
+    "Filename": "pool/main/i/iperf3/iperf3_3.18-2+deb13u2_amd64.deb",
+    "SHA256": "0e7a5240d63aa18c2eaea35b86be2d1e81b5c4a63d778cd009c0773ad2719c4f",
+    "Size": "37328"
+  },
+  "gsmartcontrol": {
+    "Version": "2.0.2-1",
+    "Depends": "libatkmm-1.6-1v5 (>= 2.28.4), libc6 (>= 2.38), libcairo2 (>= 1.2.4), libcairomm-1.0-1v5 (>= 1.14.5), libfmt10 (>= 10.1.1+ds1), libgcc-s1 (>= 3.0), libglib2.0-0t64 (>= 2.76.0), libglibmm-2.4-1t64 (>= 2.66.7), libgtk-3-0t64 (>= 3.21.4), libgtkmm-3.0-1t64 (>= 3.24.9), libpangomm-1.4-1v5 (>= 2.46.4), libsigc++-2.0-0v5 (>= 2.8.0), libstdc++6 (>= 14), libwhereami0 (>= 0.0~git20191231.2.6a8536a), smartmontools",
+    "Filename": "pool/main/g/gsmartcontrol/gsmartcontrol_2.0.2-1_amd64.deb",
+    "SHA256": "a1c83d46b26316efba601ad31f8a8b4be85824d81c10f57c406f42fcc610ef0a",
+    "Size": "1488264"
+  },
+  "lshw": {
+    "Version": "02.19.git.2021.06.19.996aaad9c7-2.1",
+    "Depends": "libc6 (>= 2.38), libgcc-s1 (>= 3.0), libstdc++6 (>= 13.1)",
+    "Filename": "pool/main/l/lshw/lshw_02.19.git.2021.06.19.996aaad9c7-2.1_amd64.deb",
+    "SHA256": "a31b43d8ff8ff8d2394e84cb71a22de9b384f712e59bdaafdba549371fed4038",
+    "Size": "312180"
+  },
+  "libatkmm-1.6-1v5": {
+    "Version": "2.28.4-1+b2",
+    "Depends": "libatk1.0-0t64 (>= 2.12.0), libc6 (>= 2.4), libgcc-s1 (>= 3.0), libglib2.0-0t64 (>= 2.34.0), libglibmm-2.4-1t64 (>= 2.66.7), libsigc++-2.0-0v5 (>= 2.2.0), libstdc++6 (>= 4.1.1)",
+    "Filename": "pool/main/a/atkmm1.6/libatkmm-1.6-1v5_2.28.4-1+b2_amd64.deb",
+    "SHA256": "39ffcf47ab633396af54ed3fdbf23e5d3a2e48f50eaeb6b8a8a56f6f315d3ef7",
+    "Size": "82272"
+  },
+  "libcairomm-1.0-1v5": {
+    "Version": "1.14.5-2+b1",
+    "Depends": "libc6 (>= 2.14), libcairo2 (>= 1.12.0), libgcc-s1 (>= 3.0), libsigc++-2.0-0v5 (>= 2.5.1), libstdc++6 (>= 13.1)",
+    "Filename": "pool/main/c/cairomm/libcairomm-1.0-1v5_1.14.5-2+b1_amd64.deb",
+    "SHA256": "4eafb3f25fd30251bdc39601cfd64736e18dbfc1e365b07005f513d66ead9c26",
+    "Size": "57288"
+  },
+  "libgtkmm-3.0-1t64": {
+    "Version": "3.24.10-1",
+    "Depends": "libatkmm-1.6-1v5 (>= 2.28.4), libc6 (>= 2.14), libcairomm-1.0-1v5 (>= 1.14.5), libgcc-s1 (>= 3.0), libgdk-pixbuf-2.0-0 (>= 2.35.5), libglib2.0-0t64 (>= 2.42.0), libglibmm-2.4-1t64 (>= 2.66.8), libgtk-3-0t64 (>= 3.24.0), libpangomm-1.4-1v5 (>= 2.46.4), libsigc++-2.0-0v5 (>= 2.6.1), libstdc++6 (>= 4.6)",
+    "Filename": "pool/main/g/gtkmm3.0/libgtkmm-3.0-1t64_3.24.10-1_amd64.deb",
+    "SHA256": "4bcba2021f9be081e92fc67bb2eb8714df9f8394c7a1ecc54730c179df68611e",
+    "Size": "1008716"
+  },
+  "libpangomm-1.4-1v5": {
+    "Version": "2.46.4-1+b2",
+    "Depends": "libc6 (>= 2.14), libcairomm-1.0-1v5 (>= 1.14.5), libgcc-s1 (>= 3.0), libglib2.0-0t64 (>= 2.34.0), libglibmm-2.4-1t64 (>= 2.66.7), libpango-1.0-0 (>= 1.45.5), libpangocairo-1.0-0 (>= 1.41.0), libsigc++-2.0-0v5 (>= 2.2.0), libstdc++6 (>= 4.1.1)",
+    "Filename": "pool/main/p/pangomm/libpangomm-1.4-1v5_2.46.4-1+b2_amd64.deb",
+    "SHA256": "fd367da5d1b2b7e3f2a29fff69b03841b04565bb56c2d2cb6447b9057b4bf105",
+    "Size": "62952"
+  },
+  "libparted-fs-resize0t64": {
+    "Version": "3.6-5+deb13u1",
+    "Depends": "libparted2t64 (= 3.6-5+deb13u1), libc6 (>= 2.14)",
+    "Filename": "pool/main/p/parted/libparted-fs-resize0t64_3.6-5+deb13u1_amd64.deb",
+    "SHA256": "c747de4020156d4b09fc3db47eb96b7d04ef9fe48e1c6748a22e669587be747a",
+    "Size": "38548"
+  },
+  "gparted-common": {
+    "Version": "1.6.0-2",
+    "Depends": "",
+    "Filename": "pool/main/g/gparted/gparted-common_1.6.0-2_all.deb",
+    "SHA256": "8f373c7b1abb8cec12c652519ff650bef7c9143abd723c47a47493f69bcc1b3b",
+    "Size": "1782028"
+  },
+  "libiperf0": {
+    "Version": "3.18-2+deb13u2",
+    "Depends": "libc6 (>= 2.38), libsctp1 (>= 1.0.10+dfsg), libssl3t64 (>= 3.0.0)",
+    "Filename": "pool/main/i/iperf3/libiperf0_3.18-2+deb13u2_amd64.deb",
+    "SHA256": "0c0e857844e346508bde0c6c28d0bb90c4aabca6ba4b37b7aec897957cdb2aad",
+    "Size": "100104"
+  },
+  "libwhereami0": {
+    "Version": "0.0~git20240826.dcb52a0-1",
+    "Depends": "libc6 (>= 2.14)",
+    "Filename": "pool/main/libw/libwhereami/libwhereami0_0.0~git20240826.dcb52a0-1_amd64.deb",
+    "SHA256": "49619d2714231df63a37355598e29ad828c25aa7af999ce75546f65b728b617f",
+    "Size": "5016"
+  },
+  "libsctp1": {
+    "Version": "1.0.21+dfsg-1",
+    "Depends": "libc6 (>= 2.4)",
+    "Filename": "pool/main/l/lksctp-tools/libsctp1_1.0.21+dfsg-1_amd64.deb",
+    "SHA256": "0a21ab1b6bcb8277ae62b20f41dc29bbbf87e8cd5899c93d29ebfa1f17a0e811",
+    "Size": "25760"
+  }
+}

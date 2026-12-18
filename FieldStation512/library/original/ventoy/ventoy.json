@@ -1,0 +1,157 @@
+{
+  "control": [
+    {
+      "VTOY_DEFAULT_SEARCH_ROOT": "/ISO"
+    }
+  ],
+  "menu_alias": [
+    {
+      "image": "/ISO/HBCD_PE_x64_v2.0.0.iso",
+      "alias": "Hiren's BootCD PE 2.0.0 | Windows recovery"
+    },
+    {
+      "image": "/ISO/OPNsense-26.7-dvd-amd64.iso",
+      "alias": "OPNsense 26.7 | DVD installer"
+    },
+    {
+      "image": "/ISO/Parrot-security-7.3_amd64.iso",
+      "alias": "Parrot Security 7.3"
+    },
+    {
+      "image": "/ISO/Win10_22H2_English_x64v1.iso",
+      "alias": "Windows 10 22H2 | English x64"
+    },
+    {
+      "image": "/ISO/Win11_25H2_English_x64_v2.iso",
+      "alias": "Windows 11 25H2 | English x64"
+    },
+    {
+      "image": "/ISO/archlinux-x86_64.iso",
+      "alias": "Arch Linux | x86_64"
+    },
+    {
+      "image": "/ISO/caine14.0.iso",
+      "alias": "CAINE 14.0 | Live recovery"
+    },
+    {
+      "image": "/ISO/clonezilla-live-3.3.3-15-amd64.iso",
+      "alias": "Clonezilla Live 3.3.3-15 | Image and clone"
+    },
+    {
+      "image": "/ISO/debian-13.6.0-amd64-netinst.iso",
+      "alias": "Debian 13.6 | Network installer"
+    },
+    {
+      "image": "/ISO/debian-live-13.6.0-amd64-xfce.iso",
+      "alias": "Debian Live 13.6 | Xfce"
+    },
+    {
+      "image": "/ISO/gparted-live-1.8.1-3-amd64.iso",
+      "alias": "GParted Live 1.8.1-3 | Partitions"
+    },
+    {
+      "image": "/ISO/grub-memtest.iso",
+      "alias": "Memtest86+ 8.10 | x64 GRUB"
+    },
+    {
+      "image": "/ISO/kali-linux-2026.2-installer-amd64.iso",
+      "alias": "Kali Linux 2026.2 | Installer"
+    },
+    {
+      "image": "/ISO/linuxmint-22.2-cinnamon-64bit.iso",
+      "alias": "Linux Mint 22.2 | Cinnamon"
+    },
+    {
+      "image": "/ISO/linuxmint-22.3-cinnamon-64bit.iso",
+      "alias": "Linux Mint 22.3 | Cinnamon"
+    },
+    {
+      "image": "/ISO/memtest-i586.iso",
+      "alias": "Memtest86+ 8.10 | Legacy i586"
+    },
+    {
+      "image": "/ISO/netboot.xyz.iso",
+      "alias": "netboot.xyz | Network required"
+    },
+    {
+      "image": "/ISO/proxmox-ve_9.2-1.iso",
+      "alias": "Proxmox VE 9.2-1"
+    },
+    {
+      "image": "/ISO/shredos-2025.11_31_x86-64_v0.42_20260716.iso",
+      "alias": "DANGER - ShredOS 0.42 | ERASES DISKS"
+    },
+    {
+      "image": "/ISO/systemrescue-13.02-amd64.iso",
+      "alias": "SystemRescue 13.02 | Linux recovery"
+    },
+    {
+      "image": "/ISO/tails-amd64-7.10.1.iso",
+      "alias": "Tails 7.10.1"
+    },
+    {
+      "image": "/ISO/ubuntu-24.04.4-desktop-amd64.iso",
+      "alias": "Ubuntu 24.04.4 LTS | Desktop"
+    },
+    {
+      "image": "/ISO/ubuntu-24.04.4-live-server-amd64.iso",
+      "alias": "Ubuntu 24.04.4 LTS | Server"
+    },
+    {
+      "image": "/ISO/ubuntu-26.04-desktop-amd64.iso",
+      "alias": "Ubuntu 26.04 LTS | Desktop"
+    },
+    {
+      "image": "/ISO/ubuntu-26.04.1-desktop-amd64.iso",
+      "alias": "Ubuntu 26.04.1 LTS | Desktop"
+    },
+    {
+      "image": "/ISO/ubuntu-26.04.1-live-server-amd64.iso",
+      "alias": "Ubuntu 26.04.1 LTS | Server"
+    },
+    {
+      "image": "/ISO/ventoy-1.1.17-livecd.iso",
+      "alias": "Ventoy 1.1.17 | Boot media utility"
+    },
+    {
+      "image": "/ISO/xubuntu-24.04.3-desktop-amd64.iso",
+      "alias": "Xubuntu 24.04.3 LTS | Desktop"
+    },
+    {
+      "image": "/ISO/DDK-FieldStation-Live-1.0-amd64.iso",
+      "alias": "DDK FieldStation | Live 80 GiB + Ubuntu VM 120 GiB"
+    },
+    {
+      "image": "/ISO/OSC-Live-25.11.12_amd64.iso",
+      "alias": "OpenSuperClone Live | Failing drive recovery"
+    },
+    {
+      "image": "/ISO/DragonOS_Resolute_R2.2.iso",
+      "alias": "DragonOS Resolute | Software-defined radio"
+    },
+    {
+      "image": "/ISO/rescuezilla-2.6.2-64bit.resolute.iso",
+      "alias": "Rescuezilla | Backup and image restore"
+    },
+    {
+      "image": "/ISO/Fedora-Astronomy_KDE-Live-45-1.4.x86_64.iso",
+      "alias": "Fedora Astronomy 45 | Sky and science"
+    },
+    {
+      "image": "/ISO/Fedora-Games-Live-45-1.4.x86_64.iso",
+      "alias": "Fedora Games 45 | Offline games"
+    },
+    {
+      "image": "/ISO/supergrub2-classic-2.06s4-multiarch-CD.iso",
+      "alias": "Super Grub2 Disk | Find installed operating systems"
+    }
+  ],
+  "theme": {
+    "file": "/ventoy/galaxy/theme.txt",
+    "gfxmode": "1024x768",
+    "display_mode": "GUI",
+    "ventoy_left": "5%",
+    "ventoy_top": "92%",
+    "ventoy_color": "#c3baff"
+  }
+}

@@ -1,0 +1,64 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FieldStation • Digital Dropkick</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#080b16;color:#f6f5ff;font:16px/1.55 system-ui,sans-serif;color-scheme:dark}
+main{max-width:960px;padding:4vh 26px;margin:auto}header,.card,.panel{border:1px solid #343650;border-radius:19px;background:#15182c;padding:26px}
+header{background:linear-gradient(90deg,#10142bf5,#11132d6b 60%,#11132d11),url(data:image/jpeg;base64,__SKY__) center/cover;padding:34px}
+h1,h2,p{margin:0}h1{font-size:clamp(26px,4vw,44px);letter-spacing:-.045em;margin:9px 0}h2{font-size:23px;letter-spacing:-.025em;margin:14px 0 5px}
+p,small{color:#bac4e2}.cap{color:#82efd3;font:600 12px/1.45 monospace;letter-spacing:.13em;text-transform:uppercase}.cards{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}.card{display:flex;flex-direction:column;gap:10px}
+.card:nth-child(2) .cap{color:#cbb1ff}.card p{flex-grow:1}.card small{display:block;margin:10px 0 0}.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button{border:1px solid #454660;border-radius:10px;font:600 15px system-ui;color:#eeeefc;background:#252946;padding:12px 17px;cursor:pointer}
+button.primary{background:#78ebce;border-color:#78ebce;color:#061827;flex-grow:1}.card:nth-child(2) .primary{background:#c1acff;border-color:#c1acff}button:hover{filter:brightness(1.15)}button:disabled{opacity:.48;cursor:default}
+input{accent-color:#79ebd1}input[type=range]{width:100%}.panel{margin-bottom:16px}.panel h2{margin:0 0 12px}.panel div{margin:15px 0}.panel p{font-size:14px}.bar{display:flex;gap:12px;align-items:center;justify-content:space-between}
+footer{font-size:14px;color:#b9c0d1;margin-top:13px;border-top:1px solid #353956;padding-top:14px}#error{color:#ffbdab;white-space:pre-wrap;margin:13px 0}.selected{border-color:#a5b4fc;box-shadow:0 0 0 2px #41497b}#status{color:#b7f7ed}#shutdown{color:#ffdebe}a{color:#9beed9}
+@media(max-width:720px){main{padding:16px}.cards{grid-template-columns:1fr}header,.card,.panel{padding:19px}.bar{flex-wrap:wrap}}
+</style></head><body><main>
+<header><div class="cap">Digital Dropkick &nbsp; / &nbsp; FieldStation 512</div><h1>Choose your workspace</h1><p id="host">Checking this computer…</p></header>
+<div id="error" role="alert" hidden></div>
+<div class="cards">
+<section class="card" id="live-card"><div class="cap">80 GiB &nbsp; / &nbsp; FieldWork</div><h2>FieldStation Live</h2><p>Debian repair desktop. Work files and approved notes travel with Live. The rest of the session resets at shutdown.</p><small id="live-rec"></small><div class="row"><button id="live" class="primary" disabled>Start Live</button><button id="tune-live" disabled>Adjust</button></div></section>
+<section class="card" id="ubuntu-card"><div class="cap">120 GiB &nbsp; / &nbsp; Persistent disk</div><h2>Ubuntu Workstation</h2><p>Your full desktop, installed software and settings. The same Ubuntu disk, firmware and TPM follow you between launches.</p><small id="ubuntu-rec"></small><div class="row"><button id="ubuntu" class="primary" disabled>Start Ubuntu</button><button id="tune-ubuntu" disabled>Adjust</button></div></section>
+</div>
+<section class="panel" id="tune" hidden><h2 id="target">Choose resources</h2><label for="ram">Memory &nbsp; <strong id="ramv"></strong></label><input id="ram" type="range" min="3072" step="256"><label for="cpu">CPU threads &nbsp; <strong id="cpuv"></strong></label><input type="range" min="1" id="cpu"><p id="reserve"></p>
+<label id="link-live" hidden><input id="network" type="checkbox"> Enable Live networking for this boot (NAT, trusted hosts only)</label><div id="extras"><label><input id="background" type="checkbox"> Start in background</label> &nbsp; <label><input id="remember" type="checkbox"> Remember Ubuntu settings</label></div>
+<div class="row"><button id="start" class="primary">Start with these settings</button><button id="cancel">Back</button></div></section>
+<div class="bar"><p id="status" aria-live="polite">Choose a workspace or adjust its resources first.</p><button id="shutdown" hidden>Request shutdown</button><button id="close">Close</button></div>
+<footer><strong>Keep the TUF connected until shutdown finishes.</strong> Both choices use this PC’s CPU and RAM. Live starts offline. For Tailscale use Adjust, enable networking, then open Network in Live. For physical disk diagnostics restart into Ventoy. Each assistant selects from four local models based on guest resources.</footer>
+</main>
+<script nonce="__NONCE__">
+const el=id=>document.getElementById(id),types=['live','ubuntu'],names={live:'FieldStation Live',ubuntu:'Ubuntu Workstation'};
+let s,chosen,busy=false,closed=false,pending=false,err='';
+function gib(v){return Number((v/1024).toFixed(2))+' GiB'}
+function preset(k){const h=s.host;return {ram_mib:Math.min(k==='live'?10240:(s.defaults?.ram_mib||8192),h.max_ram_mib),vcpus:Math.min(k==='live'?6:(s.defaults?.vcpus||4),Math.max(1,h.cpu_threads-1))}}
+function read(){el('ramv').textContent=gib(+el('ram').value);el('cpuv').textContent=el('cpu').value}
+function draw(){
+ if(!s||closed)return;
+ const h=s.host,taken=!!(busy||s.running||s.cleanup_pending),key=s.choice||'ubuntu';
+ el('host').textContent=h.cpu_threads+' CPU threads  ·  '+gib(h.available_mib)+' free  ·  '+gib(h.total_mib)+' installed';
+ for(const k of types){
+  const p=preset(k),disabled=taken||p.ram_mib<3072||!(k==='live'?s.live_ready:s.ready&&s.hardware_accelerated);
+  el(k+'-rec').textContent=k==='live'&&!s.live_ready&&!taken?(s.live_error||'Live unavailable'):gib(p.ram_mib)+' RAM  ·  '+p.vcpus+' CPU threads';
+  el(k).disabled=disabled||k==='ubuntu'&&!s.desktop_available;el('tune-'+k).disabled=disabled;
+  el(k+'-card').classList.toggle('selected',(s.running&&key===k)||(!s.running&&chosen===k));
+ }
+ el('tune').hidden=!chosen||s.running;el('close').disabled=busy||s.cleanup_pending||(s.running&&s.owns_vm);
+ el('shutdown').hidden=!s.running||!s.owns_vm;el('shutdown').disabled=busy||s.shutdown_requested;
+ if(chosen){el('start').disabled=el('tune-'+chosen).disabled||+el('ram').value>h.max_ram_mib;el('reserve').textContent='Reserves at least '+gib(h.reserve_mib)+' for the host. Available RAM is checked again when starting.'}
+ el('status').textContent=busy?'Working…':s.cleanup_pending?'Finishing shutdown…':s.running?(s.shutdown_requested?'Finish shutdown inside the guest.':names[key]+' is running. Keep the TUF connected.'):s.started?'VM stopped. Check for other work before ejecting.':'Choose a workspace or adjust its resources first.';
+ const errors=[...(s.errors||[]),s.last_error,err].filter(Boolean);el('error').hidden=!errors.length;el('error').textContent=errors.join('\n');
+}
+async function poll(){if(closed||busy||pending)return;pending=true;try{const r=await fetch('state',{cache:'no-store'});if(!r.ok)throw Error('Launcher unavailable');const next=await r.json();if(!busy&&!closed){s=next;draw()}}catch(e){el('status').textContent='Launcher unavailable. Check guest status before ejecting.';document.querySelectorAll('button').forEach(b=>b.disabled=true)}finally{pending=false}}
+async function action(name,data={}){
+ if(closed||busy)return;err='';busy=true;draw();
+ try{const r=await fetch(name,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}),v=await r.json();if(!r.ok)throw Error(v.error||'Action unavailable');
+ if(name==='close'){closed=true;el('status').textContent='Launcher closed. You can close this tab.';document.querySelectorAll('button').forEach(b=>b.disabled=true)}
+ chosen=null
+ }catch(e){err=e.message}finally{busy=false;await poll()}
+}
+for(const k of types){
+ el(k).onclick=()=>action(k==='live'?'start-live':'start',{...preset(k),mode:'desktop'});
+ el('tune-'+k).onclick=()=>{chosen=k;const p=preset(k);el('target').textContent=names[k]+' resources';el('ram').max=s.host.max_ram_mib;el('cpu').max=Math.min(64,s.host.cpu_threads);el('ram').value=p.ram_mib;el('cpu').value=p.vcpus;el('extras').hidden=k==='live';el('link-live').hidden=k!=='live';el('network').checked=false;el('background').checked=k==='ubuntu'&&s.defaults?.mode==='background';el('remember').checked=false;read();draw();el('tune').scrollIntoView({block:'nearest'});el('ram').focus()}
+}
+el('ram').oninput=el('cpu').oninput=()=>{read();draw()};
+el('start').onclick=()=>action(chosen==='live'?'start-live':'start',{ram_mib:+el('ram').value,vcpus:+el('cpu').value,mode:chosen==='ubuntu'&&el('background').checked?'background':'desktop',network:chosen==='live'&&el('network').checked,remember:chosen==='ubuntu'&&el('remember').checked});
+el('shutdown').onclick=()=>action('shutdown');el('close').onclick=()=>action('close');el('cancel').onclick=()=>{chosen=null;draw()};poll();setInterval(poll,3000)
+</script></body></html>

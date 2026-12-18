@@ -1,0 +1,155 @@
+DIGITAL DROPKICK   /   FIELDSTATION 512   /   LIVE 1.0
+
+Choose a workspace
+
+  Prepared Acer
+    Plug in the TUF while signed in. When the Ventoy partition mounts,
+    the enrolled local picker opens. Choose Start Live or Start Ubuntu.
+    Use Adjust on the matching card to change resources first. Start Ubuntu
+    in desktop mode for initial setup. The signed-in Acer supplies KVM,
+    CPU and RAM. If the picker is closed, use the manual launcher.
+
+    bash /run/media/astro/Ventoy/Fieldstation/START-Linux.sh
+
+  Ventoy
+    Connect the TUF before power-on or restart with it attached.
+    Use the computer's one-time boot menu. Select the TUF, choose
+    DDK FieldStation and use normal mode. In the second menu select
+    FieldStation Live or Ubuntu Workstation. Basic graphics and temporary
+    RAM sessions are also available. Test on the actual PC before relying
+    on a particular firmware or Secure Boot configuration.
+
+    Live boots Debian Xfce on the PC itself for physical diagnostics.
+    The Ubuntu option boots a temporary Linux host and offers the same
+    Ubuntu disk as a VM. It needs x86-64 hardware virtualization and enough
+    memory for both systems. The VM sees virtual devices. Use direct Live
+    for physical disk checks. An ISO copied on its own lacks both VM disks.
+
+  Windows and Mac
+    Open OPEN-TOOLS.html for the matching local tools. REPAIR-DESK.html
+    starts with field guides. Both work from the TUF or mounted NAS.
+    These desktops do not start the Linux VMs. Use the Mac tools and
+    Apple Recovery on Apple silicon. Optional auto-open on trusted shop
+    computers is explained in Tools/AutoOpen/README.txt. Recopy any older
+    enrolled Windows or Mac watcher files to match the updated page.
+
+Storage
+  FieldStation Live has one 80 GiB ext4 work disk, VM/DDK-Live-Work-80.raw.
+  In Live look for "FieldWork attached" in Overview. Use ~/FieldWork
+  or /mnt/FieldWork for any files you want to keep. Files elsewhere reset
+  on power-off. The RAM-only option deliberately skips the work disk.
+  The Live VM starts offline. A direct boot may have network access.
+
+  Ubuntu uses VM/DDK-FieldStation-512.raw, the same 120 GiB virtual disk
+  with its matching firmware variables and TPM state. At first boot set
+  the initial ddropkick password in its console. Enroll Tailscale separately
+  if required. Shut down the whole guest. Never move it while suspended.
+
+  These are private shop work areas. They are not encrypted vaults.
+  Use separate encrypted storage for customer information. Never attach
+  an active work disk to another session. Finish guest shutdown and wait
+  for the picker to show VM stopped. Eject the drive before disconnecting.
+  When booting the TUF directly shut down the entire live PC first.
+  If a lock remains, check every host before investigating a stale lock.
+
+Offline assistants
+  Live opens Local assistant in the dashboard. On Ubuntu open the
+  DDK_FIELDSTATION optical disc in Files and enter the fieldstation
+  folder. Open a terminal there and run
+
+    python3 -B Assistant.py
+
+  Text mode is available with python3 -B Assistant.py --cli
+  If the optical disc is not mounted, select it in Files first.
+
+  The optical disc carries the CPU engine and four Qwen3 GGUF models.
+  They run one at a time. Free memory and guest CPU count are checked
+  locally. Auto favors the largest model meeting these recommendations.
+
+     0.6B    1.6 GiB available    1 CPU thread
+     1.7B    3.1 GiB              2
+     4B      4.6 GiB              4
+     8B      7.5 GiB              6
+
+  Leave memory for the host. Choose a smaller model for speed. The CPU
+  must support the shipped runtime. Small models make factual mistakes.
+  Check conclusions independently. The assistants do not run commands.
+  They are local clients, with no OpenClaw service or online provider.
+
+  Use Context & continuity in each graphical assistant. Ask a question,
+  then request a suggested note, review it, edit it and save only what
+  belongs in that assistant's long-term context. Save an empty note to
+  clear it. The text lives in one private continuity.txt per assistant.
+
+    Live      /mnt/FieldWork/.fieldstation-live/
+    Ubuntu    ~/.local/share/fieldstation-ubuntu/
+
+  These notes are independent of model size. No transcripts are stored
+  automatically. Leave out passwords, customer details and private logs.
+
+Library and recovery
+  The NAS library mirrors the static tools, sources and 41 boot images. It does
+  not back up the two writable VM disks. Preserve VM/ and Fieldstation/
+  together from one clean shutdown in an encrypted destination.
+  SHA256SUMS covers the shared static files. Tools/STATIC-SHA256.txt on
+  the TUF covers the fixed drive files. Keep My-Tools backed up separately.
+  Never replace TPM or firmware state from a different machine.
+
+Atlas expansion • 18 December 2026
+
+  FIELD-ATLAS.html   Offline reference catalog, software and site math
+  RADIO.html         Radio field cards, station directory and manual search
+  SCOPE.html         Offline WAV, raw IQ, SigMF and rtl_power viewer
+  NIGHT-SHIFT.html   Hardware checks and temporary Live Lab directions
+  ARCADE.html        Three games, also bootable as DDK Night Signals
+
+  In the assistant try
+    /books
+    /find @ifixit laptop battery
+    /ask @mesh How can I check the range of a Heltec V3?
+    /find @wx Scott KY
+    /read field:5
+    /plain Explain subnet masks
+
+  /find and /read retrieve source text without running a model. For long
+  articles the next page command appears below the text. Search uses likely
+  collections or your selected @name. Model answers may be wrong. Confirm
+  exact hardware and versions before acting on community advice. Keep
+  customer details and secrets out of questions, including search terms.
+
+  Radio text travels with Live. For the other 52 archives, direct persistent
+  Live uses Tools/Atlas/Books on the TUF. Temporary direct RAM sessions may
+  lack this mount. On the Acer, mount Ventoy first. In the two VMs the book
+  collection travels as the second read-only optical disc, DDK_ATLAS. If
+  Ubuntu needs a manual mount, select the disc in Files. The host folders
+  remain separate from guest workspaces.
+
+  For a PC or Mac, launch the appropriate reader from Tools/Atlas/Readers
+  and open a .zim from Tools/Atlas/Books. Check architecture and licensing.
+  Some programs need system libraries, device drivers or installation.
+  On untrusted systems use a separate disposable copy of the required tools.
+
+Cyber
+  Choose Cyber from Host tools or open INCIDENT.html on a trusted device.
+  Choose platform, level and scenario. Keep the separate native sweep and
+  its encrypted report folder with the checklist. In the assistant use
+  /find @case remote, /read case:3 or /find @case router.
+
+Private network
+  Use only on a trusted computer. Ubuntu already includes Tailscale.
+  Complete the first local console setup. Open DDK_FIELDSTATION in Files
+  and open a terminal in fieldstation. Run bash Tailnet-Ubuntu.sh.
+  This is a normal persistent installation on an unencrypted VM disk.
+
+  For a Live VM choose Adjust and enable networking for this boot.
+  In persistent Live open Network, then Tailscale. Type CONNECT, create
+  a unique vault passphrase on first use and unlock it each session.
+  Protect the passphrase separately. The encrypted identity stays on
+  FieldWork. Use the same button and type LOCK before shutting down.
+
+  Complete each sign-in privately using the official approval link. Verify
+  ddk-field-ubuntu and ddk-field-live in the intended tailnet. Keep device
+  expiry on. Inbound connections are blocked by the enrollment commands.
+  No subnet routes, exit node, Tailscale SSH or DNS override requested.
+  Do not expose the enrolled drive to unknown computers. A lost or modified
+  drive requires revoking both machines from a trusted device.

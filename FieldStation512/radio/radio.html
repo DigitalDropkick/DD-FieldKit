@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Radio desk • Digital Dropkick</title><style>@CSS@</style>
+<header><span class="tag">Digital Dropkick / FieldStation 512</span>
+<h1>Radio desk</h1><p>Get a reply, check coverage or replay a recording. The field cards and manual text are inside this page. No connection required.</p>
+<nav><a class="action primary" href="SCOPE.html">Open signal viewer</a><a class="action" href="FIELD-ATLAS.html#radio">Radio software</a><a class="action" href="#connect">Connect a radio</a><a class="action" href="FIELD-ATLAS.html">Atlas</a></nav></header>
+<section><small>GEORGETOWN, KY &nbsp; / &nbsp; NOAA WEATHER RADIO</small><h2>162.400 MHz &nbsp;·&nbsp; KIH41</h2><p>Try 162.450 MHz KZZ48 next. Scott County SAME <b>021209</b>. Use a compatible VHF receiver. Check actual reception and spoken coverage. This offline directory cannot report outages or issue warnings.</p>
+<div class="bar"><button onclick="card(2)">Outage checklist</button><button onclick="card(3)">Heltec V3</button><button onclick="card(4)">Mobile RAK</button><button onclick="card(5)">Solar M6</button><button onclick="card(8)">Replay I/Q</button><button onclick="card(9)">Budget kit</button></div></section>
+<div class="bar" id="search"><input type="search" id="q" aria-label="Search radio manuals" placeholder="Try range test, SigMF, Scott KY or a callsign"><select id="group" aria-label="Collection"><option value="">All radio references</option></select><button id="clear">Clear</button></div>
+<p id="matches" role="status"></p><div id="layout"><div id="list"></div><section id="read"><div class="bar"><small id="id"></small><button onclick="print()">Print card</button></div><h2 id="title"></h2><pre id="body"></pre><p id="by"></p></section></div>
+<details id="connect" open><summary>Connect a Meshtastic node locally</summary>
+<p>Use an owned, trusted computer with Python 3.10+ and a current Chromium browser. Close any other owner of the radio safely. If a service controls it, use the existing client or a spare radio. Fit the right antenna before power. Connecting a node can produce normal traffic.</p>
+<p>Open <a href="Tools/Atlas/Radio/">Tools / Atlas / Radio</a> and run <code>python3 -I -B mesh_local.py</code> in that directory. On Windows use <code>py -3 -I -B mesh_local.py</code>. Open the printed address in a private Chromium window. Leave the terminal open. Choose the serial connection and select only your node. No device is selected automatically. Maps, online lookup and network connections are intentionally unavailable.</p>
+<p>Keep keys and location private. Close the private window and press Ctrl+C in the terminal when finished. The launcher serves the verified web build on loopback only. No USB permission is needed for this manual or the signal viewer.</p></details>
+<details><summary>Radio math • Receive antenna, storage and battery estimates</summary>
+<div class="mini"><label>Frequency (MHz)<input id="freq" type="number" value="162.4" step=".001"></label><label>Sample rate (MS/s)<input id="rate" type="number" value="2.4" step=".1"></label><label>Bytes per I/Q pair<select id="bytes"><option value="2">2 • CU8</option><option value="4">4 • CS16</option><option value="8">8 • CF32</option></select></label><label>Battery (Wh)<input id="wh" type="number" value="37"></label><label>Average load (W)<input id="w" type="number" value="3"></label></div><div class="result" id="math"></div><p>Starting estimate only. Battery calculation assumes 80% usable energy. Allow for temperature, aging and actual duty cycle. Antenna estimate is for reception only.</p></details>
+<footer>Offline text edition · 18 December 2026 · Includes publisher documentation and community guidance. Diagrams, cross-links and some formatting require the <a href="Tools/Atlas/Radio/Radio-sources-20261218.zip">original reference archive</a>. Check the edition against your firmware. Do not paste customer information or keys into the assistant.</footer>
+<script type="application/json" id="library">@DATA@</script>
+<script>
+const el=id=>document.getElementById(id),data=JSON.parse(el('library').textContent),names={case:'Incident desk',field:'Field cards',mesh:'Meshtastic',sdr:'SDR guides',wx:'NOAA stations',packet:'Packet radio',wsjt:'WSJT-X'},select=el('group'),q=el('q'),list=el('list');
+const rows=[];for(const [k,items] of Object.entries(data)){select.add(new Option(names[k]+' · '+items.length,k));items.forEach(([name,body,url],i)=>rows.push({k,name,body,url,ref:k+':'+(i+1),head:name.toLowerCase(),full:body.toLowerCase()}))}
+function openRow(r){
+ for(const b of list.children)b.setAttribute('aria-pressed',String(b.dataset.ref===r.ref));
+ el('id').textContent='Assistant  /read '+r.ref;el('title').textContent=r.name;el('by').textContent=r.url;
+ let body=el('body');body.textContent='';let terms=q.value.match(/[\p{L}\p{N}]+/gu)||[];
+ if(!terms.length)body.textContent=r.body;else{
+ let p=0,rx=new RegExp(terms.slice(0,7).join('|'),'gi'),m;
+ while((m=rx.exec(r.body))&&body.childNodes.length<1000){body.append(r.body.slice(p,m.index));const t=document.createElement('mark');t.textContent=m[0];body.append(t);p=rx.lastIndex}body.append(r.body.slice(p))}
+ body.scrollTop=0;const first=body.querySelector('mark');if(first&&first.offsetTop>body.offsetTop+body.clientHeight)body.scrollTop=first.offsetTop-body.offsetTop-46
+}
+function render(){
+ let words=q.value.toLowerCase().trim().split(/\s+/).filter(Boolean).slice(0,9),k=select.value;
+ let hits=rows.filter(r=>(!k||r.k===k)&&words.every(t=>r.head.includes(t)||r.full.includes(t)||r.ref===t));
+ if(words.length){for(const r of hits)r.rank=words.reduce((n,t)=>n+(r.head.includes(t)?10:0)+(r.ref===t?30:0),0);hits.sort((a,b)=>b.rank-a.rank)}
+ el('matches').textContent=hits.length+' matches'+(hits.length>120?' • showing the first 120, narrow your search for more':'')+' · Use /read in the assistant to open the same page.';
+ list.replaceChildren();list.scrollTop=0;el('read').hidden=!hits.length;
+ for(const r of hits.slice(0,120)){const b=document.createElement('button'),tag=document.createElement('small');tag.textContent=names[r.k];b.append(tag,r.name);b.dataset.ref=r.ref;b.onclick=()=>openRow(r);list.append(b)}
+ if(hits.length)openRow(hits[0])
+}
+function card(i){q.value='';select.value='field';render();openRow(rows[i-1]);el('search').scrollIntoView()}
+q.oninput=select.onchange=render;el('clear').onclick=()=>{select.value=q.value='';render();q.focus()};
+function math(){let [f,r,b,a,w]=['freq','rate','bytes','wh','w'].map(k=>Number(el(k).value));el('math').textContent=[f,r,b,a,w].every(v=>v>0&&Number.isFinite(v))?'¼ wave per arm ≈ '+(7494.8/f).toFixed(1)+' cm · '+(r*b*1e6*3600/2**30).toFixed(1)+' GiB/hour · about '+(.8*a/w).toFixed(1)+' hours of battery':'Enter positive values.'}
+document.querySelectorAll('.mini input,.mini select').forEach(o=>o.oninput=math);math();render()
+</script></html>

@@ -1,0 +1,75 @@
+Weekly incident sweep • Permission and preservation
+Agree on authority, dates, devices, who will receive the report and whether this is repair work or evidence preservation. Record an anonymous case ID and the time zone. For active financial fraud use a separate trusted device to contact the bank through a known number. If active remote control or encryption threatens data, isolate the affected machine from networks if authorized, while preserving power where practicable. Document the time and action. Do not rely on a compromised device for account recovery.
+
+When evidence may matter, avoid rebooting, cleaning, installing software or starting antivirus remediation until the preservation plan is agreed. For a serious breach, business data exposure or legal matter coordinate with qualified incident response. A live triage script changes the system and can be deceived by it. It is not a disk image or memory acquisition. Keep a clean copy of the kit on a trusted host. Use a disposable transfer copy on an unknown PC. Keep authorized reports on a separate encrypted case drive. Verify the output and keep an independent record of its digest before handoff.
+https://www.cisa.gov/stopransomware/ransomware-guide
+
+---
+Weekly workflow • Recent changes, remote support and automatic notes
+Open INCIDENT.html on a trusted system. Start the matching Windows or Mac collector from Tools/Incident using a trusted copy. Select a separate approved output location. Start with a seven-day window or adjust to the complaint. The initial pass records software, selected persistence and system locations, recent changes, signs of common remote support products, security posture, and available event or installation history. Check Coverage first. Date hints, modified times and survey times mean different things. No hit can simply mean missing history.
+
+Use the action menu before starting a remediation. It logs the start and outcome the launcher can actually observe. For a manual action choose the matching work item, do the work, then record your result. The kit cannot see arbitrary work in another program. Run the closing scan and open Report.html. Review changes against the first inventory and record unresolved items. Keep the original, report, action log and checksums together. Do not share the full technician report without review. Access, device clock, log retention, permissions, software naming and the scan cap all affect coverage.
+
+---
+Windows • Administrator and local password recovery
+Confirm ownership and authorization. First distinguish a Windows Hello PIN, local account, Microsoft account and managed work or school account. Check the selected account, keyboard layout, Caps Lock and Sign-in options. Have the owner enter their own information out of view. Never ask for or record a password, recovery code, BitLocker key or answers in the report.
+For a local account choose the password sign-in method. After a failed attempt choose Reset password and use the owner's previously configured questions or a reset disk made for that account. For a Microsoft account use its official recovery on a trusted device. A PIN reset is separate. For a managed PC involve the organization's administrator.
+
+With a different authorized administrator already signed in, open Computer Management → Local Users and Groups → Users on supported editions. Set Password for the correct local account is an administrative reset. Stop first for backup and encrypted data review. A forced reset can make EFS files, saved credentials or certificates inaccessible. Prefer the owner's own reset methods. Windows Home can lack this console.
+To create a separate authorized account while signed in as an admin, open Settings → Accounts → Other users (Family & other users on some versions). Add account, choose the option for no sign-in information, then add a user without a Microsoft account. Select that user → Change account type → Administrator only when explicitly authorized and required. Have the owner choose a unique password. Verify the owner's independent sign-in and remove temporary privileges under the approved plan.
+If no supported recovery is available, stop. Protect data and locate the owner's recovery key before considering an approved reset or reinstall. Do not substitute system accessibility files, edit offline account secrets or bypass authentication.
+https://support.microsoft.com/en-us/windows/security/change-or-reset-your-local-account-password-in-windows
+https://support.microsoft.com/en-us/windows/security/identity-signin/manage-user-accounts-in-windows
+https://support.microsoft.com/en-us/windows/security/encryption/find-your-bitlocker-recovery-key
+
+---
+Windows • Triage the timeline
+Filter the report around the owner's first sign of trouble. Compare installed programs and portable remote-support processes to the expected support provider. Use the installed services, scheduled tasks and startup entries views. Autoruns can show additional persistence. Process Explorer can verify the current process tree. TCPView shows current connections. Keep external lookups and sample submission off. Never equate remote software, a service installation, a failed sign-in or an unfamiliar binary with a compromise.
+
+Security event 4625 indicates a failed logon. 4720 indicates an account creation. 4732 indicates a member added to a local security group. Verify which group. 4698 indicates a task creation. 1102 records an audit log clear. System 7045 records a service install. Defender 1116 is a detection, 1117 an action, 5007 a configuration change. Correlate with approved work, event details and timestamps in Event Viewer. Missing audit policy or overwritten logs can hide activity. Do not export sensitive raw messages to this kit.
+After preserving evidence and obtaining cleanup approval, review Windows Security → Virus & threat protection → Protection history. A Defender scan can quarantine files. Use a full scan when appropriate. An offline scan reboots, so preserve volatile context and verify recovery access first. Review results, restart only as authorized, confirm protections and rerun the snapshot. A scan without findings does not establish a clean host.
+https://learn.microsoft.com/en-us/windows-server/identity/ad-ds/plan/appendix-l--events-to-monitor
+https://learn.microsoft.com/en-us/defender-endpoint/troubleshoot-microsoft-defender-antivirus
+https://learn.microsoft.com/en-us/powershell/module/defender/start-mpscan
+
+---
+Mac • Remote access and persistence review
+Start with the Mac report. Check application inventory and modification times against System Information → Software → Installations. A timestamp may reflect a software update or migration. Drag-and-drop apps may have no installer receipt. Review Login Items & Extensions and the system and current-user launch folders. In General → Sharing review Screen Sharing, Remote Management and Remote Login. Review Accessibility, Full Disk Access, screen recording and input monitoring under Privacy & Security. Record expected business management before changing anything. Check browser extensions with the owner.
+
+Use KnockKnock for an additional startup inventory, TaskExplorer to inspect currently running processes, and Netiquette for live connection context. Review offline with VirusTotal integration disabled. macOS XProtect works in the background. Gatekeeper status is a policy signal, not a malware scan. A clean inventory cannot rule out memory-only or concealed activity. Review changes using an authorized independent host if the operating system is suspect.
+https://support.apple.com/guide/mac-help/mtusr003/mac
+https://support.apple.com/guide/security/sec469d47bd8/web
+https://objective-see.org/products/knockknock.html
+
+---
+Advanced incident tools • Working copies and scope
+Hayabusa builds a Windows event timeline from EVTX files. Work on an approved copy on a trusted analysis computer. Keep the extracted package with its packaged detection rules and config. Start with csv-timeline --help for the bundled version. Select only the approved input directory with -d and a new private output file with -o. Use UTC where offered. Review hits against the original Event Viewer record and known good activity. Rule dates, missing event channels and false positives matter. Do not upload case data or use external enrichment.
+
+For an interactive point-in-time review use the osquery shell, without provisioning a daemon. Check .tables and .schema before a query. For example, SELECT name, version FROM programs ORDER BY name on Windows or SELECT name, bundle_short_version FROM apps ORDER BY name on macOS. Finish each SQL statement with a semicolon in the shell. Queries depend on build and permissions. For mac_apt use an authorized offline Mac artifact copy, a separate output folder and an explicit minimal plugin selection from that build's help. Preserve source hashes and limit any collection to approved artifacts. Avoid broad personal-content collection.
+https://github.com/Yamato-Security/hayabusa
+https://osquery.readthedocs.io/en/stable/introduction/using-osqueryi/
+https://github.com/ydkhatri/mac_apt
+
+---
+Closing a remote-support scam case
+Confirm which remote tools the owner or their IT provider actually uses. Preserve the relevant timeline before cleanup. Record the owner's authorization, product, planned change, rollback and verification. Remove unwanted remote access using the supported vendor removal process only after confirming another safe access path. Check unattended access, startup items, browser add-ons, forwarding rules and active cloud sessions with the owner. Avoid disrupting the legitimate service supporting the visit.
+From a separate trusted device, have the owner revoke affected sessions, change exposed passwords, restore account recovery options and enable multifactor authentication. Involve the financial institution through a verified channel if payment information was exposed. Verify the owner's access afterward. Repeat the closing scan. Report confirmed facts, the owner's account, unresolved concerns and next actions separately. Keep a protected original and a reviewed handoff. Do not guarantee absence of compromise.
+
+---
+Malware scans • Defender, XProtect and ClamAV
+After evidence preservation and permission, review current antivirus, engine and definition dates. If a policy permits automatic cloud or sample submission, review disclosure with the owner first. Use Defender quick or full scans only with cleanup approval. Look for the completed scan and its result in Protection history and Event Viewer. Microsoft Safety Scanner is an optional second check for Windows. Get it fresh from Microsoft because it expires ten days after download. A clean result never excludes a compromise.
+Apple XProtect runs automatically. Review macOS updates and security responses. KnockKnock, TaskExplorer and Netiquette are observation tools. For a second opinion on authorized files use ClamAV from Cyber on a clean analysis workstation. The universal Mac package requires installation. On Windows extract the matching ZIP. The Debian package is for x86-64. Never install onto original evidence.
+Extract ClamAV-definitions.zip to a separate trusted folder. Use a fresh database updated by FreshClam when possible. Check the displayed database date before relying on the result. For an approved working copy run clamscan --database="DEFINITIONS" --recursive --infected --cross-fs=no "COPY". Substitute the two folders, using clamscan.exe on Windows. The default operation reports only. Do not add remove, move or copy options. Exit 0 means nothing detected within scan limits, 1 means a detection and 2 means an error. Review the full summary for skipped, encrypted or oversized files. Keep file names and output private. Record the result under Malware review in the native menu.
+https://docs.clamav.net/manual/Usage/Scanning.html
+https://docs.clamav.net/manual/Usage/SignatureManagement.html
+https://learn.microsoft.com/en-us/microsoft-365/security/intelligence/safety-scanner-download
+https://learn.microsoft.com/en-us/powershell/module/defender/start-mpscan
+https://support.apple.com/guide/security/sec469d47bd8/web
+
+---
+Choosing a Cyber checklist • service calls and escalation
+Open INCIDENT.html or choose Cyber in Host tools. Choose Windows, Mac or router, a level and a scenario. In the guided list mark each step as started before work. Record the outcome, save the checklist and keep it with the encrypted case. Use one plan at a time. If a click led to a call and remote access, start at remote access. Start at payment exposure if money is at risk. Revisit other affected scenarios separately. Above all, isolate ongoing threats when safe and contact affected institutions from a separate trusted device. For evidence holds obtain qualified direction before collection. The browser checklist never runs a script.
+Checklists are aids. An advisory list of cleanup options in the reference library is never permission to change anything. Keep case information out of the assistant. Use the owner's authorized router interface, an independent outside connection, and provider reports. Do not test other networks or use an unsolicited public address. If evidence is inadequate record the check as unverified.
+https://consumer.ftc.gov/articles/how-spot-avoid-and-report-tech-support-scams
+https://consumer.ftc.gov/articles/how-secure-your-home-wi-fi-network
+https://www.cisa.gov/stopransomware/ransomware-guide

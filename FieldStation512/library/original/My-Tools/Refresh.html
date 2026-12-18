@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline';style-src 'unsafe-inline';connect-src 'none';base-uri 'none';form-action 'none'">
+<title>Refresh my tools • Digital Dropkick</title>
+<style>
+body{max-width:740px;margin:0 auto;padding:26px 20px;color:#183542;font:17px/1.55 system-ui;background:#f3f6f5}
+main{background:white;border-radius:14px;padding:clamp(15px,4vw,36px);border-top:6px solid #0b8065}h1{margin:.2em 0;letter-spacing:-.035em;line-height:1.2}strong,a,b{color:#006352}
+li{margin-bottom:10px}ol{padding-left:22px}button,label{border:0;display:inline-block;font:inherit;font-weight:600;padding:11px 16px;border-radius:8px;background:#105346;color:white;cursor:pointer;margin:4px 0}input{max-width:100%;font-size:15px}button:disabled{opacity:.5;cursor:default}
+pre{font:14px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto}code{font-size:.94em}small{display:block;margin:10px 0}
+</style></head><body><main>
+<strong>DIGITAL DROPKICK &nbsp; / &nbsp; FIELDSTATION</strong><h1>Refresh my tools</h1>
+<p>Use the folder picker below when the Windows or Mac refresh shortcut is unavailable. The page reads file names locally. Nothing is uploaded.</p>
+<ol>
+<li>Put your additions inside <b>My-Tools/Windows</b> or <b>My-Tools/Mac</b>. Use one file per tool. Zip multi-file apps first.</li>
+<li>Select the whole <b>My-Tools</b> folder below. Your browser may call this an upload. Choose only this folder and check the preview.</li>
+<li>Save the new <b>INDEX.css</b> in that same folder, replacing only the old index. If your browser saves it in Downloads with a number, move it here and name it <b>INDEX.css</b>.</li>
+<li>Reopen <a href="../OPEN-TOOLS.html">Open Tools</a> or reload the tab. The new entries are at the top.</li>
+</ol><input type="file" id="pick" webkitdirectory multiple aria-label="Select the My-Tools folder">
+<p id="status" role="status">Select My-Tools to begin.</p><pre id="preview"></pre>
+<button id="save" disabled>Save INDEX.css</button><small>Regenerates both lists, including removals. Keep the original package files in place. Always verify custom files before use.</small>
+</main><script>
+let payload='';
+const get=s=>document.getElementById(s);
+get('pick').onchange=function(){
+ get('preview').textContent='';get('save').disabled=true;payload='';
+ const paths=Array.from(this.files,f=>f.webkitRelativePath);
+ if(!paths.includes('My-Tools/Refresh.html')||paths.some(s=>!s.startsWith('My-Tools/'))){get('status').textContent='Select My-Tools itself, including this refresh page.';return}
+ const items=paths.map(n=>n.slice(9)).filter(s=>/^(Windows|Mac)\/[^./][^/]*$/.test(s)&&!/(?:^|\/)(desktop\.ini|thumbs\.db|Icon)$/i.test(s)).sort();
+ if(items.length>3000||items.some(x=>/[\\\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/.test(x))){get('status').textContent='Limit to 3000 tools and remove unsupported control characters from names.';return}
+ const bytes=new TextEncoder().encode(items.join('\n'));
+ let bin='';for(let i=0;i<bytes.length;i+=8192) bin+=String.fromCharCode(...bytes.subarray(i,i+8192));
+ payload='i{--ddk-filenames:DDK'+btoa(bin)+'}\n';
+ get('status').textContent=items.length+' additions found across both folders. Review before saving.';
+ get('preview').textContent=items.join('\n');get('save').disabled=false;
+};
+get('save').onclick=async()=>{
+ if(!payload)return;
+ const blob=new Blob([payload],{type:'text/css'});
+ if(window.showSaveFilePicker){
+   try{
+     const dest=await window.showSaveFilePicker({suggestedName:'INDEX.css',types:[{description:'Local file list',accept:{'text/css':['.css']}}]});
+     if(dest.name!=='INDEX.css'){get('status').textContent='Choose INDEX.css to protect your other files.';return}
+     const writer=await dest.createWritable();await writer.write(blob);await writer.close();
+     get('status').textContent='Index saved. Reload the tool page.';return;
+   }catch(e){if(e.name==='AbortError')return}
+ }
+ const a=document.createElement('a');a.download='INDEX.css';a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
+ get('status').textContent='Move the downloaded INDEX.css into My-Tools and reload the tool page.';
+};
+</script></body></html>

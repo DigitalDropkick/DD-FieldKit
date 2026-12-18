@@ -1,0 +1,185 @@
+{
+  "remote": {
+    "title": "Allowed remote access or installed support software",
+    "minimum": 2,
+    "review": [
+      "Establish who initiated the session, approximate start and end, whether control was granted, which screens were visible and whether the machine was left alone.",
+      "Ask whether the caller blanked the screen, restarted the device, requested a code or watched a bank login. Treat any exposure as a second account or fraud case.",
+      "Line up Remote hits with Install, Change, Startup and Event times. A built-in client or an IT agent may be legitimate. A portable app may have no receipt.",
+      "Check installed and portable clients, unattended access, startup relays, site permissions and browser extensions with the owner. Do not reopen a support invitation.",
+      "Ask the owner or their IT provider to confirm expected management products and the independent route used for today's support."
+    ],
+    "repair": [
+      "From a trusted device have the owner revoke the unwanted device registration and unattended sessions. Ensure the shop has another approved way in.",
+      "Use the vendor uninstaller for confirmed unwanted tools. Record product and result separately. Check associated startup items and grants before changing any remnant.",
+      "Have the owner secure primary email first, revoke affected sessions and reset exposed or reused credentials on a clean device. Review recovery contacts and MFA devices."
+    ],
+    "verify": [
+      "After an approved reboot, compare Remote and Startup to the first report. Check the vendor account for new sessions. If control had admin rights and trust cannot be restored, discuss a verified rebuild."
+    ]
+  },
+  "link": {
+    "title": "Clicked a link or opened a fake warning",
+    "minimum": 1,
+    "review": [
+      "Separate a visit from a download, app launch, permission prompt, sign-in or shared code. Never revisit the link. Ask about notifications and repeated redirects.",
+      "With consent review the relevant download entry and recent site grants on screen. Keep unrelated browsing and message content out of the record.",
+      "If a file ran, a code was shared or a session began, continue with the corresponding elevated plan. Check for unfamiliar extensions and changed search or startup pages."
+    ],
+    "repair": [
+      "After preservation remove only the unwanted site permissions, notifications or extension. Check synchronized profiles with the owner. Use vendor quarantine for any confirmed payload.",
+      "For an entered password, use the account takeover plan from a separate trusted device."
+    ],
+    "verify": [
+      "Start a fresh browser session without restoring suspicious tabs. Verify normal startup, search, notification permissions and no recurrence after sync."
+    ]
+  },
+  "call": {
+    "title": "Called a number or replied to a scammer",
+    "minimum": 1,
+    "review": [
+      "Ask what the caller requested. Distinguish a conversation from shared codes, card details, payment, an app install or screen sharing.",
+      "Record a time range and whether anything was typed, installed, sent or approved. Do not collect secrets, replay the call or call the suspect number.",
+      "If access, credentials or money were involved, switch to the elevated remote, account or payment plan now."
+    ],
+    "repair": [
+      "With the owner's consent block the unwanted contact after preservation. Verify the actual provider through a known channel. Review relevant phone forwarding and account alerts with the owner."
+    ],
+    "verify": [
+      "Have the owner practice ending an unsolicited call and using a trusted number. Agree on who to call if the scammer tries again."
+    ]
+  },
+  "money": {
+    "title": "Banking exposed, payment sent or identity fraud",
+    "minimum": 2,
+    "review": [
+      "Use a clean phone immediately. Contact the bank or issuer using the number on the card or statement. Ask the fraud team about stopping transfers and protecting accounts.",
+      "Identify which services were visible and whether a caller watched authentication. Keep receipts and fraud references with the owner, outside this checklist.",
+      "Check email recovery, forwarding, new payees and unfamiliar sessions with the owner. Escalate active theft or business funds immediately."
+    ],
+    "repair": [
+      "Follow the provider's account recovery instructions on a trusted device. Have the owner revoke unauthorized sessions and restore MFA and recovery information.",
+      "Discuss reporting at ReportFraud.ftc.gov or IdentityTheft.gov and protecting affected credit files where applicable. Warn against anyone offering paid recovery."
+    ],
+    "verify": [
+      "Confirm a fraud team follow-up and a way to monitor new activity. Document outstanding risks separately from computer repairs."
+    ]
+  },
+  "account": {
+    "title": "Password, MFA code or mailbox compromised",
+    "minimum": 2,
+    "review": [
+      "On a trusted device review sign-in alerts, sessions, recovery contacts, linked apps, forwarding, mailbox rules and delegation with the owner.",
+      "Ask whether the same password was used elsewhere. Record affected service categories only. Escalate managed accounts to the responsible administrator.",
+      "Preserve relevant evidence before revocation where safe. Consider affected cloud files and contacts if the mailbox sent messages."
+    ],
+    "repair": [
+      "Use official recovery. Secure the primary mailbox, remove unauthorized rules and grants, rotate exposed and reused credentials, terminate other sessions and re-enroll trusted MFA.",
+      "Review synced browser extensions and saved sign-in exposure with the owner. Never ask for a verification code."
+    ],
+    "verify": [
+      "Verify independent sign-in, delivery of alerts to the owner and the absence of new rules or sessions after recovery."
+    ]
+  },
+  "malware": {
+    "title": "Attachment ran, malware alert or suspicious installation",
+    "minimum": 2,
+    "review": [
+      "Record detection time, source, affected category, quarantine status and whether a file actually ran. Keep the sample out of the repair kit.",
+      "Correlate app, startup, service and scheduled events with the reported execution window. Check for disabled protections, new accounts and persistence across restarts.",
+      "Determine whether backups or other devices were involved. Escalate encryption, destructive activity or suspected privileged access before remediation."
+    ],
+    "repair": [
+      "After preservation and explicit approval use vendor remediation. Review quarantine results, affected applications, persistence and remaining errors. Never restore a detection just to test it.",
+      "Use trusted recovery media and a known-good backup when system integrity cannot be established. Verify recovery keys before any reboot or rebuild."
+    ],
+    "verify": [
+      "Check protection status and latest results, repeat the inventory after an approved restart and explain any unresolved indicators."
+    ]
+  },
+  "browser": {
+    "title": "Pop-ups, redirects or recurring browser hijack",
+    "minimum": 1,
+    "review": [
+      "Compare browsers and profiles. If independent devices show the same redirects, include the router and DNS plan.",
+      "Review default search, startup pages, notification grants, installed extensions, proxy, DNS and visible management policies. Verify legitimate policy with IT first."
+    ],
+    "repair": [
+      "Revoke confirmed abusive permissions and remove unwanted add-ons. Review sync before reconnecting. Use browser reset only after backup and separate approval.",
+      "Restore the agreed search, proxy and DNS settings. Preserve managed policy."
+    ],
+    "verify": [
+      "Test a known-good page without visiting the suspect site. Verify symptoms stay resolved after browser restart and synchronization."
+    ]
+  },
+  "audit": {
+    "title": "Preventive sweep or unexplained system changes",
+    "minimum": 1,
+    "review": [
+      "Agree on the period of concern and any expected work by the owner or IT. Review recent installs and removals against that baseline.",
+      "Check updates, supported OS status, backup age, security controls, administrator membership, browser add-ons, remote tools and auto-start items.",
+      "Investigate discrepancies individually. If trust is uncertain, escalate before changing the system."
+    ],
+    "repair": [
+      "Apply approved updates with a rollback plan. Remove only confirmed unwanted programs through the supported vendor process. Document exceptions and deferred items."
+    ],
+    "verify": [
+      "Confirm backup availability, normal sign-in and core applications. Record which controls and data sources could not be checked."
+    ]
+  },
+  "lockout": {
+    "title": "Locked out or account recovery requested",
+    "minimum": 1,
+    "review": [
+      "Verify ownership and account type. Distinguish a local password from PIN, online sign-in or managed credentials. Check keyboard layout and the selected account.",
+      "Review encryption recovery and backup options before any change. Keep all owner answers and keys off the report.",
+      "If the lockout followed suspicious activity, protect the online account from another trusted device and escalate."
+    ],
+    "repair": [
+      "Windows owners can use the configured reset questions or reset disk. See the Windows recovery card for an existing authorized administrator. On Mac use Apple's official login-window recovery options.",
+      "Stop if the supported path requires unavailable recovery material. Coordinate managed devices with IT. Never bypass authentication."
+    ],
+    "verify": [
+      "Verify the owner's independent sign-in and access to protected files. Remove temporary rights only after confirming another authorized administrator remains."
+    ]
+  },
+  "evidence": {
+    "title": "Active control, ransomware or evidence hold",
+    "minimum": 3,
+    "review": [
+      "Prioritize immediate safety. If authorized, disconnect affected networking without disrupting essential services. Document the exact time and impact. Preserve power where practicable.",
+      "Contact the responsible responder, insurer or organization from a clean device. Determine which other systems and backups need protection.",
+      "Preserve visible symptoms, relevant clock differences and custody history under the agreed plan. Do not run an unapproved collector, restart, install tools, restore, pay or clean.",
+      "Have the responder direct volatile capture and imaging. Keep originals protected and record approved transfers and hashes separately."
+    ],
+    "repair": [
+      ""
+    ],
+    "verify": [
+      ""
+    ]
+  },
+  "router": {
+    "title": "Router and Wi-Fi • inside and outside",
+    "minimum": 1,
+    "review": [
+      "Confirm authority over this gateway, ISP equipment, wireless segments, known public services and the permitted external vantage point. Identify business dependencies and a recovery route.",
+      "Inside • From a trusted local client compare the active gateway and DNS with the approved configuration. Identify mesh nodes, ISP gateway, secondary routers and the device doing NAT.",
+      "Inside • In the authorized admin interface check model, update support, firmware, time, operator roles, cloud access, MFA and recent admin or configuration events. Record status only.",
+      "Inside • Check DHCP and DNS servers, overrides, guest network separation, IoT restrictions, Wi-Fi encryption, WPS and permitted devices. A randomized address alone does not identify an intruder.",
+      "Inside • Compare port forwards, automatic mappings, exposed host or DMZ, remote management, VPN, IPv4 and IPv6 inbound policies against the approved service list. Confirm provider-managed exceptions.",
+      "Inside • On a designated guest test device check normal internet access and the owner's approved isolation test. Avoid opening private resources. Record VLAN or policy evidence if a test is unavailable.",
+      "Outside • Review the ISP or firewall's authorized exposure report and logs. Distinguish local rules from upstream filtering, carrier NAT, double NAT and globally routed IPv6.",
+      "Outside • Use an independent cellular connection with Wi-Fi and site VPN off. Check only an already published, owner-approved service using its normal app or URL. Confirm the expected identity without submitting credentials to an unexpected page.",
+      "Outside • For expected denials use the owner's existing external monitor or provider test and correlate times with firewall records. Record IPv4 and IPv6 separately. A timeout or local loopback is inconclusive. Mark unavailable tests unverified."
+    ],
+    "repair": [
+      "Agree on a maintenance window. Have the owner protect any recovery configuration separately. Preserve the current support path and keep a local rollback method ready.",
+      "With authorization update supported firmware, replace default admin credentials, enable available MFA, use WPA3 or WPA2-AES and retire unnecessary WPS and remote administration.",
+      "Remove only confirmed unnecessary mappings, guest access to private networks and unneeded automatic forwarding. Preserve required camera, VPN and business services. Make one change at a time."
+    ],
+    "verify": [
+      "Repeat inside and independent outside checks after each approved change. Verify owner administration, normal clients and business services. Leave untested paths open as findings."
+    ]
+  }
+}

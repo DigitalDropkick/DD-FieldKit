@@ -1,0 +1,50 @@
+#!/bin/sh
+# Run from the read-only live overlay, with no path arguments.
+set -eu
+PATH=/usr/sbin:/usr/bin:/sbin:/bin
+export PATH
+uuid=WORK_UUID
+kind=$(cat /sys/class/dmi/id/product_name 2>/dev/null || true)
+if [ "$kind" = "DDK Live VM" ]; then
+  for cd in /dev/sr1 /dev/sr0 /dev/sr2; do
+    [ -b "$cd" ] || continue
+    [ "$(blkid -s LABEL -o value "$cd")" = "DDK_ATLAS" ] || continue
+    mount -t iso9660 -o ro,nosuid,nodev,noexec "$cd" /mnt/Atlas && break
+  done
+fi
+if grep -qw 'ddk.ram' /proc/cmdline; then exit 0; fi
+if [ "$kind" = "DDK Live VM" ]; then
+  [ "$(cat /sys/class/block/vda/serial)" = DDK-LIVE-WORK-1 ] || exit 1
+  work=/dev/vda
+  loop=""
+else
+  # Only the exact Ventoy volume supplying the ISO may provide persistent storage.
+  [ "$(findmnt -n -o SOURCE /run/live/medium)" = /dev/mapper/ventoy ] || exit 0
+  # Query the kernel mappings directly. Ventoy may remove its ISO symlink.
+  volume=/dev/mapper/VentoyPart
+  [ -b "$volume" ] || exit 1
+  a=$(dmsetup deps VentoyPart)
+  b=$(dmsetup deps ventoy)
+  test -n "$a" && test "$a" = "$b" || exit 1
+  case "$a" in '1 '*) ;; *) exit 1 ;; esac
+  [ -b "$volume" ] && [ "$(blkid -s UUID -o value "$volume")" = @EXFAT_ID@ ] || exit 1
+  [ "$(blkid -s TYPE -o value "$volume")" = exfat ] || exit 1
+  test "$(blkid -s LABEL -o value "$volume")" = Ventoy
+  if ! mountpoint -q /mnt/TUF; then
+    mount -t exfat -o ro,nosuid,nodev,noexec,uid=1000,gid=1000,umask=077 "$volume" /mnt/TUF
+  fi
+  cd /mnt/TUF
+  echo '@PROFILE_SHA@  Fieldstation/fieldstation.json' | sha256sum -c -
+  test ! -e Fieldstation/state/vm-running.lock
+  test "$(stat -c %s VM/DDK-Live-Work-80.raw)" = 85899345920
+  test "$(stat -c %s VM/DDK-FieldStation-512.raw)" = 128849018880
+  mount -o remount,rw,nodev,noexec,nosuid /mnt/TUF
+  if grep -qw 'ddk.ubuntu' /proc/cmdline; then
+    if [ -c /dev/kvm ]; then setfacl -m u:1000:rw /dev/kvm; fi
+    exit 0
+  fi
+  work=/mnt/TUF/VM/DDK-Live-Work-80.raw
+  loop=loop,
+fi
+[ "$(blkid -p -s UUID -o value "$work")" = "$uuid" ]
+mountpoint -q /mnt/FieldWork || mount -t ext4 -o "$loop"nodev,nosuid,noexec "$work" /mnt/FieldWork

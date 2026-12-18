@@ -1,0 +1,58 @@
+#!/bin/bash
+# Run only inside the FieldStation Live overlay. Never use the host's state.
+set -euo pipefail
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+umask 077
+fatal(){ echo "$1" >&2; exit 1; }
+[[ -e /opt/fieldstation/app/bench.py && -d /run/live/medium ]] || fatal 'Start FieldStation Live first.'
+if (( EUID ));then exec sudo -n /usr/local/bin/fieldstation-tailnet;fi
+mountpoint -q /mnt/FieldWork || fatal 'No persistent FieldWork. Use a persistent Live boot.'
+[[ $(findmnt -n -o FSTYPE /mnt/FieldWork) == ext4 ]] || fatal 'Unexpected work disk.'
+! grep -qw ddk.ram /proc/cmdline || fatal 'Temporary session.'
+exec 9>/run/ddk-tailnet.lock
+flock -n 9 || fatal 'Finish the other Tailscale prompt first.'
+vault=/mnt/FieldWork/.ddk-tailnet
+clear=/run/ddk-private
+unit=ddk-tailscale.service
+mkdir -p "$clear"
+if systemctl is-active --quiet "$unit";then
+    printf 'Tailscale is started. Use tailscale status privately for details.\n'
+    read -r -p 'Type LOCK to disconnect and close the encrypted directory. Enter leaves it running. ' val
+    [[ $val == LOCK ]] || exit 0
+    systemctl stop "$unit"
+    umount "$clear"
+    echo 'Disconnected. Identity locked.'
+    exit 0
+fi
+if mountpoint -q "$clear";then umount "$clear";fi
+if ! ip route show default | grep -q . && ! ip -6 route show default | grep -q .;then
+    fatal 'No default route. Connect a trusted network. For a VM choose Adjust and enable networking before boot.'
+fi
+echo 'Use only on trusted hardware. This joins your private network for this boot.'
+echo 'Incoming connections blocked. No subnet routes, DNS override or Tailscale SSH.'
+echo 'Keep the private approval link on this screen. Check the account before approval.'
+read -r -p 'Type CONNECT to continue. ' answer
+[[ $answer == CONNECT ]] || exit 0
+[[ ! -L $vault ]] || fatal 'Unexpected identity path.'
+if [[ ! -e $vault ]];then mkdir -m 700 "$vault";fi
+[[ -d $vault && $(stat -c '%u:%a' "$vault") == 0:700 ]] || fatal 'Check identity directory owner and mode.'
+cd "$vault"
+[[ $(stat -c '%u:%a' .) == 0:700 ]] || fatal 'Check identity directory.'
+if [[ ! -f gocryptfs.conf ]];then
+    [[ -z $(ls -A .) ]] || fatal 'Unexpected data in identity folder. Stop to preserve it.'
+    echo 'First use. Set a unique Live vault passphrase twice. You will need it every time.'
+    gocryptfs -quiet -init . >/dev/null
+fi
+echo 'Unlock the Live vault with its passphrase.'
+gocryptfs -quiet . "$clear" 9>&-
+cd /
+mountpoint -q "$clear" || fatal 'Vault did not mount.'
+if ! systemctl start "$unit";then umount "$clear"; fatal 'Cannot start Tailscale.';fi
+for _ in {1..30};do [[ -S /run/tailscale/tailscaled.sock ]] && break; sleep .2;done
+if ! tailscale up --timeout=4m --hostname=ddk-field-live --shields-up --accept-dns=false --accept-routes=false;then
+    systemctl stop "$unit"
+    umount "$clear"
+    fatal 'Could not confirm the connection. Check approvals and retry.'
+fi
+echo 'Tailscale returned success. Verify the device on your trusted admin screen.'
+echo 'Use this menu again and type LOCK to disconnect before moving the drive.'

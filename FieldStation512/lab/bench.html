@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; media-src blob:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Night Shift • Digital Dropkick FieldStation</title>
+<style>
+:root{color-scheme:dark;--fg:#f4f5ff;--soft:#b3b9d3;--mint:#7ff0cd;--purple:#b6a4ff;--line:#303650;--ink:#0a0e1d;--plum:#242448;--sun:#ffc68a;--art:url('data:image/jpeg;base64,@art@')}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 65% -40%,#282340,transparent 65%),#080c18;color:var(--fg);font:16px/1.55 "Segoe UI",system-ui,sans-serif;min-height:100vh}
+a{color:var(--mint);text-decoration:none}a:hover{text-decoration:underline}svg{vertical-align:middle;flex:none}button,a{touch-action:manipulation}button{display:inline-flex;justify-content:center;align-items:center;gap:9px;background:#202844;border:1px solid #394264;border-radius:11px;padding:11px 16px;color:var(--fg);line-height:1.4;font-family:inherit;font-weight:600;font-size:14px;cursor:pointer;min-height:44px;transition:background .14s,border-color .14s}
+button:hover{background:#303553;border-color:#a69adc}button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+button[aria-pressed=true]{background:#393362;border-color:#aa9dfa}button.primary{background:var(--mint);color:#0a1d23;border:0}button.primary:hover{background:#b1ffe8}button:disabled{cursor:default;opacity:.5}
+[hidden]{display:none!important}
+header{border-bottom:1px solid #242c45;background:#090d1ed9}header>div,.shell,footer{width:min(1310px,94%);margin:auto}
+header>div,.row,.spread,.brand{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header>div,.spread{justify-content:space-between}header>div{padding:19px 0}.brand{font-size:18px;letter-spacing:-.5px;font-weight:740;gap:9px}.brand b{color:#777f99;font-weight:400}.brand small{color:var(--soft);font-weight:500;font-size:16px}
+.mono,.kicker,.state,.stat dt{font:600 11px/1.65 ui-monospace,Consolas,monospace;text-transform:uppercase;letter-spacing:1.55px}.kicker{color:var(--mint)}.state{color:var(--mint);display:flex;align-items:center;gap:9px;letter-spacing:1px}.state:before{content:"";width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px #55ffd4}
+.shell{display:grid;grid-template-columns:209px minmax(0,1fr);gap:clamp(22px,3.3vw,50px);margin:32px auto 22px}aside{min-width:0}aside .mono{margin:9px 14px 12px;color:#8e97b9}aside button{display:flex;width:100%;gap:12px;justify-content:flex-start;background:transparent;border:1px solid transparent;padding:13px 14px;color:#bdc4df;margin-bottom:5px;font-weight:540;font-size:15px;white-space:nowrap}
+aside button[aria-pressed=true]{color:white;background:#29284b;border-color:#494475}aside button[aria-pressed=true] svg{color:var(--purple)}
+aside .status{margin-left:auto}aside .group{border-top:1px solid var(--line);padding-top:19px;margin-top:22px}.status{color:#939bb3}.status.ok,.ok{color:var(--mint)}.status.issue,.issue{color:var(--sun)}.hint,p{color:var(--soft)}.hint{font-size:14px}.note{border-left:2px solid #7662af;padding-left:15px;font-size:14px;color:#b8bfdb}
+main{min-width:0}.hero{background:linear-gradient(90deg,#0e1329 0%,#101329b5 42%,#0b0d2208 100%),var(--art) center 45% /cover;border:1px solid #403960;border-radius:19px;padding:clamp(23px,3vw,42px);min-height:176px;display:flex;align-items:center}
+h1{font-size:clamp(34px,4vw,55px);letter-spacing:-.047em;line-height:1.1;margin:8px 0 10px}h2{font-size:23px;letter-spacing:-.55px;line-height:1.25;margin:0 0 10px}p{margin:4px 0 18px}h3{margin:0 0 7px;font-size:16px}.hero p{max-width:37ch;color:#e4e5fb;margin:0;text-shadow:0 1px 4px #030414}
+.panel{background:#11172a;border:1px solid var(--line);border-radius:19px;margin-top:19px;padding:clamp(16px,2.4vw,32px)}.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:27px;align-items:center}.stat{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0}.stat div{flex:1;min-width:105px;border:1px solid var(--line);border-radius:12px;background:#0c1022;padding:12px 15px}.stat dt{color:var(--soft)}dd{margin:1px 0;font-size:21px;font-variant-numeric:tabular-nums;font-weight:650}
+.screen{aspect-ratio:16/9;border:6px solid #050814;box-shadow:0 0 0 1px #47516b;border-radius:9px;overflow:hidden;background:#191d32}.stand{margin:1px auto 18px;width:24%;height:23px;background:linear-gradient(120deg,#475374,#222a46 68%);clip-path:polygon(28% 0,72% 0,77% 80%,100% 91%,100% 100%,0 100%,0 91%,23% 80%)}.caption{text-align:center;color:#bdc6e0;font-size:14px}.swatches{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 23px}.swatches button{width:36px;min-height:36px;height:36px;padding:0;border-radius:50%;border:1px solid #657098}.swatches button[aria-pressed=true]{outline:2px solid var(--mint);outline-offset:2px}
+#curtain{position:fixed;inset:0;z-index:22;cursor:none;touch-action:none}
+#record{margin-top:18px;padding:18px 24px}.row.compact{gap:7px}.compact button{min-height:40px;padding:8px 13px}
+footer{padding:17px 0 24px;border-top:1px solid #242b43;color:#a7b2d3;font-size:13px}
+#keys{padding:12px;background:#080d1d;border-radius:12px;overflow-x:auto;outline-offset:4px}.keyrow{display:flex;gap:4px;margin:4px auto;min-width:540px}kbd{font:600 13px/1.42 ui-monospace,monospace;text-align:center;padding:9px 2px;background:#212b48;border:1px solid #39496b;border-bottom-width:3px;border-radius:7px;flex:1;color:#dae2ff}kbd.seen{border-color:#4db798;color:#93ffde;background:#173941}kbd.down,.pushed{background:#9a81ff;color:white;transform:translateY(2px)}
+canvas{display:block;width:100%;height:auto;touch-action:none;border-radius:12px;background:#090c1b}#pad{background:linear-gradient(#2c365a72 1px,transparent 1px),linear-gradient(90deg,#2c365a72 1px,transparent 1px),#090d1e;background-size:5% 10%;border:1px solid #3d4668;cursor:crosshair}
+video{width:100%;display:block;aspect-ratio:16/9;object-fit:contain;background:#080d1c;border-radius:12px;transform:scaleX(-1)}meter{display:block;margin:14px 0 4px;min-width:100%;height:25px;accent-color:var(--mint)}
+.dial{width:132px;max-width:100%;margin:auto}.padbtn{display:inline-flex;justify-content:center;align-items:center;background:#252d49;border:1px solid #3a4669;border-radius:50%;font:13px monospace;width:34px;height:34px}.padbtn.on{background:var(--mint);color:#090d1c}
+.formline{padding:13px 0;border-bottom:1px solid var(--line)}
+#thrust button{touch-action:none;user-select:none;flex:1;min-width:60px}#thrust{flex-wrap:nowrap;margin-top:12px}
+@media(max-width:960px){.shell{grid-template-columns:minmax(0,1fr);margin-top:16px;gap:10px}aside nav{display:flex;overflow:auto;gap:5px;padding:4px;scrollbar-width:thin}aside button{width:auto;flex:none;padding:8px 11px}aside .mono,aside .group,aside .note{display:none}.hero{min-height:150px}.hero p{font-size:15px}aside button .status:empty{display:none}}
+@media(max-width:690px){.grid{grid-template-columns:1fr;gap:18px}.brand{font-size:16px}.brand small,.brand b{display:none}.state{font-size:10px}.row{gap:8px}header>div{padding:12px 0}.panel{margin-top:13px}.hint{font-size:13px}h2{font-size:21px}.compact button{padding:7px 9px}.hero{background-position:center}.stat{gap:6px}.stat div{min-width:85px;padding:9px}.stat dt{font-size:10px;letter-spacing:.7px}dd{font-size:17px}.hero p{text-shadow:0 1px 3px #000}.hero{background-image:linear-gradient(90deg,#090c23cd,#090c2366),var(--art)}#record{padding:15px}.stand{margin-bottom:6px}}
+@media print{body,.panel,.hero{background:white!important;color:black;border:0}aside,button,header,footer,#record,#curtain,canvas,video,.hero p{display:none!important}.shell,.panel{display:block;width:100%;margin:0;padding:0}.hero{min-height:0;padding:8px 0}*{color:black!important}}
+@media(max-width:490px){header .state{display:none}header>div{gap:3px}.brand{gap:6px}.hero{min-height:120px}#results{padding:8px 11px}.brand svg{width:33px}#thrust button{font-size:12px;padding:9px 6px}.panel .spread{gap:9px}#thrust{gap:6px}.mono,.kicker{letter-spacing:1px}}
+#lastKey{overflow-wrap:anywhere}.swatches button:last-child{background-size:9px 9px,9px 9px,auto!important}
+</style></head><body>
+<header><div><div class="brand"><svg width="41" height="33" viewBox="0 0 52 40" fill="none" aria-hidden="true"><circle cx="26" cy="21" r="14" fill="#9981fa"/><path d="M13 27A14 14 0 0 0 40 18Q28 29 13 27" fill="#6154cb"/><ellipse cx="26" cy="21" rx="25" ry="6" stroke="#86f6d2" stroke-width="2" transform="rotate(-24 26 21)"/><path fill="#f6cd9e" d="m10 1 1.8 5L17 8l-5.2 1.5L10 15 8 9.5 3 8l5-2z"/></svg>FieldStation <b>/</b><small>Night Shift</small></div><div class="row"><span class="state">Offline bench</span><button id="results">Results · 0/6</button></div></div></header>
+<div class="shell"><aside><div class="mono">Bench checks</div><nav id="tabs" aria-label="Tests"></nav><div class="group"><p class="note">Everything runs on this device. Mark what you observe. Results clear when you reload.</p></div></aside>
+<main><div class="hero"><div><div class="kicker" id="chapter"></div><h1 id="heading">Night Shift</h1><p id="lead"></p></div></div>
+<noscript><p>Enable JavaScript in a trusted modern browser for interactive checks. The plain text repair guide is also available.</p></noscript>
+<section id="content" aria-labelledby="heading" class="panel"></section>
+<section id="record" class="panel spread"><div><h3 style="margin:0">Your verdict</h3><div id="readout" role="status" class="hint"></div></div><div class="row compact"><button data-verdict="1">✓ Pass</button><button data-verdict="2">△ Issue</button><button data-verdict="0">Clear</button><button id="next" class="primary">Next →</button></div></section>
+</main></div>
+<footer class="spread"><span>Digital Dropkick &nbsp; / &nbsp; Georgetown, KY</span><span>Night Shift &nbsp; 1.0 &nbsp; · &nbsp; No installation required</span></footer>
+<div id="curtain" hidden role="presentation"></div>
+<script>
+'use strict'
+const $=id=>document.getElementById(id),all=s=>[...document.querySelectorAll(s)],on=(obj,type,fn,opt)=>{obj.addEventListener(type,fn,opt);cleanups.push(()=>obj.removeEventListener(type,fn,opt))};
+const tests=[
+['Display','Look for stuck pixels, uneven backlighting and missing shades.','M3 4h18v13H3zM8 21h8m-4-4v4',display],
+['Keyboard','Check individual keys and combinations without saving what you type.','M2 5h20v14H2zM6 9h.3m3.7 0h.3m3.7 0h.3m3.7 0h.3M6 12h.3m3.7 0h.3m3.7 0h.3m3.7 0h.3M8 15h8',keyboard],
+['Mouse & touch','Trace every corner. Check clicks, scrolling and simultaneous touches.','M5 9a7 7 0 0 1 14 0v6a7 7 0 0 1-14 0zM12 2v8M5 10h14',pointer],
+['Speakers','Check the left and right output channels with short, quiet tones.','M3 9h4l5-4v14l-5-4H3zM16 8q4 4 0 8M19 5q7 7 0 14',sound],
+['Camera & mic','Check the preview and input level. You decide when each sensor starts.','M2 6h13v12H2zM15 10l7-4v12l-7-4z',av],
+['Gamepad','Inspect buttons, sticks and resting offset on a connected controller.','M7 6h10q3 0 4 5l1 6q-1 4-5 0l-2-2H9l-2 2q-4 4-5 0l1-6q1-5 4-5zM6 11h4m-2-2v4m8-3h.1M18 12h.1',controller],
+['Lunar landing','A little flying test for your keyboard, touch controls or gamepad.','M5 15l-2 5 5-2M9 15l-4-4 4-1Q14 3 21 3q0 7-7 12l-1 4-4-4zm6-6h.2',lander],
+['Live Lab','Eleven temporary systems on the enrolled Acer, using your existing TUF.','M3 3h8v8H3zM14 3h7v8h-7zM3 14h8v7H3zM14 14h7v7h-7z',lab],
+['Results','An offline checklist of your observations for this session.','M5 4h14v17H5zM9 3h6v3H9zM8 12l3 3 5-6',results]]
+const labels=['Unchecked','Pass','Issue'],marks=Array(6).fill(0),body=$('content');
+let current=-1,cleanups=[]
+function animation(fn){let id; const loop=t=>{id=requestAnimationFrame(loop);fn(t)};id=requestAnimationFrame(loop);cleanups.push(()=>cancelAnimationFrame(id))}
+function tidy(){while(cleanups.length){try{cleanups.pop()()}catch(e){}}}
+function renderMarks(){
+ $('results').textContent='Results · '+marks.filter(Boolean).length+'/6'
+ all('[data-mark]').forEach(el=>{const v=marks[el.dataset.mark];el.textContent=v===1?'✓':v===2?'△':'';el.className='status '+(v===1?'ok':v===2?'issue':'')})
+ if(current<6){$('readout').textContent=labels[marks[current]]+' · Manual check';all('[data-verdict]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.verdict===marks[current]&&marks[current]>0))}
+}
+function show(n){
+ tidy();current=n;body.replaceChildren()
+ $('heading').textContent=tests[n][0];$('lead').textContent=tests[n][1]
+ $('chapter').textContent=n<6?'Check 0'+(n+1)+'   /   06':n===6?'After hours   /   01':n===7?'After hours   /   02':'Bench report'
+ $('record').hidden=n>=6;$('next').textContent=n===5?'Results →':'Next →'
+ all('#tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',n===i))
+ $('tabs').children[n].scrollIntoView({block:'nearest',inline:'nearest'});scrollTo(0,0)
+ renderMarks();tests[n][3]()
+}
+function stats(items){return '<dl class="stat">'+items.map(([label,id,value])=>`<div><dt>${label}</dt><dd id="${id}">${value}</dd></div>`).join('')+'</dl>'}
+tests.forEach(([name,lead,path],i)=>{
+ const b=document.createElement('button')
+ b.innerHTML=`<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>${name}<span data-mark="${i}"></span>`
+ b.onclick=()=>show(i);$('tabs').append(b)
+})
+$('results').onclick=()=>show(8)
+$('next').onclick=()=>show(current===5?8:current+1)
+all('[data-verdict]').forEach(b=>b.onclick=()=>{if(current<6)marks[current]=+b.dataset.verdict;renderMarks()})
+window.addEventListener('pagehide',tidy)
+window.addEventListener('pageshow',e=>{if(e.persisted)show(current)})
+function results(){
+ const now=new Date().toLocaleString()
+ body.innerHTML=`<div class="spread"><h2>Bench report</h2><span class="hint">${now}</span></div>`+
+ stats([['Pass','passed',marks.filter(x=>x===1).length],['Issue','issues',marks.filter(x=>x===2).length],['Unchecked','left',marks.filter(x=>!x).length]])+
+ marks.map((v,i)=>`<div class="spread formline"><strong>${tests[i][0]}</strong><div class="row"><span class="${['status','ok','issue'][v]}">${labels[v]}</span><button data-recheck="${i}">Recheck</button></div></div>`).join('')+
+ '<p class="hint" style="margin-top:21px">Only the time, test names and verdicts go into your text file. No images, audio, keystrokes or device IDs.</p><div class="row"><button class="primary" id="save">Save report (.txt)</button><button id="wipe">Reset all</button></div>'
+ all('[data-recheck]').forEach(b=>b.onclick=()=>show(+b.dataset.recheck))
+ $('save').onclick=()=>{
+ const text=['FIELDSTATION   /   NIGHT SHIFT','Digital Dropkick   •   Manual checks',now,'',...marks.map((v,i)=>tests[i][0]+'   —   '+labels[v]),'','Operator observations only. Unchecked items still need testing.'].join('\r\n')
+ const url=URL.createObjectURL(new Blob([text],{type:'text/plain'})),a=document.createElement('a')
+ a.href=url;a.download='FieldStation-Bench-'+Date.now()+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)}
+ $('wipe').onclick=()=>{if(confirm('Clear all six results?')){marks.fill(0);show(0)}}
+}
+function display(){
+ const patterns=[['Color bars','linear-gradient(to right,#fff 14.28%,#ff0 14.28% 28.57%,#0ff 28.57% 42.86%,#0f0 42.86% 57.14%,#f0f 57.14% 71.43%,#f00 71.43% 85.71%,#00f 85.71%)'],['White','#fff'],['Black','#000'],['Red','#f00'],['Green','#0f0'],['Blue','#00f'],['Mid gray','#808080'],['Grayscale','linear-gradient(to right,#000,#fff)'],['Grid','linear-gradient(#fff 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,#fff 1px,transparent 1px) 0 0/32px 32px,#111']]
+ body.innerHTML=`<div class="grid"><div><div id="preview" class="screen"></div><div class="stand"></div><div class="caption" id="pattern" aria-live="polite"></div></div><div><h2>Test patterns</h2><p>Choose a pattern and check the full panel at normal brightness.</p><div class="swatches" id="colors"></div><button class="primary" id="big">⛶ &nbsp; Fill screen</button><p class="hint" style="margin:15px 0 0">Click or use ← → to switch. Press Esc or double-tap to leave. In a window, browser controls may stay visible.</p></div></div>`
+ let index=0,active=false,fs=false,tap=0
+ const c=$('curtain'),draw=n=>{
+ index=(n+patterns.length)%patterns.length
+ const [name,col]=patterns[index];c.style.background=col;$('preview').style.background=col
+ $('pattern').textContent=(index+1)+' / '+patterns.length+'   ·   '+name
+ all('#colors button').forEach((b,i)=>b.setAttribute('aria-pressed',i===index))
+ }
+ patterns.forEach(([name,col],i)=>{const b=document.createElement('button');b.title=name;b.setAttribute('aria-label',name);b.style.background=col;b.onclick=()=>draw(i);$('colors').append(b)})
+ draw(0)
+ function leave(){
+  if(!active)return
+  active=false;fs=false;c.hidden=true
+  if(document.fullscreenElement===c&&document.exitFullscreen)document.exitFullscreen().catch(()=>{})
+  $('big')?.focus()
+ }
+ $('big').onclick=()=>{active=true;tap=0;c.hidden=false;try{c.requestFullscreen?.().catch(()=>{})}catch(e){}}
+ on(document,'fullscreenchange',()=>{if(document.fullscreenElement===c)fs=true;else if(fs)leave()})
+ on(c,'click',()=>{const t=Date.now();if(t-tap<370)leave();else draw(index+1);tap=t})
+ on(window,'keydown',e=>{if(!active)return;if(['Escape','ArrowLeft','ArrowRight',' '].includes(e.key)){e.preventDefault();if(e.key==='Escape')leave();else if(!e.repeat)draw(index+(e.key==='ArrowLeft'?-1:1))}})
+ cleanups.push(leave)
+}
+function keyboard(){
+ const rows=[
+ 'Escape F1 F2 F3 F4 F5 F6 F7 F8 F9 F10 F11 F12 Delete',
+ 'Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal Backspace',
+ 'Tab KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight Backslash',
+ 'CapsLock KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Enter',
+ 'ShiftLeft KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash ShiftRight ArrowUp',
+ 'ControlLeft MetaLeft AltLeft Space AltRight MetaRight ControlRight ArrowLeft ArrowDown ArrowRight']
+ const names={Backquote:'~',Minus:'-',Equal:'=',Backspace:'⌫',BracketLeft:'[',BracketRight:']',Backslash:'\\',CapsLock:'Caps',Semicolon:';',Quote:"'",Comma:',',Period:'.',Slash:'/',Space:'Space',ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Escape:'Esc',Delete:'Del'}
+ const label=c=>names[c]||c.replace(/^(Key|Digit)/,'').replace(/(Left|Right)$/,'').replace('Control','Ctrl')
+ body.innerHTML=`<div class="spread"><h2>Key matrix</h2><button id="clearKeys">Reset keys</button></div><p class="hint">Click the keyboard below to focus it. Hold a few keys together. Green means seen and violet means held. Browser and OS shortcuts may take priority. Tab leaves the test.</p><div tabindex="0" id="keys" aria-label="Keyboard check">`+rows.map(r=>'<div class="keyrow">'+r.split(' ').map(c=>`<kbd id="k${c}" style="flex:${c==='Space'?5:label(c).length>2?1.7:1}">${label(c)}</kbd>`).join('')+'</div>').join('')+'</div>'+stats([['Keys seen','seen',0],['Held','held',0],['Peak held','peak',0],['Last code','lastKey','—']])
+ const down=new Set,seen=new Set;let max=0
+ function update(){max=Math.max(max,down.size);$('seen').textContent=seen.size;$('held').textContent=down.size;$('peak').textContent=max}
+ function blur(){down.clear();all('kbd.down').forEach(b=>b.classList.remove('down'));update()}
+ on($('keys'),'keydown',e=>{
+  if(e.key!=='Tab'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!e.code.startsWith('F'))e.preventDefault()
+  if(!e.code||e.repeat)return
+  down.add(e.code);seen.add(e.code);$('k'+e.code)?.classList.add('down','seen')
+  $('lastKey').textContent=e.code;update()
+ })
+ on(window,'keyup',e=>{down.delete(e.code);$('k'+e.code)?.classList.remove('down');update()})
+ on($('keys'),'blur',blur);on(window,'blur',blur)
+ $('clearKeys').onclick=()=>{seen.clear();max=0;blur();$('lastKey').textContent='—';all('kbd').forEach(b=>b.className='');$('keys').focus()}
+}
+function pointer(){
+ body.innerHTML='<div class="spread"><h2>Trace pad</h2><button id="clearPad">Clear pad</button></div><p class="hint">Drag lines from edge to edge. Try more than one finger. Click each mouse button and scroll over the grid.</p><canvas width="1024" height="430" id="pad"></canvas>'+stats([['L / M / R','clicks','0 / 0 / 0'],['Contacts','contacts',0],['Peak','max',0],['Wheel','wheel','—']])
+ const el=$('pad'),g=el.getContext('2d'),points=new Map(),count=[0,0,0]
+ function coords(e){let b=el.getBoundingClientRect();return [(e.clientX-b.left)*1024/b.width,(e.clientY-b.top)*430/b.height]}
+ on(el,'contextmenu',e=>e.preventDefault())
+ on(el,'pointerdown',e=>{
+  e.preventDefault();el.setPointerCapture(e.pointerId)
+  let xy=coords(e),color=['#80f4d0','#bc9aff','#ffc87d','#ff8fbd','#83bfff'][e.pointerId%5]
+  points.set(e.pointerId,{xy,color});g.fillStyle=color;g.beginPath();g.arc(...xy,6,0,7);g.fill()
+  if(e.pointerType==='mouse'&&e.button>=0&&e.button<3)count[e.button]++
+  $('clicks').textContent=count.join(' / ');$('contacts').textContent=points.size;$('max').textContent=Math.max(+$('max').textContent,points.size)
+ })
+ on(el,'pointermove',e=>{const p=points.get(e.pointerId);if(!p)return
+  g.strokeStyle=p.color;g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(...p.xy);p.xy=coords(e);g.lineTo(...p.xy);g.stroke()})
+ for(const k of ['pointerup','pointercancel','lostpointercapture'])on(el,k,e=>{points.delete(e.pointerId);$('contacts').textContent=points.size})
+ on(el,'wheel',e=>{e.preventDefault();$('wheel').textContent=Math.abs(e.deltaY)>Math.abs(e.deltaX)?e.deltaY>0?'↓ Down':'↑ Up':e.deltaX>0?'→ Right':'← Left'},{passive:false})
+ $('clearPad').onclick=()=>show(2)
+}
+function sound(){
+ body.innerHTML=`<h2>Channel check</h2><p>Turn the volume down first. Play one 440 Hz tone and listen for which speaker responds.</p><div class="row"><button data-pan="-1">◀ Left</button><button data-pan="0">Both speakers</button><button data-pan="1">Right ▶</button><button id="silence">Stop</button></div><div id="audioStatus" class="note" role="status" style="margin-top:20px">Ready. Each tone lasts less than a second.</div>`
+ let ctx,osc,done=false
+ function stop(){if(osc){osc.onended=null;osc.stop();osc.disconnect();osc=null}$('audioStatus').textContent='Stopped.'}
+ cleanups.push(()=>{done=true;stop();if(ctx)ctx.close()})
+ $('silence').onclick=stop
+ all('[data-pan]').forEach(b=>b.onclick=async()=>{
+  try{
+   ctx??=new AudioContext();await ctx.resume();if(done)return;stop()
+   const gain=ctx.createGain(),pan=ctx.createStereoPanner(),t=ctx.currentTime
+   pan.pan.value=+b.dataset.pan
+   gain.gain.setValueAtTime(0,t);gain.gain.linearRampToValueAtTime(.035,t+.045);gain.gain.setValueAtTime(.035,t+.56);gain.gain.linearRampToValueAtTime(0,t+.64)
+   osc=ctx.createOscillator();osc.frequency.value=440;osc.connect(gain).connect(pan).connect(ctx.destination)
+   $('audioStatus').textContent='Playing  ·  '+b.textContent
+   osc.onended=()=>{osc=null;$('audioStatus').textContent='Tone finished. Check the output by ear.'}
+   osc.start(t);osc.stop(t+.66)
+  }catch(e){if(!done)$('audioStatus').textContent='Audio unavailable. Check your browser and output device.'}
+ })
+}
+function av(){
+ body.innerHTML=`<div class="grid"><div><h2>Local preview</h2><p class="hint">Only use with permission. Nothing is recorded or uploaded. Switching tests or hiding this tab stops both inputs.</p><div class="row"><button id="cam">Start camera</button><button id="mic">Start mic</button><button id="stopAV">Stop both</button></div><p class="hint" id="sensor" role="status" style="margin-top:15px">Both inputs are off.</p></div><div><video muted autoplay playsinline aria-label="Local camera preview"></video><meter id="level" value="0" min="0" max="1" aria-label="Microphone input"></meter><div class="hint">Mic activity · relative level</div></div></div>`
+ const video=body.querySelector('video'),meter=$('level'),status=$('sensor')
+ let streams={},generation=0,ctx,an,frame
+ function stop(){generation++;cancelAnimationFrame(frame);for(let s of Object.values(streams))s.getTracks().forEach(t=>t.stop());streams={};video.srcObject=null;if(ctx)ctx.close();ctx=null;meter.value=0;status.textContent='Both inputs are off.'
+  for(let k of ['cam','mic'])$(k).disabled=false}
+ $('stopAV').onclick=stop;cleanups.push(stop)
+ on(document,'visibilitychange',()=>{if(document.hidden)stop()})
+ for(let k of ['cam','mic'])$(k).onclick=async()=>{
+  const id=generation;$(k).disabled=true;status.textContent='Waiting for permission…'
+  try{
+   const s=await navigator.mediaDevices.getUserMedia({audio:k==='mic',video:k==='cam'})
+   if(id!==generation||document.hidden){s.getTracks().forEach(t=>t.stop());return}
+   streams[k]=s
+   if(k==='cam'){video.srcObject=s;await video.play()}
+   else{
+    ctx=new AudioContext();await ctx.resume();if(id!==generation)return
+    an=ctx.createAnalyser();an.fftSize=1024;ctx.createMediaStreamSource(s).connect(an)
+    let data=new Float32Array(an.fftSize)
+    function draw(){an.getFloatTimeDomainData(data);meter.value=Math.min(1,Math.sqrt(data.reduce((s,v)=>s+v*v,0)/data.length)*6);frame=requestAnimationFrame(draw)}
+    draw()
+   }
+   if(id===generation)status.textContent='Active  ·  '+Object.keys(streams).join(' + ')
+  }catch(e){if(id===generation){stop();status.textContent='Input unavailable or declined. Check device and browser permissions.'}}
+ }
+}
+function firstPad(){try{return Array.from(navigator.getGamepads()).find(p=>p&&p.connected)}catch(e){return null}}
+function controller(){
+ body.innerHTML=`<h2>Stick monitor</h2><p id="padState" class="hint"></p><div class="grid">`+[0,1].map(i=>`<div><canvas class="dial" width="180" height="180" id="stick${i}"></canvas><p class="caption" id="xy${i}">Axes ${i*2} / ${i*2+1}</p></div>`).join('')+'</div><div class="row compact" id="buttons"></div><p class="note">Rotate both sticks, release and check for a consistent offset at rest. Axis order and normal resting values vary by controller.</p>'
+ let count=-1
+ animation(()=>{
+  const pad=firstPad(),buttons=pad?.buttons||[]
+  $('padState').textContent=pad?'Controller connected  ·  '+pad.mapping+'  ·  '+pad.axes.length+' axes':'Press a controller button with this tab active. If no device appears, check the browser and cable.'
+  if(buttons.length!==count){count=buttons.length;$('buttons').innerHTML=Array.from(buttons,(_,i)=>`<span class="padbtn">${i}</span>`).join('')}
+  for(let i=0;i<count;i++)$('buttons').children[i].classList.toggle('on',buttons[i].pressed)
+  for(let i=0;i<2;i++){
+   let x=pad?.axes[2*i],y=pad?.axes[2*i+1],g=$('stick'+i).getContext('2d')
+   g.clearRect(0,0,180,180);g.strokeStyle='#4b5377';g.beginPath();g.moveTo(90,8);g.lineTo(90,172);g.moveTo(8,90);g.lineTo(172,90);g.stroke()
+   for(let r of [10,40,77]){g.beginPath();g.arc(90,90,r,0,7);g.stroke()}
+   $('xy'+i).textContent=Number.isFinite(y)?'X '+x.toFixed(3)+'   Y '+y.toFixed(3):'Axes '+(i*2)+' / '+(i*2+1)+'   —'
+   if(Number.isFinite(y)){g.fillStyle='#80f4d0';g.beginPath();g.arc(90+x*77,90+y*77,7,0,7);g.fill()}
+  }
+ })
+}
+function lander(){
+ body.innerHTML=`<div class="spread"><h2>Crater 07</h2><button class="primary" id="launch">Start flight</button></div>
+ <p class="hint">Land on the mint pad. Keep vertical speed below 36 and sideways speed below 23. Use ← ↑ →, A W D, or the left stick and A button.</p>
+ <canvas id="moon" width="960" height="420" role="img" aria-label="Lunar lander and mint target pad"></canvas>
+ <div class="row" id="thrust"><button data-flight="left">◀ Left</button><button data-flight="up">▲ Thrust</button><button data-flight="right">Right ▶</button></div>
+ <div id="flightStatus" class="note" role="status" style="margin-top:14px">Tap Start flight to release the lander. Use short bursts to slow your fall.</div>`
+ const g=$('moon').getContext('2d'),held=new Set,touches=new Map,actions={ArrowUp:'up',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyA:'left',KeyD:'right'}
+ let x,y,vy,vx,phase,fuel,last=0,seed=8441,ang=0,flame=false,offset=0
+ const rand=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+ const stars=Array.from({length:142},()=>[rand()*960,rand()*345,.35+rand()*1.25])
+ const ridge=Array.from({length:65},(_,i)=>[i*15,310+rand()*47+24*Math.sin(i*.5)])
+ const sky=g.createLinearGradient(0,0,0,420);sky.addColorStop(0,'#080e24');sky.addColorStop(.7,'#332e66');sky.addColorStop(1,'#94659b')
+ const planet=g.createRadialGradient(182,116,1,216,146,85);planet.addColorStop(0,'#fff2cf');planet.addColorStop(.37,'#ea99a9');planet.addColorStop(.77,'#7765be');planet.addColorStop(1,'#252553')
+ function path(points,color){g.fillStyle=color;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.closePath();g.fill()}
+ function line(points,color,w=2){g.strokeStyle=color;g.lineWidth=w;g.beginPath();points.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke()}
+ function dot(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+ function ring(a,b){g.strokeStyle='#ffb5bcb8';g.lineWidth=5;g.beginPath();g.ellipse(216,146,122,22,-.31,a,b);g.stroke()}
+ function reset(){x=485;y=84;vx=0;vy=0;fuel=5;phase='ready';ang=0;flame=false;held.clear();touches.clear()}
+ reset()
+ const text=(s,x,y,col='#eaefff',size=19)=>{g.fillStyle=col;g.font='bold '+size+'px monospace';g.fillText(s,x,y)}
+ function draw(){
+  g.fillStyle=sky;g.fillRect(0,0,960,420);for(const [a,b,r] of stars)dot(a,b,r,'#d7ceffcc')
+  ring(Math.PI,2*Math.PI);dot(216,146,75,planet);ring(0,Math.PI)
+  path([[0,420],...ridge,[960,420]],'#24244b')
+  path([[0,354],[103,305],[165,331],[201,321],[297,351],[394,364],[535,364],[620,351],[741,341],[829,304],[960,352],[960,420],[0,420]],'#10172f')
+  line([[0,364],[960,364]],'#323859',1)
+  g.fillStyle='#70ffda';g.fillRect(565,360,150,7)
+  for(let a of [565,715]){line([[a,337],[a,360]],'#8d86bd');dot(a,335,4,'#a4ffe5')}
+  text('07   LANDING PAD',550,395,'#85f3dc',18)
+  g.save();g.translate(x,y);g.rotate(ang)
+  if(flame){path([[-8,11],[0,38+Math.sin(offset)*7],[8,11]],'#ffae67');path([[-5,11],[0,27],[5,11]],'#f9fee9')}
+  for(const d of [-1,1]){line([[d*9,5],[d*18,17],[d*24,17]],'#c7d8ff',3);g.fillStyle='#77789c';g.fillRect(d*10-4,-1,8,12)}
+  path([[-14,10],[-14,-6],[-6,-16],[6,-16],[14,-6],[14,10]],'#e8e9ff')
+  path([[-14,7],[14,7],[14,12],[-14,12]],'#f7b871')
+  dot(0,-4,8,'#3a4160');dot(0,-4,5,'#72efdd');dot(-1,-6,2,'white');g.restore()
+  text('ALT  '+Math.max(0,Math.round(342-y)),24,34);text('↓ '+Math.round(vy),240,34,Math.abs(vy)>=36?'#ffbda6':'#7ff0cd');text('↔ '+Math.round(vx),420,34,Math.abs(vx)>=23?'#ffbda6':'#7ff0cd')
+  text('FUEL',678,34);g.fillStyle='#484f78';g.fillRect(747,20,179,12);g.fillStyle='#80eacc';g.fillRect(747,20,179*fuel/5,12)
+  if(phase==='landed'||phase==='lost'){
+   g.fillStyle='#0a0f24df';g.fillRect(310,143,440,78);text(phase==='landed'?'TOUCHDOWN   /   07':'TRY ANOTHER APPROACH',362,192,phase==='landed'?'#7ff0cd':'#ffbe91',26)}
+ }
+ function halt(){held.clear();touches.clear();if(phase==='flight'){phase='pause';flame=false;$('launch').textContent='Resume';$('flightStatus').textContent='Paused while the page was inactive.'}}
+ on(window,'blur',halt);on(document,'visibilitychange',()=>{if(document.hidden)halt()})
+ on(window,'keydown',e=>{if(phase==='flight'&&actions[e.code]&&!e.altKey&&!e.ctrlKey&&!e.metaKey){e.preventDefault();held.add(e.code)}})
+ on(window,'keyup',e=>held.delete(e.code))
+ all('[data-flight]').forEach(b=>{
+  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);touches.set(e.pointerId,b.dataset.flight)}
+  b.onlostpointercapture=b.onpointerup=b.onpointercancel=e=>touches.delete(e.pointerId)
+ })
+ $('launch').onclick=()=>{if(phase!=='pause')reset();phase='flight';last=performance.now();$('launch').textContent='Restart';$('flightStatus').textContent='In flight. The arrows change color when you are going too fast.'}
+ function step(dt){
+  let pad=firstPad(),axis=pad?.axes[0]||0,go=new Set([...Array.from(held,k=>actions[k]),...touches.values()])
+  if(axis<-.3||pad?.buttons[14]?.pressed)go.add('left')
+  if(axis>.3||pad?.buttons[15]?.pressed)go.add('right')
+  if(pad?.buttons[0]?.pressed)go.add('up')
+  const side=fuel>0?Number(go.has('right'))-Number(go.has('left')):0
+  flame=fuel>0&&go.has('up');ang+=((side*.23)-ang)*Math.min(1,dt*10)
+  fuel=Math.max(0,fuel-dt*((flame?1:0)+.25*Math.abs(side)))
+  const ax=side*91,ay=30-(flame?85:0)
+  x+=vx*dt+ax*dt*dt/2;y+=vy*dt+ay*dt*dt/2;vx+=ax*dt;vy+=ay*dt
+  if(y<48){y=48;vy=Math.max(0,vy)}
+  if(y>=342||x<18||x>942){
+   const onPad=y>=342&&x>=589&&x<=691
+   phase=onPad&&Math.abs(vy)<36&&Math.abs(vx)<23?'landed':'lost'
+   flame=false;ang=0
+   $('launch').textContent='Fly again'
+   $('flightStatus').textContent=phase==='landed'?'Soft landing. Welcome to Crater 07.':onPad?'Too fast on approach. Use shorter bursts earlier.':'Missed the pad. Aim between the green lights.'
+  }
+ }
+ draw()
+ animation(t=>{const dt=Math.min(.05,(t-last)/1000);last=t;if(phase==='flight'){offset=t*.04;step(Math.max(0,dt));draw()}})
+}
+function lab(){
+ body.innerHTML='<h2>Open FieldStation Live Lab on the Acer</h2><p>Mount the TUF, close any active guest, then double-click the Live Lab desktop shortcut. Choose an image, set CPU and RAM, and launch. Allow time for the full disc check.</p>'+
+ ['Fedora Astronomy 45  ·  Space and science','Fedora Games 45  ·  Offline games','Linux Mint 22.3  ·  Cinnamon','Debian 13.6  ·  Xfce','Xubuntu 24.04.3  ·  Xfce',"Night Signals  ·  Arcade • press Start or Enter","Haiku R1 beta 6  ·  Choose Run in live mode","FreeDOS 1.4  ·  Legacy BIOS • live mode only","Puppy Linux  ·  TrixiePup • skip saving","FreeBSD 15.2  ·  Choose Shell at Welcome","Ubuntu Studio  ·  Try Ubuntu Studio • creative apps"].map((v,i)=>'<div class="formline"><span class="kicker">'+String(i+1).padStart(2,"0")+'</span> &nbsp; '+v+'</div>').join('')+
+ '<p class="note" style="margin-top:21px">Live Lab uses a read-only disc without a hard disk, network, sound or shared folders. Choose the live option. Closing the guest discards your changes. Keep the TUF connected until the lock is released.</p><p class="hint">This page explains the Acer shortcut. The browser cannot start a VM. Hardware tests work best on the physical machine.</p>'
+}
+show(0)
+</script></body></html>

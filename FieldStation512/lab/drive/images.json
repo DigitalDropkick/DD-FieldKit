@@ -1,0 +1,79 @@
+[
+  [
+    "Fedora Astronomy 45",
+    "Explore the night sky and science apps.",
+    "Fedora-Astronomy_KDE-Live-45-1.4.x86_64.iso",
+    6044854272,
+    "818378acff1cd2507cbf0dc0527ae20305d07057bd29420137d708ba85de29cc"
+  ],
+  [
+    "Fedora Games 45",
+    "Try offline games. Choose lightweight titles.",
+    "Fedora-Games-Live-45-1.4.x86_64.iso",
+    8932820992,
+    "3ec743a9fb9b4bdf60b031ec2dcc539c710b659298b72c55d890407402f3a37f"
+  ],
+  [
+    "Linux Mint 22.3",
+    "Test Cinnamon in a clean desktop.",
+    "linuxmint-22.3-cinnamon-64bit.iso",
+    3091660800,
+    "a081ab202cfda17f6924128dbd2de8b63518ac0531bcfe3f1a1b88097c459bd4"
+  ],
+  [
+    "Debian 13.6",
+    "Try the lightweight Xfce desktop.",
+    "debian-live-13.6.0-amd64-xfce.iso",
+    3825205248,
+    "55970efe1bfe6455ce9d662a034d123cbfc16f9ac7a4a9db89f8e61b09de3faf"
+  ],
+  [
+    "Xubuntu 24.04.3",
+    "Explore Ubuntu tools in Xfce.",
+    "xubuntu-24.04.3-desktop-amd64.iso",
+    4312426496,
+    "b61e083d8a5ab003bad6ef7ea31ec21d7bfdf19b99d75987ab3fa3bbe85ec1bf"
+  ],
+  [
+    "Night Signals",
+    "Arcade • press Start or Enter",
+    "DDK-Night-Signals-1.0-amd64.iso",
+    3822876672,
+    "da914ea7ce54f559142d5703eb68e6e0fdb356843947ad172548c87710be6f43"
+  ],
+  [
+    "Haiku R1 beta 6",
+    "Choose Run in live mode",
+    "haiku-r1beta6-x86_64-anyboot.iso",
+    1477246976,
+    "bb7743474fd175aea511be1799764ba054465285bbdf54c4722ca61d1fb4f5c9"
+  ],
+  [
+    "FreeDOS 1.4",
+    "Legacy BIOS • live mode only",
+    "FD14LIVE.iso",
+    316557312,
+    "c48a9dcf4b8e22f44e268a9879745f0bd88c061195ac584e6ef2deb0477f81fb"
+  ],
+  [
+    "Puppy Linux",
+    "TrixiePup • skip saving",
+    "Trixiepup64_Wayland-11.4.iso",
+    1059061760,
+    "0709180c7dd63fafdf9808914993f36bd94f4ae5c99528c2147f005645ffef80"
+  ],
+  [
+    "FreeBSD 15.2",
+    "Choose Shell at Welcome",
+    "FreeBSD-15.2-RELEASE-amd64-disc1.iso",
+    1343555584,
+    "ca434b4ab155ac8d68938ef19bcbbda18041dd7b67e3c9ce2ffa5ac2d5185b7a"
+  ],
+  [
+    "Ubuntu Studio",
+    "Try Ubuntu Studio • creative apps",
+    "ubuntustudio-24.04.5-dvd-amd64.iso",
+    8541800448,
+    "a2730c421b9a7427c3a7d6f32baa1b5420c950e17c3affa7fb0c23ab635de538"
+  ]
+]

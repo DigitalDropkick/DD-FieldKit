@@ -1,0 +1,34 @@
+AnyDesk	anydesk
+TeamViewer	teamviewer
+ScreenConnect / ConnectWise	screenconnect|connectwisecontrol|connectwiseautomate|ltsvc
+Splashtop	splashtop|srmanager|srserver|sragentsvc
+RustDesk	rustdesk
+GoTo / LogMeIn	logmein|lmirescue|gotoassist|gotoresolve|logmeinrescue
+Zoho Assist	zohoassist|zohomeeting|zohocorpassist
+RemotePC	remotepc|remotepcsuite
+Chrome Remote Desktop	chromeremotedesktop|remotinghost|chromoting
+DWService	dwagent|dwservice
+BeyondTrust / Bomgar	bomgar|beyondtrustremotesupport
+VNC	tightvnc|ultravnc|realvnc|vncserver|tvnserver|winvnc
+Remote Utilities	rutserv|remoteutilities|remoteutilitieshost
+Atera	ateraagent|ateranetworks
+NinjaOne	ninjarmm|ninjaone
+N-able	takecontrolagent|nableremote|basupsrvc|ncentral
+Action1	action1
+Syncro / SuperOps	syncroservice|syncromsp|superops
+Datto RMM	centrastage|dattormm|aemagent
+Kaseya	kaseya|agentmon
+MeshCentral	meshagent|meshcentral
+Tactical RMM	tacticalrmm|tacticalagent
+SimpleHelp	simplehelp|jwrapper
+Supremo	supremo
+ISL Online	isllight|islalwayson
+Quick Assist	quickassist
+HelpWire	helpwire
+Remote Desktop client	msrdc|mstsc|microsoftremotedesktop
+Apple Remote Desktop / Screen Sharing	ardagent|screensharingd|appleremotedesktop
+NoMachine	nomachine|nxserver
+Parsec	parsecd|parsecservice
+Jump Desktop	jumpdesktop|jumpconnect
+VPN / private networking	tailscale|zerotier|hamachi|wireguard
+Remote management	splashtopstreamer|levelrmm|levelagent|pulseway|goremote|remotepass|remotemanagementagent
