@@ -20,6 +20,10 @@ nav{padding:6px 12px;gap:8px;border-bottom:1px solid #405076}nav button{font-siz
 iframe,#screen{border:0;width:100%;min-height:0;flex:1;overflow:hidden}#screen{background:#010307;touch-action:none}
 @media(max-width:680px){main{padding:24px 5vw}header{margin-bottom:34px;gap:7px}header span{font-size:10px;padding:4px 8px}.grid{grid-template-columns:1fr}body{background-position:60% top}button{font-size:15px}.row{gap:8px}}
 
-#pass,#url{display:block;font:600 clamp(17px,3.8vw,24px)/1.6 ui-monospace,monospace;letter-spacing:.025em;color:#a3f4ff;overflow-wrap:anywhere}
-#lock input{margin:8px 0 15px;width:100%;max-width:380px;letter-spacing:.08em}
-#chosen{display:block;margin-top:5px;width:100%;font-size:15px}#intro .grid{align-items:stretch}#intro section:first-child p{margin-bottom:24px}
+#url{display:block;font:600 clamp(17px,3.8vw,24px)/1.6 ui-monospace,monospace;letter-spacing:.025em;color:#a3f4ff;overflow-wrap:anywhere}
+#intro .grid{align-items:stretch}#intro section:first-child p{margin-bottom:24px}
+#route{margin-bottom:16px}
+summary{cursor:pointer;font-weight:600}
+.device{justify-content:space-between;margin:10px 0;overflow-wrap:anywhere}
+.approvals{margin-top:18px}
+#ip{overflow-wrap:anywhere}

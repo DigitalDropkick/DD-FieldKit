@@ -2,17 +2,18 @@ DIGITAL DROPKICK   /   FIELDSTATION 512   /   LIVE 1.0
 
 First flight
 
-  On the Acer use Wi-Fi remote in the enrolled picker for optional guest
-  control. For the portable library use the matching 1-START file at the
-  top of this drive. OPEN-TOOLS.html works without a server or VM.
+  On the enrolled Acer, Wi-Fi remote starts trusted Tailscale access.
+  Turn on Tailscale on your device and scan the QR or open the HTTPS
+  name with its port. Trusted devices open the tools automatically.
+  Use Add a device and compare the digits to allow a new device once
+  or remember it. Remove it under Trusted devices. Enable VM control
+  on the Acer only if you intend to grant access to the guest.
 
-  On a trusted private network, choose an adapter and a 12-128 character
-  session password or leave it blank for a generated password. Select
-  Start Wi-Fi remote. The host shows the IP and port. Scan its QR, verify
-  the certificate fingerprint, enter the password and match the digits
-  on the host before allowing one device. Keep that host tab open.
-  Stop sharing and close the companion when finished. Shut guests down
-  separately. See Tools/WiFi/README.md for setup and limitations.
+  For the portable library launch the matching 1-START file from the
+  drive root. Private Wi-Fi uses separate browser enrollment. Verify
+  the host fingerprint. Leave the host tab open. Stop sharing and close
+  the companion before ejecting. Shut down any VM separately.
+  OPEN-TOOLS.html works offline without sharing. See Tools/WiFi/README.md.
 
 Star map and Observatory
 

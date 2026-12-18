@@ -4,7 +4,7 @@ Private recovery edition · December 18, 2026
 
 ## First flight and Wi-Fi
 
-On the Acer choose **Wi-Fi remote** in the installed picker to include optional guest control. On other supported computers open the matching **1-START** launcher for local tools and portable library sharing. For the quickest offline path open **OPEN-TOOLS.html**. Set a session password or leave it blank to generate one. The host displays the HTTPS address with port and a QR. Approve the matching digits for one device and select its permissions. [Pairing, limitations and build instructions](remote/README.md).
+On the Acer choose **Wi-Fi remote** in the installed picker to start trusted Tailscale access. On other supported computers use a **1-START** launcher for the local library and private Wi-Fi sharing. For standalone tools choose **OPEN-TOOLS.html**. Trusted devices open the library automatically. Use **Add a device** to allow a guest once or remember it, and **Trusted devices** to remove it. Guest control is granted separately. [Pairing, limitations and build instructions](remote/README.md).
 
 ## Celestial edition
 

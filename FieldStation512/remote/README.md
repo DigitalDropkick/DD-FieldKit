@@ -1,25 +1,30 @@
 # FieldStation · First flight
 
-## On the computer holding the SSD
 
-Use a trusted computer and a trusted private network. For a suspect PC use a separate verified copy of the tools. A computer with the SSD attached can read its files directly, regardless of the Wi-Fi password.
+## Start on the computer holding the SSD
 
-- On the enrolled Acer select **Wi-Fi remote** in the picker. If needed, run `bash /run/media/astro/Ventoy/Fieldstation/START-Linux.sh`. This is the route with guest control.
-- Elsewhere open the **1-START** file for your system at the top of the volume. Choose Windows.cmd, Mac.command or Linux.sh. Linux users can run `sh 1-START-Linux.sh` from the volume root if the mount allows execution. These portable launchers offer the library on supported 64-bit hosts. They do not install a watcher, enable file sharing at insertion or launch a VM.
-- **Open tools** launches the local library. For a very limited host or if the unsigned program is blocked, open **OPEN-TOOLS.html** directly. Respect device policy. The portable companion needs a desktop browser that opens local HTML files. On a managed system ask the administrator before allowing any new program or local network connections.
+Use the TUF on trusted machines. Anyone with write access to the SSD can alter its trust list and files. Use a disposable verified copy of the tools on a suspect computer.
 
-## Pair one device
+- On the enrolled Acer choose **Wi-Fi remote** in the picker. It starts the trusted Tailscale listener. Manual picker command if needed is `bash /run/media/astro/Ventoy/Fieldstation/START-Linux.sh`.
+- For the portable library open the **1-START** file for your system at the top of the drive. Choose the private adapter and **Start remote**. No watcher or new service is installed. Respect device policy if the unsigned program is blocked. Choose **OPEN-TOOLS.html** for standalone tools.
+- Leave the host tab open. Use the complete HTTPS address and port or scan the QR. An enrolled device opens the library automatically. Only one remote browser session is active at a time. Tools run in that browser and downloads stay on that device. Run native packages on the appropriate computer.
 
-1. Check the selected adapter and enter a unique session password of 12–128 characters. It is case sensitive. Leave blank for a fresh generated password. Select **Start Wi-Fi remote**. Keep this tab open.
-2. On the same private subnet, scan the QR or enter the complete HTTPS address shown, including the port. The QR contains just the address. The server uses a temporary self-signed certificate. Verify the certificate SHA-256 fingerprint against the host. If you cannot verify it, use the local library. Never install a root certificate to pair. Guest Wi-Fi isolation and firewalls may prevent connections.
-3. Enter the session password on the other device, then choose **Request access**. Match the six digits on both screens within two minutes. Approve **Allow tools** on the host. Only choose **Allow tools + VM control** on the enrolled picker if you intend to grant access to the full guest, including signed-in apps. Keep the host display private.
-4. Choose an individual section or **All tools**. Browser tools use the remote device's hardware and downloads. To run a native package or collector, use the appropriate computer. Private files, personal additions, case directories, VM disks and enrollment folders are outside the download catalog. Large images are hashed on first use and can take time. Any downloaded copies remain on that device.
-5. With guest access, choose a VM and adjust host RAM and CPU before starting. Live starts offline, Ubuntu uses its enrolled configuration. Open the guest screen once running. Touch acts as a pointer. Use **Keyboard** to send text. Power off inside the guest or use the host picker. Going back, disconnecting and stopping Wi-Fi all leave VMs running.
-6. Choose **Disconnect device** to revoke the browser. Generated passwords rotate, a chosen password lasts for this sharing session. For a new password use **Stop sharing** and start again. Use **Close companion**, shut down any guest and wait for the picker to confirm shutdown before ejecting the drive.
+## Manage devices from the host
 
-## Scope and recovery
+1. For a new device select **Add a device**. Within two minutes open the link and tap **Request access** on the new device. Match the digits on both screens before approving. You can label it.
+2. **Allow once** expires on disconnect or at the end of this share. **Remember device** saves its fingerprint on the SSD until you remove it. **Trusted devices → Remove** clears the saved permission and disconnects the active device. Disconnect alone blocks automatic reentry for this share. Stop and restart sharing to permit automatic reentry.
+3. An approved session begins with tools only. On the enrolled Acer, **Enable VM control** grants this connection access to launch and use guests, including signed-in applications. Choose CPU and RAM before boot. Live starts offline. Ubuntu uses its enrolled configuration. Shut down inside the guest or with the picker. Closing a remote session leaves the VM running.
+4. Use **Stop sharing** and then **Close companion**. Shut guests down separately before ejecting the SSD. Shares expire after two hours, if the host page stops checking in for about two minutes, or when the volume disappears. Browser power saving can interrupt check-ins.
 
-The administrator listens on IPv4 loopback. The share listens on a selected private IPv4 address for up to two hours. The program closes after about two minutes without host page check-ins or on loss of the drive. Browser power saving can stop check-ins. No internet, persistent service, firewall edit, port forwarding or NAS server is required. The user-selected password is checked with a salted in-memory verifier. Do not save the password in a shared browser. Requests are limited to one approved browser session and address. The host can end it at any time. Use a dedicated Wi-Fi network for sensitive work.
+## Two connection methods
+
+**Tailscale on the prepared Acer.** Connect the other device to the tailnet and use the HTTPS name with port 43751. [Tailscale Serve](https://tailscale.com/docs/reference/tailscale-cli/serve) provides TLS on a temporary foreground route to a private Unix socket. FieldStation verifies the source with the local daemon's [WhoIs](https://tailscale.com/docs/reference/tailscale-cli#whois), matching the exact node address and saved stable node identity. A changed or unverifiable identity is denied. Trusted devices can reach this mode beyond local Wi-Fi if the tailnet policy permits. No public Funnel, ACL change, new certificate setup or persistent Serve configuration is required. The Linux host needs an existing working HTTPS tailnet service on 443 and permission to run Serve. The remote does not edit existing listeners. An unavailable route leaves sharing off.
+
+**Local Wi-Fi on a trusted private subnet.** For an unprepared computer, select a private IPv4 adapter. HTTPS uses port 43752 and a temporary self-signed certificate. Compare the fingerprint on the host. If you cannot verify the certificate, use local tools. Never install a root certificate for this. A remembered browser signs a fresh challenge with a non-exportable P-256 key kept in its own site storage. Use the same browser profile and address. Changing addresses, private browsing, storage restrictions or clearing site data can require fresh enrollment. Without supported storage use **Allow once**. This path has its own enrollment even for a device already recognized on Tailscale.
+
+The private registry `Fieldstation/state/RemoteDevices.json` contains device labels and fingerprints. It remains on the drive outside the download catalog, static NAS copy and Git repository. Restoring only the static library requires fresh enrollments. The companion never serves a raw directory, cases, private profile, personal tools or VM disks. The host controller listens on IPv4 loopback.
+
+## Build and recovery
 
 The portable builds target x64 and ARM64 on Windows, macOS and desktop Linux. The station VM bridge additionally requires the enrolled Linux/KVM picker, working libvirt Python bindings, the system noVNC modules in `/usr/share/novnc` and an eligible guest. Ubuntu uses [libvirt graphics](https://libvirt.org/html/libvirt-libvirt-domain.html#virDomainOpenGraphicsFD) and Live uses a private [QEMU](https://www.qemu.org/docs/master/system/invocation.html) display socket. The browser loads [noVNC](https://novnc.com/noVNC/docs/API.html) from this host. No LAN VNC listener or host desktop streaming is enabled.
 

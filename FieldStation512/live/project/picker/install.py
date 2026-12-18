@@ -29,7 +29,7 @@ def safe():
         st=p.stat()
         check(st.st_uid==os.getuid() and not st.st_mode&0o022,'Check host app owner or permissions.')
 def companion():
-    pin="e9747a4f3412aa70dc7a8aae610ee2c13de15f667964b2270420fc69963ba03e"
+    pin="c10e77fb7a31efd076562c64f82f89678f2eb4557e2197a2ad6139ca98fa96de"
     dest=BASE/('wifi-'+pin)
     if not dest.exists():
         src=SOURCE/'Tools/WiFi/linux-amd64'

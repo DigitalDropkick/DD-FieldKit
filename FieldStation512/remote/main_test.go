@@ -27,7 +27,7 @@ func testStation(t *testing.T, drive string) *host {
 	networks = func() []address {
 		return []address{{"Test", "127.0.0.1", &net.IPNet{IP: net.IPv4(127, 0, 0, 1), Mask: net.CIDRMask(32, 32)}}}
 	}
-	h := &host{files: l, secret: token(), origin: "http://127.0.0.1:10000", quit: make(chan struct{})}
+	h := &host{book: devices{}, files: l, secret: token(), origin: "http://127.0.0.1:10000", quit: make(chan struct{})}
 	t.Cleanup(func() { h.Lock(); h.stop(); h.Unlock(); networks = prior; l.root.Close() })
 	return h
 }
@@ -48,7 +48,7 @@ func TestPermissions(t *testing.T) {
 	admin("/share", h.origin, "", "{}", 403)
 	admin("/share", "https://example.org", h.secret, "{}", 403)
 	admin("/share", h.origin, h.secret, `{"IP":"0.0.0.0"}`, 409)
-	admin("/share", h.origin, h.secret, `{"IP":"127.0.0.1","Password":"short"}`, 400)
+
 	admin("/share", h.origin, h.secret, `{"IP":"127.0.0.1"}`, 200)
 	s := h.share
 	data := "{}"
@@ -76,17 +76,11 @@ func TestPermissions(t *testing.T) {
 	ip := "127.0.0.1"
 	call("/pair", "127.0.0.2", nil, 403)
 	call("/kit/OPEN-TOOLS.html", ip, nil, 403)
-	call("/pair", ip, nil, 403)
-	if len(s.pending) != 0 {
-		t.Fatal("unauthorized request")
+	call("/pair", ip, nil, 200)
+	if len(s.pending) != 0 || s.current != nil {
+		t.Fatal("enrollment must be closed")
 	}
-	call("/pair", ip, nil, 429)
-	s.retry = map[string]time.Time{}
-	data = `{"Password":"invalid"}`
-	call("/pair", ip, nil, 403)
-	s.retry = map[string]time.Time{}
-	prev := s.password
-	data = fmt.Sprintf(`{"Password":%q}`, prev)
+	admin("/enroll", h.origin, h.secret, "{}", 200)
 	pair := call("/pair", ip, nil, 200)
 	data = "{}"
 	c := pair.Cookies()[0]
@@ -109,10 +103,7 @@ func TestPermissions(t *testing.T) {
 	}
 	ctx := s.access
 	admin("/revoke", h.origin, h.secret, "{}", 200)
-	if prev == s.password || s.password == "" {
-		t.Fatal("password not rotated")
-	}
-	if ctx.Err() == nil {
+	if len(h.book) != 0 || ctx.Err() == nil {
 		t.Fatal("still live")
 	}
 	call("/status", ip, c, 403)
@@ -160,7 +151,22 @@ func TestTablet(t *testing.T) {
 	if drive == "" {
 		t.Skip("requires test library")
 	}
-	h := testStation(t, drive)
+	scratch := t.TempDir()
+	for _, line := range strings.Split(strings.TrimSpace(manifest), "\n") {
+		name := line[66:]
+		if !(strings.HasSuffix(name, ".html") && !strings.Contains(name, "/") || name == "Tools/Repair/FIELD-GUIDE.txt") {
+			continue
+		}
+		out := filepath.Join(scratch, name)
+		b, e := os.ReadFile(filepath.Join(drive, name))
+		if e != nil {
+			t.Fatal(e)
+		}
+		if os.MkdirAll(filepath.Dir(out), 0700) != nil || os.WriteFile(out, b, 0600) != nil {
+			t.Fatal("test library")
+		}
+	}
+	h := testStation(t, scratch)
 	h.bridge = os.Getenv("FIELD_TEST_SOCKET")
 	server := httptest.NewServer(http.HandlerFunc(h.admin))
 	defer server.Close()
@@ -171,21 +177,5 @@ func TestTablet(t *testing.T) {
 	cmd.Stdin = strings.NewReader(h.origin + "/#" + h.secret)
 	if e := cmd.Run(); e != nil {
 		t.Fatal("tablet check failed", e)
-	}
-}
-
-func TestChosenPassword(t *testing.T) {
-	h := testStation(t, t.TempDir())
-	chosen := "Ab " + token()
-	if err := h.start(networks()[0], chosen); err != nil {
-		t.Fatal(err)
-	}
-	s := h.share
-	if s.password != "" || !s.passwordOK(chosen) || s.passwordOK(strings.ToLower(chosen)) || s.passwordOK("") {
-		t.Fatal("custom password policy")
-	}
-	s.revoke()
-	if !s.passwordOK(chosen) || s.password != "" {
-		t.Fatal("session password expired early")
 	}
 }

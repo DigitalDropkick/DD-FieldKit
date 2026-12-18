@@ -137,7 +137,7 @@ class Dual(LibvirtVMManager):
 
 # The controller accepts only requests from the companion on a private Unix
 # socket. It never exports the picker URL, a drive path or the libvirt socket.
-REMOTE_SHA='e9747a4f3412aa70dc7a8aae610ee2c13de15f667964b2270420fc69963ba03e'
+REMOTE_SHA='c10e77fb7a31efd076562c64f82f89678f2eb4557e2197a2ad6139ca98fa96de'
 
 def remote_state(manager):
     s=manager.readiness()
@@ -234,7 +234,7 @@ def launch_remote(server):
             address=str(Path(folder.name)/'bridge')
             listener.bind(address)
             listener.listen(5)
-            child=subprocess.Popen([str(binary),'--drive',str(server.manager.drive),'--bridge',address],
+            child=subprocess.Popen([str(binary),'--drive',str(server.manager.drive),'--bridge',address,'--share-trusted'],
                                    stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
         except BaseException:
             listener.close()

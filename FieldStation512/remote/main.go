@@ -5,10 +5,10 @@ import (
 	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
-	"crypto/pbkdf2"
+
 	"crypto/rand"
 	"crypto/sha256"
-	"crypto/subtle"
+
 	"crypto/tls"
 	"crypto/x509"
 	_ "embed"
@@ -25,12 +25,13 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"runtime"
 	"strings"
 	"sync"
+	"syscall"
 	"time"
-	"unicode/utf8"
 
 	qr "github.com/skip2/go-qrcode"
 )
@@ -105,30 +106,15 @@ var networks = func() []address {
 }
 
 type peer struct {
-	Code, IP string
-	key      string
-	until    time.Time
+	Code, IP, Name, Kind string
+	key, id              string
+	until                time.Time
 }
-
-// Sixteen unambiguous base-32 characters. The password never appears in
-// the QR, URL, client page source, logs or external configuration.
-func password() string {
-	const alphabet = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
-	var b [16]byte
-	rand.Read(b[:])
-	for i, v := range b {
-		b[i] = alphabet[int(v)&31]
-	}
-	return string(b[:])
-}
-func normalized(s string) string {
-	return strings.ToUpper(strings.NewReplacer("-", "", " ", "").Replace(s))
-}
-
 type sharing struct {
-	password         string
-	salt, verifier   []byte
-	retry            map[string]time.Time
+	ts               string
+	enrolling        time.Time
+	blocked          map[string]bool
+	challenges       map[string]challenge
 	addr             address
 	URL, Fingerprint string
 	pending          map[string]*peer
@@ -142,6 +128,10 @@ type sharing struct {
 }
 type host struct {
 	sync.Mutex
+	book                          devices
+	openedFromPicker              bool
+	tailnetError                  bool
+	children                      sync.WaitGroup
 	drive, bridge, origin, secret string
 	share                         *sharing
 	quit                          chan struct{}
@@ -153,37 +143,24 @@ func serve() *http.Server {
 	return &http.Server{ReadHeaderTimeout: 5 * time.Second, ReadTimeout: 12 * time.Second, IdleTimeout: 30 * time.Second, MaxHeaderBytes: 16384, ErrorLog: log.New(io.Discard, "", 0)}
 }
 
-// A chosen passphrase is case-sensitive. Keep only a salted verifier for
-// this share and never return the operator's text from the status endpoint.
-func (s *sharing) passwordOK(input string) bool {
-	if s.verifier != nil {
-		v, err := pbkdf2.Key(sha256.New, input, s.salt, 180000, 32)
-		return err == nil && subtle.ConstantTimeCompare(v, s.verifier) == 1
-	}
-	return s.password != "" && subtle.ConstantTimeCompare([]byte(normalized(input)), []byte(s.password)) == 1
+func newSharing() *sharing {
+	return &sharing{server: serve(), pending: map[string]*peer{}, blocked: map[string]bool{}, challenges: map[string]challenge{}, until: time.Now().Add(2 * time.Hour)}
 }
-func (h *host) start(a address, chosen string) error {
+func (h *host) start(a address) error {
 	cfg, fp, e := certificate(a.net.IP)
 	if e != nil {
 		return e
 	}
-	l, e := net.Listen("tcp4", a.IP+":0")
+	l, e := net.Listen("tcp4", a.IP+":43752")
 	if e != nil {
 		return e
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	s := &sharing{password: password(), retry: map[string]time.Time{}, addr: a, URL: "https://" + l.Addr().String(), Fingerprint: fp, pending: map[string]*peer{}, until: time.Now().Add(2 * time.Hour), server: serve(), cancel: cancel}
-	if chosen != "" {
-		s.password = ""
-		s.salt = make([]byte, 32)
-		rand.Read(s.salt)
-		s.verifier, e = pbkdf2.Key(sha256.New, chosen, s.salt, 180000, 32)
-		if e != nil {
-			cancel()
-			l.Close()
-			return e
-		}
-	}
+	s := newSharing()
+	s.addr = a
+	s.URL = "https://" + l.Addr().String()
+	s.Fingerprint = fp
+	s.cancel = cancel
 	s.server.BaseContext = func(net.Listener) context.Context { return ctx }
 	s.server.Handler = http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) { h.remote(s, w, r) })
 	h.share = s
@@ -202,10 +179,8 @@ func (s *sharing) revoke() {
 		s.drop()
 	}
 	s.current = nil
-	if s.verifier == nil {
-		s.password = password()
-	}
-	s.retry = map[string]time.Time{}
+	s.enrolling = time.Time{}
+	s.challenges = map[string]challenge{}
 	s.vm = false
 	s.pending = map[string]*peer{}
 }
@@ -252,8 +227,9 @@ func reply(w http.ResponseWriter, o any) {
 }
 
 type action struct {
-	IP, Code, Mode, Choice, Password string
-	RAM, CPU                         int
+	IP, Code, Mode, Choice, Name, ID, Proof, Public string
+	Remember                                        bool
+	RAM, CPU                                        int
 }
 
 func read(r *http.Request, origin string, a *action) bool {
@@ -298,29 +274,41 @@ func (h *host) admin(w http.ResponseWriter, r *http.Request) {
 			deny(w)
 			return
 		}
-		if a.Password != "" && (utf8.RuneCountInString(strings.TrimSpace(a.Password)) < 12 || utf8.RuneCountInString(a.Password) > 128) {
-			http.Error(w, "Choose 12–128 characters or leave blank to generate.", 400)
-			return
-		}
-		for _, n := range networks() {
-			if n.IP == a.IP {
-				if h.start(n, a.Password) == nil {
-					s = h.share
+		h.tailnetError = false
+		if a.Mode == "tailnet" {
+			if h.startTailnet() != nil {
+				http.Error(w, "Could not start trusted Tailscale HTTPS. Check the host and port 43751.", 409)
+				return
+			}
+			s = h.share
+		} else {
+			for _, n := range networks() {
+				if n.IP == a.IP {
+					if h.start(n) == nil {
+						s = h.share
+					}
+					break
 				}
-				break
 			}
 		}
 		if s == nil {
 			http.Error(w, "Check the network adapter and try again.", 409)
 			return
 		}
-	case "/approve", "/reject":
+	case "/enroll":
 		if s == nil || s.current != nil {
 			deny(w)
 			return
 		}
+		s.revoke()
+		s.enrolling = now.Add(120 * time.Second)
+	case "/approve", "/reject":
+		if s == nil || s.current != nil || !now.Before(s.enrolling) {
+			deny(w)
+			return
+		}
 		p := s.pending[a.Code]
-		if p == nil || now.After(p.until) {
+		if p == nil || !now.Before(p.until) {
 			deny(w)
 			return
 		}
@@ -329,17 +317,44 @@ func (h *host) admin(w http.ResponseWriter, r *http.Request) {
 				deny(w)
 				return
 			}
-			s.revoke()
-			s.current = p
-			s.password = ""
-			s.vm = a.Mode == "vm"
-			s.access, s.drop = context.WithCancel(context.Background())
+			if a.Remember {
+				if p.id == "" {
+					deny(w)
+					return
+				}
+				if name := label(a.Name); name != "" {
+					p.Name = name
+				}
+				if h.saveDevice(p.id, device{Name: p.Name, Kind: p.Kind}) != nil {
+					http.Error(w, "Could not save on this drive. Check the device list or allow once.", 409)
+					return
+				}
+			}
+			s.grant(p, a.Mode == "vm")
 		} else {
-			s.revoke()
+			delete(s.pending, p.Code)
+		}
+	case "/guest":
+		if h.bridge == "" || s == nil || s.current == nil || s.vm || a.ID != s.current.Code {
+			deny(w)
+			return
+		}
+		s.vm = true
+	case "/forget":
+		if _, ok := h.book[a.ID]; !ok {
+			deny(w)
+			return
+		}
+		if h.saveDevice(a.ID, device{}) != nil {
+			http.Error(w, "Device list changed. Close and reopen the companion.", 409)
+			return
+		}
+		if s != nil && s.current != nil && s.current.id == a.ID {
+			s.disconnect()
 		}
 	case "/revoke":
 		if s != nil {
-			s.revoke()
+			s.disconnect()
 		}
 	case "/stop":
 		h.stop()
@@ -359,17 +374,28 @@ func (h *host) admin(w http.ResponseWriter, r *http.Request) {
 		deny(w)
 		return
 	}
+	v["devices"] = h.book
 	if s == nil {
+		dns, _ := tailnet()
+		v["tailnet"] = dns != ""
+		v["unavailable"] = h.tailnetError
 		v["addresses"] = networks()
 	} else {
 		v["url"] = s.URL
+		v["tailnet"] = s.ts != ""
+		v["ip"] = s.addr.IP
+		if now.Before(s.enrolling) {
+			v["seconds"] = int(time.Until(s.enrolling).Seconds()) + 1
+		}
 		v["fingerprint"] = s.Fingerprint
 		v["minutes"] = int(time.Until(s.until).Minutes()) + 1
 		if s.current != nil {
 			v["active"] = s.current.IP
+			v["name"] = s.current.Name
+			v["session"] = s.current.Code
 			v["vm"] = s.vm
 		} else {
-			v["password"] = s.password
+
 			pending := []*peer{}
 			for k, p := range s.pending {
 				if now.Before(p.until) {
@@ -390,8 +416,12 @@ func (h *host) admin(w http.ResponseWriter, r *http.Request) {
 
 func (h *host) remote(s *sharing, w http.ResponseWriter, r *http.Request) {
 	headers(w)
-	ip, _, _ := net.SplitHostPort(r.RemoteAddr)
-	if "https://"+r.Host != s.URL || !s.addr.net.Contains(net.ParseIP(ip)) || r.TLS == nil {
+	if "https://"+r.Host != s.URL {
+		deny(w)
+		return
+	}
+	ip, node := s.source(r)
+	if ip == "" {
 		deny(w)
 		return
 	}
@@ -416,64 +446,29 @@ func (h *host) remote(s *sharing, w http.ResponseWriter, r *http.Request) {
 		deny(w)
 		return
 	}
-	authenticated := s.current != nil && s.current.key == key && s.current.IP == ip
+	authenticated := s.current != nil && s.current.key == key && s.current.IP == ip && (s.ts == "" || node == s.current.id)
 	vm, ctx := s.vm, s.access
-	if !get && r.URL.Path == "/pair" && s.current == nil {
-		defer h.Unlock()
-		for src, next := range s.retry {
-			if !now.Before(next) {
-				delete(s.retry, src)
+	if !get && s.current == nil {
+		switch r.URL.Path {
+		case "/challenge":
+			defer h.Unlock()
+			if s.ts != "" {
+				reply(w, map[string]bool{"tailnet": true})
+			} else {
+				s.challenge(w, ip, now)
 			}
-		}
-		if now.Before(s.retry[ip]) || len(s.retry) >= 64 {
-			http.Error(w, "Wait a few seconds and try again.", 429)
 			return
-		}
-		if !s.passwordOK(a.Password) {
-			s.retry[ip] = now.Add(3 * time.Second)
-			http.Error(w, "Check the host password and retry in three seconds.", 403)
-			return
-		}
-		for k, p := range s.pending {
-			if now.After(p.until) {
-				delete(s.pending, k)
-			} else if p.IP == ip && p.key == key {
-				reply(w, map[string]string{"code": k})
-				return
-			}
-		}
-		if len(s.pending) >= 6 {
-			http.Error(w, "Pairing busy. Try again in two minutes.", 429)
-			return
-		}
-		for _, p := range s.pending {
-			if p.IP == ip {
-				http.Error(w, "Check the first tab or wait two minutes.", 429)
-				return
-			}
-		}
-		for {
-			n, e := rand.Int(rand.Reader, big.NewInt(1000000))
-			if e != nil {
-				deny(w)
-				return
-			}
-			code := fmt.Sprintf("%06d", n.Int64())
-			if s.pending[code] != nil {
-				continue
-			}
-			p := &peer{code, ip, token(), now.Add(2 * time.Minute)}
-			s.pending[code] = p
-			http.SetCookie(w, &http.Cookie{Name: "__Host-station", Value: p.key, Path: "/", Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode})
-			reply(w, map[string]string{"code": code})
+		case "/connect", "/pair":
+			defer h.Unlock()
+			s.enroll(w, h, ip, node, now, a, r.URL.Path == "/pair")
 			return
 		}
 	}
 	if !get && r.URL.Path == "/status" && !authenticated {
 		defer h.Unlock()
 		for _, p := range s.pending {
-			if p.IP == ip && p.key == key && now.Before(p.until) {
-				reply(w, map[string]bool{"pending": true})
+			if p.IP == ip && p.key == key && now.Before(p.until) && (s.ts == "" || node == p.id) {
+				reply(w, map[string]any{"pending": true, "code": p.Code})
 				return
 			}
 		}
@@ -526,6 +521,8 @@ func launch(target string) error {
 	return nil
 }
 func (h *host) run() error {
+	shutdown, release := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer release()
 	marker := filepath.Join(h.drive, "OPEN-TOOLS.html")
 	initial, e := os.Stat(marker)
 	if e != nil {
@@ -536,6 +533,10 @@ func (h *host) run() error {
 		return e
 	}
 	defer h.files.root.Close()
+	h.book, e = readBook(h.files.root)
+	if e != nil {
+		return e
+	}
 	l, e := net.Listen("tcp4", "127.0.0.1:0")
 	if e != nil {
 		return e
@@ -549,8 +550,13 @@ func (h *host) run() error {
 	h.secret = token()
 	h.origin = "http://" + l.Addr().String()
 	server.Handler = http.HandlerFunc(h.admin)
+	if h.openedFromPicker && h.bridge != "" {
+		h.Lock()
+		h.tailnetError = h.startTailnet() != nil
+		h.Unlock()
+	}
 	go server.Serve(l)
-	defer func() { h.Lock(); defer h.Unlock(); h.stop() }()
+	defer func() { server.Close(); h.Lock(); h.stop(); h.Unlock(); h.children.Wait() }()
 	// Keep the controller credential out of command lines and HTTP request logs.
 	bootstrap, err := os.CreateTemp("", "fieldstation-*.html")
 	if err != nil {
@@ -569,6 +575,8 @@ func (h *host) run() error {
 	defer tick.Stop()
 	for {
 		select {
+		case <-shutdown.Done():
+			return nil
 		case <-h.quit:
 			return nil
 		case <-tick.C:
@@ -584,10 +592,22 @@ func (h *host) run() error {
 			h.Lock()
 			if s := h.share; s != nil {
 				ok := false
-				for _, a := range networks() {
-					if a.IP == s.addr.IP && a.Name == s.addr.Name && a.net.String() == s.addr.net.String() {
-						ok = true
+				if s.ts != "" {
+					name, ip := tailnet()
+					ok = name == s.ts && ip == s.addr.IP
+					if s.current != nil && whois(s.current.IP) != s.current.id {
+						s.disconnect()
 					}
+				} else {
+					for _, a := range networks() {
+						if a.IP == s.addr.IP && a.Name == s.addr.Name && a.net.String() == s.addr.net.String() {
+							ok = true
+						}
+					}
+				}
+				if ok {
+					saved, err := readBook(h.files.root)
+					ok = err == nil && sameBook(h.book, saved)
 				}
 				if !ok || time.Now().After(s.until) {
 					h.stop()
@@ -615,6 +635,7 @@ func main() {
 	h := &host{}
 	flag.StringVar(&h.drive, "drive", filepath.Dir(filepath.Dir(filepath.Dir(exe))), "FieldStation volume")
 	flag.StringVar(&h.bridge, "bridge", "", "private picker socket")
+	flag.BoolVar(&h.openedFromPicker, "share-trusted", false, "open trusted tailnet access with the enrolled picker")
 	flag.Parse()
 	if h.run() != nil {
 		fmt.Fprintln(os.Stderr, "Open OPEN-TOOLS.html directly from the FieldStation volume.")

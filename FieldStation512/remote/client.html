@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="stylesheet" href="/sky.css"><title>FieldStation · Remote</title>
 <main><header><img src="/mark.png" alt="">FieldStation <span id="badge">Remote</span></header>
-<div class="orbit">Digital Dropkick &nbsp; / &nbsp; Local Wi-Fi</div>
-<div id="pair"><h1>Connect to the TUF</h1><section><p id="message">Check the certificate fingerprint against the host display before requesting access.</p><label id="lock">Host password<input type="password" id="pass" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="off" maxlength="128" placeholder="Enter the session password"></label><div id="digits"></div><button class="primary" id="ask">Request access</button></section></div>
+<div class="orbit">Digital Dropkick &nbsp; / &nbsp; Remote access</div>
+<div id="pair"><h1>Connect to the TUF</h1><section><p id="message">Checking this device…</p><div id="digits"></div><button class="primary" hidden id="ask">Request access</button></section></div>
 <div id="desk" hidden><h1>Pick a workspace</h1>
 <section><h2>Offline tools</h2><p>Use the browser library here. Downloads go to this device. Native tools run on a compatible computer. Large files may take time to verify.</p>
 <div class="row" id="links"></div></section>
@@ -75,28 +75,62 @@ for(const [id,key] of [['escape',0xff1b],['tab',0xff09],['enter',0xff0d]])$(id).
 $('type').oninput=e=>{for(const c of e.target.value){const n=c.codePointAt(0);guest?.sendKey(n<256?n:0x01000000+n)}e.target.value=''};
 $('type').onkeydown=e=>{if(e.key==='Backspace'||e.key==='Enter'){e.preventDefault();guest?.sendKey(e.key==='Enter'?0xff0d:0xff08)}};
 function reset(){
- if(paired||pending){closeView();$('message').textContent='Session ended. Request access again from the host.'}
- paired=pending=vm=false;$('lock').hidden=false;$('pass').value='';$('digits').textContent='';$('pair').hidden=false;$('desk').hidden=true;$('ask').hidden=false;$('badge').textContent='Remote';
+ if(paired||pending){closeView();$('message').textContent='Session ended. Ask the host to enable enrollment to join again.'}
+ paired=pending=vm=false;$('digits').textContent='';$('pair').hidden=false;$('desk').hidden=true;$('ask').hidden=false;$('badge').textContent='Remote';
+}
+function waiting(s){
+ pending=true;$('digits').textContent=s.code;$('ask').hidden=true;$('message').textContent='Compare these digits on the host. Select Allow once or Remember device there.'
 }
 let polling=false;
 async function poll(){
  if(polling)return;polling=true;
  try{
  const s=await request('status');
- if(s.pending){pending=true;return}
+ if(s.pending){waiting(s);return}
  paired=true;pending=false;vm=s.vm;$('pair').hidden=true;$('desk').hidden=false;$('machines').hidden=!vm;
  $('badge').textContent=vm?'Tools + VM':'Tools only';
  try{await status()}catch(e){$('error').textContent=e.message}
  }catch{reset()}finally{polling=false}
 }
-$('pass').onkeydown=e=>{if(e.key==='Enter')$('ask').click()};
-$('ask').onclick=async()=>{
+function transaction(req){
+ return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})
+}
+async function browserKey(create){
+ const open=indexedDB.open('FieldStation',1);
+ open.onupgradeneeded=()=>open.result.createObjectStore('devices');
+ const db=await transaction(open);
+ try{
+  let key=await transaction(db.transaction('devices').objectStore('devices').get('browser'));
+  if(!key&&create){
+   key=await crypto.subtle.generateKey({name:'ECDSA',namedCurve:'P-256'},false,['sign','verify']);
+   await transaction(db.transaction('devices','readwrite').objectStore('devices').put(key,'browser'))
+  }
+  return key
+ }finally{db.close()}
+}
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+async function connect(explicit){
  $('ask').hidden=true;$('error').textContent='';
- const Password=$('pass').value;$('pass').value='';
- try{const s=await request('pair',{Password});$('lock').hidden=true;
+ try{
+ const c=await request('challenge');
+ let data={};
+ if(!c.tailnet){
+  try{
+   const key=await browserKey(explicit);
+   if(key){
+    const signed=await crypto.subtle.sign({name:'ECDSA',hash:'SHA-256'},key.privateKey,new TextEncoder().encode(c.nonce));
+    data={ID:c.id,Public:b64(await crypto.subtle.exportKey('spki',key.publicKey)),Proof:b64(signed)}
+   }
+  }catch{data={}}
+ }
+ const s=await request(explicit?'pair':'connect',data);
  if(s.paired){await poll();return}
- $('digits').textContent=s.code;$('message').textContent='Match these digits on the host within two minutes. Choose tools or add guest control there.';pending=true}
- catch(e){$('error').textContent=e.message;$('ask').hidden=false}
-};
-await poll();setInterval(()=>{if(pending||paired)poll()},3000)
+ if(s.code){waiting(s);return}
+ $('message').textContent=s.open?'Enrollment is open. Tap Request access to show your matching digits.':'On the host, select Add a device. Then request access here. If another device is connected, disconnect it first.';
+ $('ask').hidden=false
+ }catch(e){$('error').textContent=e.message;$('ask').hidden=false}
+}
+$('ask').onclick=()=>connect(true);
+await poll();if(!paired&&!pending)await connect(false);
+setInterval(()=>{if(pending||paired)poll()},2500)
 </script></html>

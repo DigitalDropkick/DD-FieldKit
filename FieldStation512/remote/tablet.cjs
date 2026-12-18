@@ -16,18 +16,16 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  await host.goto(fs.readFileSync(0,'utf8'));
  await host.waitForSelector('#network option',{state:'attached'});await capture(host,'first-flight');
  step='share';
- const chosen=process.env.FIELD_TEST_SOCKET?require('node:crypto').randomBytes(21).toString('base64url'):'';
- await host.fill('#chosen',chosen);
+ await host.selectOption('#network','127.0.0.1');
  await host.click('#share');await host.waitForSelector('#qr[src]');const url=await host.innerText('#url');
  assert.match(url,/^https:\/\/127\.0\.0\.1:\d+$/);
  await pad.goto(url);assert.equal((await pad.request.get(url+'/kit/OPEN-TOOLS.html')).status(),403);
  const pair=async(mode)=>{
- if(chosen)assert(!(await host.innerText('body')).includes(chosen));
- await pad.fill('#pass',chosen||await host.innerText('#pass'));await pad.click('#ask');await host.waitForSelector('.digits');
+ await host.click('#enroll');await pad.click('#ask');await host.waitForSelector('.digits');
  assert.equal(await pad.innerText('#digits'),await host.innerText('.digits'));
  await host.getByText(mode,{exact:true}).click();await pad.waitForSelector('#desk')
  };
- step='tools approval';await pair('Allow tools');assert(!await pad.isVisible('#machines'));
+ step='tools approval';await pair('Allow once');assert(!await pad.isVisible('#machines'));
  step='second device';
  const other=await b.newPage({ignoreHTTPSErrors:true});
  await other.goto(url);assert.equal((await other.request.get(url+'/kit/OPEN-TOOLS.html')).status(),403);await other.close();
@@ -44,8 +42,12 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  step='revoke';
  await host.click('#revoke');await pad.waitForSelector('#pair');
  assert.equal((await pad.request.get(url+'/kit/OPEN-TOOLS.html')).status(),403);
+ step='remember';await pair('Remember device');assert(!await pad.isVisible('#machines'));
+ await host.click('#stop');await host.waitForSelector('#intro');await host.click('#share');await host.waitForSelector('#qr[src]');
+ assert.equal(await host.innerText('#url'),url);
+ step='reconnect';await pad.goto(url);await pad.waitForSelector('#desk');assert(!await pad.isVisible('#machines'));
  if(process.env.FIELD_TEST_SOCKET){
- step='vm approval';await pair('Allow tools + VM control');await pad.waitForSelector('#start:enabled');
+ step='vm approval';await host.click('#guest');await pad.waitForSelector('#start:enabled');
  await pad.selectOption('#choice','live');await pad.fill('#ram','3');await pad.fill('#cpu','1');
  await capture(pad,'tablet-picker');step='vm command';await pad.click('#start');await pad.waitForSelector('#view');
  step='guest display';await pad.click('#view');await pad.getByText('Guest only',{exact:true}).waitFor();
@@ -53,6 +55,10 @@ const {chromium}=require('playwright'),fs=require('node:fs'),assert=require('nod
  step='keyboard';await pad.click('#keys');await pad.fill('#type','a');await pad.click('#escape');
  step='end active display';await host.click('#revoke');await pad.waitForSelector('#pair');assert(!await pad.isVisible('#viewer'));
  }
+ step='forget';await host.click('#summary');host.once('dialog',d=>d.accept());await host.getByText('Remove',{exact:true}).click();
+ await host.locator('.device').waitFor({state:'detached'});
+ await pad.goto(url);await pad.waitForSelector('#ask');assert(!await pad.isVisible('#desk'));
+ assert.equal((await pad.request.get(url+'/kit/OPEN-TOOLS.html')).status(),403);
  await host.click('#stop');await host.waitForSelector('#intro');
  step='script errors';assert.deepEqual(errors,[])
  }catch(e){
