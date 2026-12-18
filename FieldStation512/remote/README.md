@@ -1,6 +1,5 @@
 # FieldStation · First flight
 
-
 ## Start on the computer holding the SSD
 
 Use the TUF on trusted machines. Anyone with write access to the SSD can alter its trust list and files. Use a disposable verified copy of the tools on a suspect computer.
@@ -15,6 +14,10 @@ Use the TUF on trusted machines. Anyone with write access to the SSD can alter i
 2. **Allow once** expires on disconnect or at the end of this share. **Remember device** saves its fingerprint on the SSD until you remove it. **Trusted devices → Remove** clears the saved permission and disconnects the active device. Disconnect alone blocks automatic reentry for this share. Stop and restart sharing to permit automatic reentry.
 3. An approved session begins with tools only. On the enrolled Acer, **Enable VM control** grants this connection access to launch and use guests, including signed-in applications. Choose CPU and RAM before boot. Live starts offline. Ubuntu uses its enrolled configuration. Shut down inside the guest or with the picker. Closing a remote session leaves the VM running.
 4. Use **Stop sharing** and then **Close companion**. Shut guests down separately before ejecting the SSD. Shares expire after two hours, if the host page stops checking in for about two minutes, or when the volume disappears. Browser power saving can interrupt check-ins.
+
+## Returning to the remote
+
+If a different browser on the same trusted device holds the session, choose **Reconnect here**. A stale tools-only session on that device can be replaced automatically after 15 seconds without activity. The prior connection closes and guest access needs new host approval. For a different device, choose **Disconnect device** on the host first. Stop and restart sharing to restore automatic entry for a deliberately disconnected device.
 
 ## Two connection methods
 

@@ -20,6 +20,7 @@ import (
 	"io"
 	"log"
 	"math/big"
+	"mime"
 	"net"
 	"net/http"
 	"net/url"
@@ -108,6 +109,7 @@ var networks = func() []address {
 type peer struct {
 	Code, IP, Name, Kind string
 	key, id              string
+	seen                 time.Time
 	until                time.Time
 }
 type sharing struct {
@@ -233,7 +235,14 @@ type action struct {
 }
 
 func read(r *http.Request, origin string, a *action) bool {
-	return r.Method == "POST" && r.Header.Get("Origin") == origin && r.Header.Get("Content-Type") == "application/json" && r.ContentLength >= 0 && r.ContentLength <= 1024 && json.NewDecoder(r.Body).Decode(a) == nil
+	// A proxy may stream HTTP/2 requests without a Content-Length.
+	// Bound the bytes actually read, including on chunked requests.
+	media, _, err := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	if r.Method != "POST" || r.Header.Get("Origin") != origin || err != nil || media != "application/json" || r.ContentLength > 1024 {
+		return false
+	}
+	body, e := io.ReadAll(io.LimitReader(r.Body, 1025))
+	return e == nil && len(body) <= 1024 && json.Unmarshal(body, a) == nil
 }
 func (h *host) admin(w http.ResponseWriter, r *http.Request) {
 	headers(w)
@@ -431,7 +440,7 @@ func (h *host) remote(s *sharing, w http.ResponseWriter, r *http.Request) {
 	var a action
 	get := r.Method == "GET" || r.Method == "HEAD"
 	if !get && !read(r, s.URL, &a) {
-		deny(w)
+		http.Error(w, "Could not validate this browser request. Open the full HTTPS address directly in Safari or Chrome.", 403)
 		return
 	}
 	c, _ := r.Cookie("__Host-station")
@@ -446,9 +455,25 @@ func (h *host) remote(s *sharing, w http.ResponseWriter, r *http.Request) {
 		deny(w)
 		return
 	}
-	authenticated := s.current != nil && s.current.key == key && s.current.IP == ip && (s.ts == "" || node == s.current.id)
+	// Tailscale verifies the exact node and its current address on each
+	// request, including switches between IPv4 and IPv6. LAN sessions
+	// stay bound to the original address.
+	matches := func(p *peer) bool {
+		if p == nil || p.key != key {
+			return false
+		}
+		if s.ts != "" {
+			return node != "" && node == p.id
+		}
+		return ip == p.IP
+	}
+	authenticated := matches(s.current)
+	if authenticated {
+		s.current.IP = ip
+		s.current.seen = now
+	}
 	vm, ctx := s.vm, s.access
-	if !get && s.current == nil {
+	if !get {
 		switch r.URL.Path {
 		case "/challenge":
 			defer h.Unlock()
@@ -460,6 +485,10 @@ func (h *host) remote(s *sharing, w http.ResponseWriter, r *http.Request) {
 			return
 		case "/connect", "/pair":
 			defer h.Unlock()
+			if authenticated {
+				reply(w, map[string]bool{"paired": true, "vm": vm})
+				return
+			}
 			s.enroll(w, h, ip, node, now, a, r.URL.Path == "/pair")
 			return
 		}
@@ -467,7 +496,7 @@ func (h *host) remote(s *sharing, w http.ResponseWriter, r *http.Request) {
 	if !get && r.URL.Path == "/status" && !authenticated {
 		defer h.Unlock()
 		for _, p := range s.pending {
-			if p.IP == ip && p.key == key && now.Before(p.until) && (s.ts == "" || node == p.id) {
+			if matches(p) && now.Before(p.until) {
 				reply(w, map[string]any{"pending": true, "code": p.Code})
 				return
 			}
@@ -481,7 +510,7 @@ func (h *host) remote(s *sharing, w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	switch {
-	case !get && (r.URL.Path == "/status" || r.URL.Path == "/pair"):
+	case !get && r.URL.Path == "/status":
 		reply(w, map[string]bool{"paired": true, "vm": vm})
 	case !get && vm && (r.URL.Path == "/state" || r.URL.Path == "/start"):
 		h.command(w, r.URL.Path, a)

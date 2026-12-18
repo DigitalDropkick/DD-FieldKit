@@ -76,7 +76,7 @@ $('type').oninput=e=>{for(const c of e.target.value){const n=c.codePointAt(0);gu
 $('type').onkeydown=e=>{if(e.key==='Backspace'||e.key==='Enter'){e.preventDefault();guest?.sendKey(e.key==='Enter'?0xff0d:0xff08)}};
 function reset(){
  if(paired||pending){closeView();$('message').textContent='Session ended. Ask the host to enable enrollment to join again.'}
- paired=pending=vm=false;$('digits').textContent='';$('pair').hidden=false;$('desk').hidden=true;$('ask').hidden=false;$('badge').textContent='Remote';
+ paired=pending=vm=false;$('digits').textContent='';$('pair').hidden=false;$('desk').hidden=true;$('ask').textContent='Request access';$('ask').hidden=false;$('badge').textContent='Remote';
 }
 function waiting(s){
  pending=true;$('digits').textContent=s.code;$('ask').hidden=true;$('message').textContent='Compare these digits on the host. Select Allow once or Remember device there.'
@@ -90,7 +90,7 @@ async function poll(){
  paired=true;pending=false;vm=s.vm;$('pair').hidden=true;$('desk').hidden=false;$('machines').hidden=!vm;
  $('badge').textContent=vm?'Tools + VM':'Tools only';
  try{await status()}catch(e){$('error').textContent=e.message}
- }catch{reset()}finally{polling=false}
+ }catch(e){reset();if(e.message.trim()!=='Access denied')$('error').textContent=e.message}finally{polling=false}
 }
 function transaction(req){
  return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})
@@ -124,11 +124,13 @@ async function connect(explicit){
   }catch{data={}}
  }
  const s=await request(explicit?'pair':'connect',data);
- if(s.paired){await poll();return}
+ if(s.busy){$('message').textContent='Another session is connected. On the host, open First flight and choose Disconnect device, then try again.';$('ask').textContent='Try again';$('ask').hidden=false;return}
+ if(s.reconnect){$('message').textContent='This device has another session open. Reconnect here to close the old connection. VM control needs fresh approval on the host.';$('ask').textContent='Reconnect here';$('ask').hidden=false;return}
+ if(s.paired){await poll();if(!paired){$('message').textContent='Session could not be confirmed. Allow site cookies and open this address directly in your browser.'}return}
  if(s.code){waiting(s);return}
- $('message').textContent=s.open?'Enrollment is open. Tap Request access to show your matching digits.':'On the host, select Add a device. Then request access here. If another device is connected, disconnect it first.';
+ $('ask').textContent='Request access';$('message').textContent=s.open?'Enrollment is open. Tap Request access to show your matching digits.':'On the host, select Add a device. Then request access here. If another device is connected, disconnect it first.';
  $('ask').hidden=false
- }catch(e){$('error').textContent=e.message;$('ask').hidden=false}
+ }catch(e){$('message').textContent='Connection interrupted. Check the host and retry.';$('error').textContent=e.message;$('ask').hidden=false}
 }
 $('ask').onclick=()=>connect(true);
 await poll();if(!paired&&!pending)await connect(false);

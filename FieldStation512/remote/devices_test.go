@@ -51,8 +51,9 @@ func TestIdentityLifecycle(t *testing.T) {
 	orig := whois
 	defer func() { whois = orig }()
 	node := other
+	source := "100.64.0.7"
 	whois = func(ip string) string {
-		if ip == "100.64.0.7" {
+		if ip == "100.64.0.7" || ip == "fd00::7" {
 			return node
 		}
 		return ""
@@ -60,7 +61,7 @@ func TestIdentityLifecycle(t *testing.T) {
 	call := func(op string, c *http.Cookie) *httptest.ResponseRecorder {
 		r := httptest.NewRequest("POST", "/"+op, strings.NewReader("{}"))
 		r.Host = "test.example:43751"
-		r.Header.Set("X-Forwarded-For", "100.64.0.7")
+		r.Header.Set("X-Forwarded-For", source)
 		r.Header.Set("X-Forwarded-Proto", "https")
 		r.Header.Set("Origin", s.URL)
 		r.Header.Set("Content-Type", "application/json")
@@ -84,6 +85,38 @@ func TestIdentityLifecycle(t *testing.T) {
 	if call("status", c).Code != 200 || call("start", c).Code != 403 {
 		t.Fatal("tools scope")
 	}
+	source = "fd00::7"
+	if call("status", c).Code != 200 || s.current.IP != source {
+		t.Fatal("same verified node, changed address")
+	}
+	if !strings.Contains(call("connect", nil).Body.String(), "reconnect") {
+		t.Fatal("same-node reconnect missing")
+	}
+	old := s.access
+	s.vm = true
+	s.current.seen = time.Now().Add(-time.Minute)
+	if !strings.Contains(call("connect", nil).Body.String(), "reconnect") || old.Err() != nil {
+		t.Fatal("automatic VM takeover")
+	}
+	node = other
+	if !strings.Contains(call("pair", nil).Body.String(), "busy") || old.Err() != nil {
+		t.Fatal("another device claimed slot")
+	}
+	node = authorized
+	renewed := call("pair", nil)
+	if old.Err() == nil || s.vm || call("status", c).Code != 403 {
+		t.Fatal("old connection retained access")
+	}
+	c = renewed.Result().Cookies()[0]
+	if call("status", c).Code != 200 || call("start", c).Code != 403 {
+		t.Fatal("replacement scope")
+	}
+	s.current.seen = time.Now().Add(-20 * time.Second)
+	renewed = call("connect", nil)
+	if !strings.Contains(renewed.Body.String(), "paired") {
+		t.Fatal("stale tools session")
+	}
+	c = renewed.Result().Cookies()[0]
 	node = other
 	if call("status", c).Code != 403 {
 		t.Fatal("identity changed")

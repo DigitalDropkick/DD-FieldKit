@@ -189,6 +189,7 @@ func (s *sharing) grant(p *peer, vm bool) {
 	s.current = p
 	s.vm = vm
 	p.Code = token()
+	p.seen = time.Now()
 	s.access, s.drop = context.WithCancel(context.Background())
 }
 func (s *sharing) disconnect() {
@@ -213,7 +214,21 @@ func (s *sharing) enroll(w http.ResponseWriter, h *host, ip, node string, now ti
 	set := func() {
 		http.SetCookie(w, &http.Cookie{Name: "__Host-station", Value: p.key, Path: "/", Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode})
 	}
-	if d, ok := h.book[p.id]; ok && d.Kind == p.Kind && !s.blocked[p.id] {
+	d, known := h.book[p.id]
+	trusted := known && p.id != "" && d.Kind == p.Kind && !s.blocked[p.id]
+	if active := s.current; active != nil {
+		// Only a second proof of the same enrolled identity may replace
+		// an occupied slot. Never copy its VM capability into a new session.
+		if !trusted || active.id != p.id {
+			reply(w, map[string]bool{"busy": true})
+			return
+		}
+		if !explicit && (s.vm || now.Sub(active.seen) < 15*time.Second) {
+			reply(w, map[string]bool{"reconnect": true, "vm": s.vm})
+			return
+		}
+	}
+	if trusted {
 		p.Name = d.Name
 		s.grant(p, false)
 		set()
