@@ -1,6 +1,6 @@
 from pathlib import Path
 import os,sys,hashlib,shutil,json,subprocess,re
-import layer
+import layer,saved
 P=Path(__file__).resolve().parent
 L=P.parent;work=L/'work';meta=L/'meta'
 release='DDK-FieldStation-Live-1.0-amd64.iso'
@@ -60,11 +60,12 @@ desktop-color: "#0a1022"
 '''
     kernel=re.search(r'(/live/vmlinuz-[\w.+-]+)',(work/'grub.cfg').read_text())[1]
     initrd=kernel.replace('/vmlinuz-','/initrd.img-')
-    for i,(label,extra) in enumerate([('FieldStation Live                   -   80 GiB FieldWork',''),('Ubuntu Workstation                  -   120 GiB VM via KVM','ddk.ubuntu'),('FieldStation Live   /   Temporary RAM session','ddk.ram'),('FieldStation Live   /   Basic graphics','nomodeset'),('Debian Xfce desktop /   Temporary RAM session','ddk.desktop ddk.ram')]):
-        flags='boot=live components quiet noswap nopersistence '+extra
+    for i,(label,extra) in enumerate([('FieldStation Saved                 -   80 GiB FieldWork','ddk.saved noautologin'),('Ubuntu Saved                       -   120 GiB VM via KVM','ddk.ubuntu'),('FieldStation Live   /   Temporary RAM session','ddk.ram'),('FieldStation Saved  /   Basic graphics','ddk.saved noautologin nomodeset'),('Debian Xfce desktop /   Temporary RAM session','ddk.desktop ddk.ram')]):
+        flags='boot=live components username=ddropkick user-fullname=ddropkick quiet noswap noeject nopersistence '+extra
         grub+='menuentry "'+label+'" {\n linux '+kernel+' '+flags+' findiso=$'+'{iso_path}\n initrd '+initrd+'\n}\n'
         bios+='label boot'+str(i)+'\n menu label '+label+'\n'+(' menu default\n' if not i else '')+' linux '+kernel+'\n initrd '+initrd+'\n append '+flags+'\n'
     mapping={'/live/zz-fieldstation.squashfs':out/'zz-fieldstation.squashfs','/boot/grub/boot.png':P/'art/boot.png','/isolinux/bios.png':P/'art/bios.png'}
+    mapping[initrd]=mapping['/live/initrd.img']=saved.make(work,out,initrd)
     for name,body in [('/boot/grub/galaxy.txt',theme),('/boot/grub/grub.cfg',grub),('/isolinux/isolinux.cfg',bios),('/live/filesystem.module','filesystem.squashfs\nzz-fieldstation.squashfs\n')]:
         p=out/Path(name).name;p.write_text(body);mapping[name]=p
     for f in (out/'fieldstation').rglob('*'):

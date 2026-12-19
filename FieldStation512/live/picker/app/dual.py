@@ -1,11 +1,11 @@
 """Two choices on an enrolled Linux desktop. No USB-provided host commands."""
-import threading,os,subprocess,time,json,socket,tempfile,shutil,hashlib,xml.etree.ElementTree as ET
+import re,threading,os,subprocess,time,json,socket,tempfile,shutil,hashlib,xml.etree.ElementTree as ET
 from pathlib import Path
 import core
 from libvirt_backend import LibvirtVMManager
 ISO='ISO/DDK-FieldStation-Live-1.0-amd64.iso'
 DISK='VM/DDK-Live-Work-80.raw'
-SIZE=14059763712
+SIZE=14068844544
 WORK_UUID='@WORK_ID@'
 def require(ok,msg):
     if not ok:raise core.FieldstationError(msg)
@@ -45,13 +45,131 @@ def live_args(iso,work,ram,cpu,folder,network=False):
         '-nic',('user,model=virtio-net-pci' if network is True else 'none'),'-vga','virtio','-device','qemu-xhci','-device','usb-tablet','-display','gtk,gl=off,window-close=off',
         '-vnc','unix:'+str(folder/'screen'),
         '-qmp','unix:'+str(folder/'monitor')+',server=on,wait=off','-no-reboot']
+# The local picker may lease a single wired adapter. Remote actions cannot opt in.
+
+class Edge:
+    name='fsedge0'
+    def __init__(self,mac):
+        require(re.fullmatch('52:54:00(:[a-f0-9]{2}){3}',mac),'Invalid guest address.')
+        self.mac=mac
+        self.index=None
+        self.fd=None
+
+    @staticmethod
+    def live():
+        path=Path.home()/'.local/state/ddk-fieldstation/live-edge.mac'
+        if not path.exists():
+            path.parent.mkdir(mode=0o700,parents=True,exist_ok=True)
+            with path.open('x') as f:f.write('52:54:00:'+os.urandom(3).hex(':')+'\n')
+        require(path.is_file() and not path.is_symlink() and path.stat().st_uid==os.getuid(),'Check the Live Ethernet address.')
+        return Edge(path.read_text().strip())
+
+    def info(self):
+        return json.loads(subprocess.check_output(['/usr/sbin/ip','-j','-d','link','show','dev',self.name],timeout=5))[0]
+
+    def admin(self,*args,output=subprocess.DEVNULL):
+        subprocess.run(['/usr/bin/sudo','-n',*args],check=True,stdout=output,stderr=subprocess.DEVNULL,timeout=8)
+
+    def open(self):
+        ports=[]
+        for path in Path('/sys/class/net').glob('en*'):
+            dev=(path/'device').resolve()
+            if (dev/'driver').resolve().name!='r8152':continue
+            if (dev.parent/'idVendor').read_text().strip()!='0bda' or (dev.parent/'idProduct').read_text().strip()!='8153':continue
+            if (path/'carrier').read_text().strip()=='1' and not (path/'master').exists():
+                ports.append(path.name)
+        require(len(ports)==1,'Connect one RTL8153 USB Ethernet adapter to a trusted wired LAN.')
+        require(not Path('/sys/class/net',self.name).exists(),'The wired link is busy. Check the previous session.')
+        require(not any(p.read_text().strip()==self.mac for p in Path('/sys/class/net').glob('*/address')),'This guest address is in use.')
+        try:
+            self.admin('/usr/sbin/ip','link','add','link',ports[0],'name',self.name,'address',self.mac,'type','macvtap','mode','bridge')
+            info=self.info()
+            require(info['address']==self.mac and info['link']==ports[0] and info['linkinfo']['info_kind']=='macvtap','Check virtual Ethernet.')
+            self.index=info['ifindex']
+            self.admin('/usr/sbin/sysctl','-qw','net.ipv6.conf.fsedge0.disable_ipv6=1')
+            self.admin('/usr/sbin/ip','link','set',self.name,'up')
+            tap=Path('/dev/tap'+str(self.index))
+            for _ in range(40):
+                if tap.is_char_device():break
+                time.sleep(0.1)
+            require(tap.is_char_device() and not tap.is_symlink(),'Virtual Ethernet is unavailable.')
+            a,b=socket.socketpair()
+            with a,b:
+                self.admin('/usr/bin/python3','-I','-c',
+                    'import os,socket,sys; fd=os.open(sys.argv[1],os.O_RDWR|os.O_NOFOLLOW); socket.send_fds(socket.socket(fileno=1),[b"t"],[fd])',
+                    str(tap),output=b)
+                b.close()
+                a.settimeout(3)
+                _,fds,_,_=socket.recv_fds(a,8,1)
+                require(len(fds)==1,'Virtual Ethernet could not be opened.')
+                self.fd=fds[0]
+                os.set_inheritable(self.fd,False)
+        except (OSError,subprocess.SubprocessError) as e:
+            self.close()
+            raise core.FieldstationError('Acer could not open wired Ethernet. Check local sudo access and the USB cable.') from e
+        except BaseException:
+            self.close()
+            raise
+
+    def release_fd(self):
+        if self.fd is not None:
+            os.close(self.fd)
+            self.fd=None
+
+    def close(self):
+        self.release_fd()
+        if self.index is None:return
+        info=self.info()
+        require(info['ifindex']==self.index and info['address']==self.mac and info['linkinfo']['info_kind']=='macvtap','Wired interface changed. Check fsedge0.')
+        self.admin('/usr/sbin/ip','link','del',self.name,'type','macvtap')
+        self.index=None
+
+    def live_args(self,args):
+        pos=args.index('-nic')
+        require(args[pos+1]=='none','Choose wired or NAT.')
+        args[pos:pos+2]=['-netdev','tap,id=ddkEdge,fd='+str(self.fd)+',vhost=off',
+                          '-device','virtio-net-pci,netdev=ddkEdge,mac='+self.mac]
+
+    def attach(self,domain):
+        def call(cmd,send=False,**params):
+            args=['/usr/bin/virsh','-c','qemu:///session','qemu-monitor-command',domain]
+            if send:args+=['--pass-fds',str(self.fd)]
+            args+=[json.dumps(dict(execute=cmd,arguments=params))]
+            msg=json.loads(subprocess.check_output(args,timeout=8,pass_fds=(self.fd,) if send else (),stderr=subprocess.PIPE))
+            require('return' in msg,'Ubuntu Ethernet failed at '+cmd+'. Shut down before retrying.')
+        call('getfd',True,fdname='ddkLease')
+        try:call('netdev_add',type='tap',id='ddkEdge',fd='ddkLease',vhost=False)
+        except Exception:
+            call('closefd',fdname='ddkLease')
+            raise
+        try:call('device_add',driver='virtio-net-pci',id='ddkLan',netdev='ddkEdge',mac=self.mac,bus='pci.14')
+        except Exception:
+            call('netdev_del',id='ddkEdge')
+            raise
+
 class Dual(LibvirtVMManager):
+    edge=None
+    wired_boot=False
+    def _release_verified(self):
+        super()._release_verified()
+        if self.edge:
+            try:self.edge.close()
+            except Exception:self.last_error='Guest stopped. Check the fsedge0 Ethernet adapter before reuse.'
+            self.edge=None
+
     choice='ubuntu'
     workproc=None
     def _runtime_xml(self,xml,config,ram,cpus):
         raw=super()._runtime_xml(xml,config,ram,cpus)
         if not (self.drive/ISO).exists():return raw
         root=ET.fromstring(raw)
+        if self.wired_boot:
+            devices=root.find('devices')
+            nics=devices.findall('interface')
+            require(len(nics)==1 and nics[0].get('type')=='user','Check Ubuntu networking before using Ethernet.')
+            require(devices.find("controller[@type='pci'][@index='14'][@model='pcie-root-port']") is not None,'Ubuntu needs its reserved PCIe port.')
+            require(not devices.findall("./*/address[@bus='0x0e']"),'PCIe port 14 is in use.')
+            devices.remove(nics[0])
         cd=root.find("./devices/disk[@device='cdrom']")
         require(cd is not None and cd.find('readonly') is not None and cd.find('source') is None,'Existing optical device changed.')
         ET.SubElement(cd,'source',{'file':str(optical(self.drive))})
@@ -80,12 +198,32 @@ class Dual(LibvirtVMManager):
                 state['live_ready']=state['ready']
             except (core.FieldstationError,ValueError,OSError) as e:state['live_error']=str(e)[:190]
             return state
-    def start(self,*args,**kwargs):
+    def start(self,*args,edge=False,**kwargs):
         with self.guard:
             require(self.workproc is None,'Wait for Live to shut down.')
             self.choice='ubuntu'
-            return super().start(*args,**kwargs)
-    def start_live(self,ram,cpus,network=False):
+            if not edge:return super().start(*args,**kwargs)
+            require(self.finished.is_set() and not self.is_running(),'A VM is active.')
+            require((self.drive/ISO).exists(),'Check the attached TUF.')
+            config=self._load()
+            lease=Edge(config['vm']['mac'])
+            self.wired_boot=True
+            try:
+                lease.open()
+                result=super().start(*args,**kwargs)
+                lease.attach(config['vm']['uuid'])
+                self.edge=lease
+                return result
+            except Exception:
+                lease.close()
+                if not self.finished.is_set():
+                    self.last_error='Ubuntu launched without an Ethernet connection. Shut down before retrying.'
+                    raise core.FieldstationError(self.last_error)
+                raise
+            finally:
+                self.wired_boot=False
+                lease.release_fd()
+    def start_live(self,ram,cpus,network=False,edge=False):
         with self.guard:
             require(self.finished.is_set() and not self.is_running(),'A VM is active.')
             state=self.readiness(True)
@@ -102,10 +240,18 @@ class Dual(LibvirtVMManager):
                 loc=Path(self.private.name)
                 shutil.copyfile('/usr/share/OVMF/OVMF_VARS_4M.fd',loc/'vars.fd')
                 args=live_args(iso,work,ram,cpus,loc,network)
-                self.workproc=subprocess.Popen(args,stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
+                if edge:
+                    self.edge=Edge.live()
+                    self.edge.open()
+                    self.edge.live_args(args)
+                self.workproc=subprocess.Popen(args,pass_fds=(self.edge.fd,) if edge else (),stdin=subprocess.DEVNULL,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,start_new_session=True)
             except BaseException:
                 lock.release()
+                if self.edge:
+                    self.edge.close()
+                    self.edge=None
                 raise
+            if self.edge:self.edge.release_fd()
             self.live_state=state;self.choice='live';self.lock=lock
             self.started=True;self.finished.clear();self._may_be_running=True
             self.shutdown_requested=False;self.last_error=''
@@ -137,7 +283,7 @@ class Dual(LibvirtVMManager):
 
 # The controller accepts only requests from the companion on a private Unix
 # socket. It never exports the picker URL, a drive path or the libvirt socket.
-REMOTE_SHA='5c73b1c09b71fe466ae6eae59430f25681be678defb6cf73e451b6ae79a13275'
+REMOTE_SHA='93ef3e716698ddef18f2520ea8233e3cdfb6c5fc85547f030a1b0f13af915cc5'
 
 def remote_state(manager):
     s=manager.readiness()

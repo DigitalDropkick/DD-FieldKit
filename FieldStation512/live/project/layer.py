@@ -70,6 +70,8 @@ def make(work,project,metadata,out):
         if (work/'typelibs').is_dir():p=work/'typelibs'/p.name
         if p.exists():copy(p,portable/'typelibs'/p.name)
     (portable/'START-HERE.txt').write_text('Open a terminal in this folder and run\\n\\npython3 -B Assistant.py\\n\\nFor text only, run python3 -B Assistant.py --cli\\n\\nUse on an x86-64 Linux desktop. Keep this disc attached.\\n'.replace('\\n','\n'))
+    import saved
+    saved.login(write)
     write('usr/local/bin/fieldstation',(project/'fieldstation').read_text(),0o755)
     write('usr/local/lib/fieldstation-mount',(project/'mount-work').read_text().replace('WORK_UUID',(work/'work-uuid').read_text().strip()),0o755)
     for d in ['mnt/TUF','mnt/FieldWork']:(base/d).mkdir(parents=True)

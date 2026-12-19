@@ -1,6 +1,6 @@
 #!/bin/sh
 set -e
-if [ "$1" = "--autostart" ] 2>/dev/null; then
+if [ "$1" = "--autostart" ] && [ ! -e "$HOME/.ddk-theme-ready" ]; then
   xfconf-query -c xsettings -p /Net/ThemeName -s Adwaita-dark 2>/dev/null || true
   (
     sleep 3
@@ -16,6 +16,7 @@ if [ "$1" = "--autostart" ] 2>/dev/null; then
     xfconf-query -c xfce4-desktop -l | grep '/last-image$' | while read -r p; do
       xfconf-query -c xfce4-desktop -p "$p" -s /opt/fieldstation/art/galaxy.jpg || true
     done
+    touch "$HOME/.ddk-theme-ready"
   ) &
 fi
 if [ "$1" = "--autostart" ]; then

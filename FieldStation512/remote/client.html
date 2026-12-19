@@ -6,7 +6,7 @@
 <section><h2>Offline tools</h2><p>Use the browser library here. Downloads go to this device. Native tools run on a compatible computer. Large files may take time to verify.</p>
 <div class="row" id="links"></div></section>
 <section id="machines" hidden><h2>Virtual machines</h2><p id="available">Checking the host…</p>
-<div id="configure" hidden><select id="choice" aria-label="Guest"><option value="live">FieldStation Live · 80 GiB FieldWork</option><option value="ubuntu">Ubuntu · 120 GiB persistent disk</option></select>
+<div id="configure" hidden><select id="choice" aria-label="Guest"><option value="live">FieldStation Saved · 80 GiB FieldWork</option><option value="ubuntu">Ubuntu · 120 GiB persistent disk</option></select>
 <div class="row"><label>RAM (GiB) <input type="number" min="3" step="1" id="ram" value="4"></label><label>CPU threads <input type="number" min="1" id="cpu" value="2"></label></div>
 <p id="explain"></p>
 <button class="primary" id="start">Start selected VM</button></div>
@@ -40,7 +40,7 @@ for(const [name,file] of [['All tools','OPEN-TOOLS'],['Repair','REPAIR-DESK'],['
 }
 function tune(){
  const live=$('choice').value==='live',ram=+$('ram').value,cpu=+$('cpu').value;
- $('explain').textContent=live?'Starts offline. Changes saved in FieldWork persist.':'Starts with the existing Ubuntu network configuration.';
+ $('explain').textContent=live?'Starts offline. Desktop, apps and work persist. Temporary RAM discards changes.':'Starts with the existing Ubuntu network configuration.';
  $('start').disabled=busy||!info||!info[$('choice').value]||!Number.isInteger(ram)||!Number.isInteger(cpu)||ram<3||cpu<1||ram*1024>info.ram||cpu>info.cpu;
 }
 for(const id of ['choice','ram','cpu'])$(id).oninput=tune;

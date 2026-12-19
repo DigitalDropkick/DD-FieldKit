@@ -1,0 +1,84 @@
+#!/usr/bin/python3 -I
+"""First boot only. Keep the local password off the kernel console and command line."""
+import os
+import sys
+import resource
+import subprocess
+import termios
+import tty
+from pathlib import Path
+
+ubuntu = sys.argv[1:] == ['--ubuntu']
+marker = Path('/var/lib/ddk-field/enrolled' if ubuntu else '/var/lib/ddk-login-ready')
+if marker.exists():
+    raise SystemExit(0)
+resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+if subprocess.check_output(['id', '-u', 'ddropkick']).strip() != b'1000':
+    raise SystemExit('Check the saved account.')
+if ubuntu:
+    if ('ID=ubuntu' not in Path('/etc/os-release').read_text().splitlines()
+            or not Path('/usr/local/sbin/ddk-enroll').is_file()
+            or subprocess.call(['systemd-detect-virt', '--vm', '--quiet']) != 0):
+        raise SystemExit('Run only inside the Ubuntu guest.')
+else:
+    if b'upperdir=/run/live/ddk/store/.ddk-system-v1/rw' not in subprocess.check_output(['findmnt', '-no', 'OPTIONS', '/']):
+        raise SystemExit('Check the saved disk before setting a password.')
+    subprocess.run(['passwd', '-l', 'ddropkick'], stdout=subprocess.DEVNULL, check=True)
+
+def write(s):
+    os.write(fd, s.encode())
+
+def read_line(prompt):
+    write(prompt)
+    buf = bytearray()
+    while True:
+        key = os.read(fd, 1)
+        if not key:
+            raise EOFError
+        if key in (b'\n', b'\r'):
+            write('\r\n')
+            return buf
+        if key in (b'\x7f', b'\x08', b'\x15'):
+            while buf:
+                buf.pop()
+                write('\b \b')
+                if key != b'\x15':
+                    break
+        elif key >= b' ' and len(buf) < 256:
+            buf.extend(key)
+            write('*')
+
+# tty1 also receives boot logs. Reserve a separate VT until the greeter starts.
+fd = os.open('/dev/tty8', os.O_RDWR | os.O_NOCTTY)
+previous = termios.tcgetattr(fd)
+try:
+    tty.setraw(fd)
+    subprocess.run(['chvt', '8'], check=True)
+    write('\033[2J\033[H\r\n  DIGITAL DROPKICK   /   ' + ('UBUNTU SAVED' if ubuntu else 'FIELDSTATION SAVED') + '\r\n\r\n')
+    write('Set the desktop password for ddropkick. Press Enter after each line.\r\n')
+    write('Backspace edits. Ctrl+U clears the line. Tailscale stays locked.\r\n\r\n')
+    while True:
+        a = read_line('New password: ')
+        if len(a) < 2:
+            a.clear()
+            write('Too short. Please type your full password.\r\n')
+            continue
+        b = read_line('Retype new password: ')
+        if a != b:
+            a.clear()
+            b.clear()
+            write('Passwords differ. Try again.\r\n')
+            continue
+        b.clear()
+        result = subprocess.run(['/usr/sbin/chpasswd'], input=b'ddropkick:' + a + b'\n',
+                                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        a.clear()
+        if result.returncode == 0:
+            marker.touch(mode=0o600)
+            subprocess.run(['sync', '-f', str(marker)], check=True)
+            break
+        write('Password could not be saved. Try again.\r\n')
+finally:
+    termios.tcsetattr(fd, termios.TCSAFLUSH, previous)
+    os.close(fd)
+    subprocess.run(['chvt', '1'])

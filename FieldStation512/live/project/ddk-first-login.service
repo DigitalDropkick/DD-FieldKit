@@ -1,0 +1,16 @@
+[Unit]
+Description=Choose the persistent FieldStation password
+ConditionKernelCommandLine=ddk.saved
+After=live-config.service systemd-user-sessions.service plymouth-quit.service
+Before=lightdm.service getty@tty1.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/lib/ddk-first-login
+StandardInput=tty-force
+StandardOutput=tty
+StandardError=tty
+TTYPath=/dev/tty1
+TTYReset=yes
+TimeoutStartSec=infinity

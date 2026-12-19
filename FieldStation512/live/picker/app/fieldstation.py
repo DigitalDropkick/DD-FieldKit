@@ -145,7 +145,7 @@ LIBRARY = {
     "OPEN-TOOLS.html": "08120af1df21b3cdf9f266d3def0f52c81dada661c8f6ded890394171ed7d684",
     "REPAIR-DESK.html": "0a22b7df8b7465906e7760225c9ef4a798bd228eef7dc22bd8b005f21e5ac50b",
     "INCIDENT.html": "471b0f6638e823c15c283ccc542150df79b5abe869ab553bd5ccbb4cdd4493a1",
-    "FIELD-ATLAS.html": "1604e5ae3064a460ea93d74aec9929fa1e0f6ab71b7a4af74ab490b7bfdd3767",
+    "FIELD-ATLAS.html": "baa392a592af93cb8a69a2282e1e4542cc46ecc503d3fbcfdb6f33045516eb5c",
     "RADIO.html": "9707ffb3a37d32a0c719cac2ae5bbe2ee7638573d32d2d56784af2d44a6cf19b",
     "SCOPE.html": "d867083adb1f9e6a07aa8ce5696a07e4ea6e45925b14b96da90d4eb45c46be21",
     "NIGHT-SHIFT.html": "3bfb9a50073ecab4bbd7bcdb425b06e13dc731be31a7cfac65e4ea35845d16d1",
@@ -257,9 +257,11 @@ class LauncherHandler(http.server.BaseHTTPRequestHandler):
             elif action == "start":
                 result = manager.start(body.get("ram_mib"), body.get("vcpus"), body.get("mode"),
                                        allow_emulation=body.get("allow_emulation") is True,
-                                       remember=body.get("remember") is True)
+                                       remember=body.get("remember") is True,
+                                       **({"edge": True} if body.get("edge") is True and hasattr(manager, "start_live") else {}))
             elif action == "start-live" and hasattr(manager, "start_live"):
-                result = manager.start_live(body.get("ram_mib"), body.get("vcpus"), network=body.get("network") is True)
+                result = manager.start_live(body.get("ram_mib"), body.get("vcpus"), network=body.get("network") is True,
+                                            edge=body.get("edge") is True)
             elif action == "shutdown":
                 result = manager.shutdown()
             elif action == "close":

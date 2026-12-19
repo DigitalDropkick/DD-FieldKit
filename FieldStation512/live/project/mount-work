@@ -13,6 +13,12 @@ if [ "$kind" = "DDK Live VM" ]; then
   done
 fi
 if grep -qw 'ddk.ram' /proc/cmdline; then exit 0; fi
+if grep -qw 'ddk[.]saved' /proc/cmdline; then
+  mountpoint -q /run/live/ddk/store
+  mountpoint -q /mnt/FieldWork || mount --bind /run/live/ddk/store /mnt/FieldWork
+  mount -o remount,bind,nodev,nosuid,noexec /mnt/FieldWork
+  exit 0
+fi
 if [ "$kind" = "DDK Live VM" ]; then
   [ "$(cat /sys/class/block/vda/serial)" = DDK-LIVE-WORK-1 ] || exit 1
   work=/dev/vda

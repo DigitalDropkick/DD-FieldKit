@@ -221,17 +221,19 @@ footer strong{color:#ffcf9e}
 <div class="deck"><h2>Environments</h2><button id="wifi" type="button">Wi-Fi remote</button><button type="button" data-observatory><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(35 12 12)"/><ellipse cx="12" cy="12" rx="11" ry="5" transform="rotate(-35 12 12)"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>Observatory</button></div>
 <div id="error" role="alert" hidden></div>
 <div class="cards">
-<section class="card" id="live-card"><div class="cap">80 GiB &nbsp; / &nbsp; FieldWork</div><h2>FieldStation Live</h2><p>Debian repair desktop. Work files and approved notes persist. Everything else resets at shutdown.</p><small id="live-rec"></small><div class="row"><button id="live" class="primary" disabled>Start Live</button><button id="tune-live" aria-label="Adjust Live resources" disabled>Adjust</button></div></section>
-<section class="card" id="ubuntu-card"><div class="cap">120 GiB &nbsp; / &nbsp; Persistent disk</div><h2>Ubuntu Workstation</h2><p>Your full desktop, apps and settings. The same disk, firmware and TPM travel with you.</p><small id="ubuntu-rec"></small><div class="row"><button id="ubuntu" class="primary" disabled>Start Ubuntu</button><button id="tune-ubuntu" aria-label="Adjust Ubuntu resources" disabled>Adjust</button></div></section>
+<section class="card" id="live-card"><div class="cap">80 GiB &nbsp; / &nbsp; FieldWork</div><h2>FieldStation Saved</h2><p>Desktop, files and apps stay on the TUF. Choose Temporary RAM at boot for a disposable session.</p><small id="live-rec"></small><div class="row"><button id="live" class="primary" disabled>Start Saved</button><button id="tune-live" aria-label="Adjust FieldStation resources" disabled>Adjust</button></div></section>
+<section class="card" id="ubuntu-card"><div class="cap">120 GiB &nbsp; / &nbsp; Persistent disk</div><h2>Ubuntu Saved</h2><p>Your full desktop, apps and settings. The same disk, firmware and TPM travel with you.</p><small id="ubuntu-rec"></small><div class="row"><button id="ubuntu" class="primary" disabled>Start Ubuntu</button><button id="tune-ubuntu" aria-label="Adjust Ubuntu resources" disabled>Adjust</button></div></section>
 </div>
 <section class="panel" id="tune" hidden><h2 id="target">Choose resources</h2><label for="ram">Memory &nbsp; <strong id="ramv"></strong></label><input id="ram" type="range" min="3072" step="256"><label for="cpu">CPU threads &nbsp; <strong id="cpuv"></strong></label><input type="range" min="1" id="cpu"><p id="reserve"></p>
-<label id="link-live" hidden><input id="network" type="checkbox"> Enable Live networking for this boot (NAT, trusted hosts only)</label><div id="extras"><label><input id="background" type="checkbox"> Start in background</label> &nbsp; <label><input id="remember" type="checkbox"> Remember Ubuntu settings</label></div>
+<label><input id="edge" type="checkbox"> Onsite Ethernet · request a LAN IP for this boot</label>
+<p>Trusted networks only. Connect the RTL8153 USB adapter. Reserve each guest’s IP on the router.</p>
+<label id="link-live" hidden><input id="network" type="checkbox"> Share host Internet (NAT)</label><div id="extras"><label><input id="background" type="checkbox"> Start in background</label> &nbsp; <label><input id="remember" type="checkbox"> Remember Ubuntu settings</label></div>
 <div class="row"><button id="start" class="primary">Start with these settings</button><button id="cancel">Back</button></div></section>
 <div class="bar"><p id="status" aria-live="polite">Choose a workspace or adjust its resources first.</p><button id="shutdown" hidden>Request shutdown</button><button id="close">Close</button></div>
-<footer><strong>Keep the TUF connected until shutdown finishes.</strong> Both choices use this PC’s CPU and RAM. Live starts offline. For Tailscale use Adjust, enable networking, then open Network in Live. For physical disk diagnostics restart into Ventoy. Each assistant selects from four local models based on guest resources.</footer>
+<footer><strong>Keep the TUF connected until shutdown finishes.</strong> Both choices use this PC’s CPU and RAM. FieldStation starts offline. Ubuntu uses NAT. Use Adjust for wired DHCP. Unlock Tailscale under Network in FieldStation. For physical disk diagnostics restart into Ventoy. Each assistant selects from four local models based on guest resources.</footer>
 </main>
 <script nonce="__NONCE__">
-const el=id=>document.getElementById(id),types=['live','ubuntu'],names={live:'FieldStation Live',ubuntu:'Ubuntu Workstation'};
+const el=id=>document.getElementById(id),types=['live','ubuntu'],names={live:'FieldStation Saved',ubuntu:'Ubuntu Saved'};
 let s,chosen,busy=false,closed=false,pending=false,err='';
 function gib(v){return Number((v/1024).toFixed(2))+' GiB'}
 function preset(k){const h=s.host;return {ram_mib:Math.min(k==='live'?10240:(s.defaults?.ram_mib||8192),h.max_ram_mib),vcpus:Math.min(k==='live'?6:(s.defaults?.vcpus||4),Math.max(1,h.cpu_threads-1))}}
@@ -262,10 +264,11 @@ async function action(name,data={}){
 }
 for(const k of types){
  el(k).onclick=()=>action(k==='live'?'start-live':'start',{...preset(k),mode:'desktop'});
- el('tune-'+k).onclick=()=>{chosen=k;const p=preset(k);el('target').textContent=names[k]+' resources';el('ram').max=s.host.max_ram_mib;el('cpu').max=Math.min(64,s.host.cpu_threads);el('ram').value=p.ram_mib;el('cpu').value=p.vcpus;el('extras').hidden=k==='live';el('link-live').hidden=k!=='live';el('network').checked=false;el('background').checked=k==='ubuntu'&&s.defaults?.mode==='background';el('remember').checked=false;read();draw();el('tune').scrollIntoView({block:'nearest'});el('ram').focus()}
+ el('tune-'+k).onclick=()=>{chosen=k;const p=preset(k);el('target').textContent=names[k]+' resources';el('ram').max=s.host.max_ram_mib;el('cpu').max=Math.min(64,s.host.cpu_threads);el('ram').value=p.ram_mib;el('cpu').value=p.vcpus;el('extras').hidden=k==='live';el('link-live').hidden=k!=='live';el('network').checked=false;el('network').disabled=false;el('edge').checked=false;el('background').checked=k==='ubuntu'&&s.defaults?.mode==='background';el('remember').checked=false;read();draw();el('tune').scrollIntoView({block:'nearest'});el('ram').focus()}
 }
+el('edge').onchange=()=>{el('network').disabled=el('edge').checked;if(el('edge').checked)el('network').checked=false};
 el('ram').oninput=el('cpu').oninput=()=>{read();draw()};
-el('start').onclick=()=>action(chosen==='live'?'start-live':'start',{ram_mib:+el('ram').value,vcpus:+el('cpu').value,mode:chosen==='ubuntu'&&el('background').checked?'background':'desktop',network:chosen==='live'&&el('network').checked,remember:chosen==='ubuntu'&&el('remember').checked});
+el('start').onclick=()=>action(chosen==='live'?'start-live':'start',{ram_mib:+el('ram').value,vcpus:+el('cpu').value,mode:chosen==='ubuntu'&&el('background').checked?'background':'desktop',edge:el('edge').checked,network:chosen==='live'&&el('network').checked,remember:chosen==='ubuntu'&&el('remember').checked});
 el('wifi').onclick=()=>action('wifi');
 el('shutdown').onclick=()=>action('shutdown');el('close').onclick=()=>action('close');el('cancel').onclick=()=>{chosen=null;draw()};poll();setInterval(poll,3000)
 </script><script nonce="__NONCE__">// Use one isolated dialog. Never inspect or capture the contents of a repair.

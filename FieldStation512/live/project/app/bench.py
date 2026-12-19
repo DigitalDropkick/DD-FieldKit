@@ -13,7 +13,8 @@ def build_page():
     page=(ROOT/'console.html').read_text()
     for name in ['banner.jpg','orbit.png']:
         page=page.replace('@@'+name+'@@',base64.b64encode((ART/name).read_bytes()).decode('ascii'))
-    return page
+    mode = 'Saved session' if 'ddk.saved' in Path('/proc/cmdline').read_text().split() else 'Temporary RAM'
+    return page.replace('Live session', mode)
 def snapshot_file(name):
     return 'FieldStation-'+name+'-'+dt.datetime.now().strftime('%Y%m%d-%H%M%S')+'.html'
 class Desk:

@@ -37,7 +37,7 @@ Choose a workspace
 
   Prepared Acer
     Plug in the TUF while signed in. When the Ventoy partition mounts,
-    the enrolled local picker opens. Choose Start Live or Start Ubuntu.
+    the enrolled local picker opens. Choose Start Saved or Start Ubuntu.
     Use Adjust on the matching card to change resources first. Start Ubuntu
     in desktop mode for initial setup. The signed-in Acer supplies KVM,
     CPU and RAM. If the picker is closed, use the manual launcher.
@@ -48,7 +48,7 @@ Choose a workspace
     Connect the TUF before power-on or restart with it attached.
     Use the computer's one-time boot menu. Select the TUF, choose
     DDK FieldStation and use normal mode. In the second menu select
-    FieldStation Live or Ubuntu Workstation. Basic graphics and temporary
+    FieldStation Saved or Ubuntu Saved. Basic graphics and temporary
     RAM sessions are also available. Test on the actual PC before relying
     on a particular firmware or Secure Boot configuration.
 
@@ -67,16 +67,24 @@ Choose a workspace
     enrolled Windows or Mac watcher files to match the updated page.
 
 Storage
-  FieldStation Live has one 80 GiB ext4 work disk, VM/DDK-Live-Work-80.raw.
-  In Live look for "FieldWork attached" in Overview. Use ~/FieldWork
-  or /mnt/FieldWork for any files you want to keep. Files elsewhere reset
-  on power-off. The RAM-only option deliberately skips the work disk.
-  The Live VM starts offline. A direct boot may have network access.
+  FieldStation Saved shares its 80 GiB FieldWork volume between desktop
+  changes, installed packages, settings and ~/FieldWork. Choose your own
+  ddropkick password on first boot. Always shut down before ejecting.
+  Only Temporary RAM sessions discard desktop changes. They leave the
+  saved workspace detached. This is a disk save, not a suspended session.
 
-  Ubuntu uses VM/DDK-FieldStation-512.raw, the same 120 GiB virtual disk
-  with its matching firmware variables and TPM state. At first boot set
-  the initial ddropkick password in its console. Enroll Tailscale separately
-  if required. Shut down the whole guest. Never move it while suspended.
+  Ubuntu Saved uses the same installed 120 GiB disk, TPM and firmware
+  on every boot. Set your password locally at the first prompt.
+  Sign in as ddropkick. Run passwd inside Ubuntu to
+  change its password. Keep passwords separate from the Tailscale vault.
+
+  On the Acer select Adjust, then Onsite Ethernet and start the VM.
+  Use the RTL8153 USB adapter on an authorized wired network that permits
+  multiple MAC addresses. Each VM requests DHCP using a stable MAC.
+  Reserve that lease on the site router. Select the option each time.
+  The local picker needs noninteractive sudo for the temporary macvtap.
+  Without Onsite Ethernet, Ubuntu shares Internet via NAT and FieldStation
+  starts offline unless you enable NAT. The two guests run one at a time.
 
   These are private shop work areas. They are not encrypted vaults.
   Use separate encrypted storage for customer information. Never attach

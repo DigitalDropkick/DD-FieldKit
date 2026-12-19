@@ -3,7 +3,7 @@ from pathlib import Path
 import argparse,hashlib,json,os,re,shutil,subprocess,uuid
 from recover import require,digest
 ROOT=Path(__file__).resolve().parents[1]
-TARGETS=('live/project/mount-work','live/project/picker/install.py','live/project/app/workstation.py',
+TARGETS=('live/project/ddk-persist','live/project/mount-work','live/project/picker/install.py','live/project/app/workstation.py',
          'live/project/picker/dual.py','live/picker/app/dual.py','live/picker/app/fieldstation.py',
          'lab/drive/live_lab.py','tools/library.py')
 def render(src,dst,values):

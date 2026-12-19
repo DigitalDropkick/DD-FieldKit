@@ -1,0 +1,44 @@
+#!/bin/sh
+# Executed in the initramfs, before live-boot mounts the root overlay.
+set -eu
+dir=/run/live/ddk
+mkdir -m 700 "$dir"
+mkdir "$dir/store"
+if [ "$(cat /sys/class/dmi/id/product_name 2>/dev/null || :)" = "DDK Live VM" ]; then
+    disk=/dev/vda
+    [ "$(cat /sys/class/block/vda/serial)" = DDK-LIVE-WORK-1 ]
+else
+    # Require both Ventoy mappings to have exactly the same physical parent.
+    volume=/dev/mapper/VentoyPart
+    deps=$(dmsetup deps VentoyPart)
+    case "$deps" in '1 '*) ;; *) exit 1 ;; esac
+    [ "$deps" = "$(dmsetup deps ventoy)" ]
+    [ "$(blkid -p -s TYPE -o value "$volume")" = exfat ]
+    [ "$(blkid -p -s UUID -o value "$volume")" = '@EXFAT_ID@' ]
+    [ "$(blkid -p -s LABEL -o value "$volume")" = Ventoy ]
+    mkdir "$dir/stick"
+    opts=nodev,nosuid,noexec,umask=077
+    mount -t exfat -o ro,$opts "$volume" "$dir/stick"
+    cd "$dir/stick"
+    echo '@PROFILE_SHA@  Fieldstation/fieldstation.json' | sha256sum -c -
+    [ ! -e Fieldstation/state/vm-running.lock ]
+    image=VM/DDK-Live-Work-80.raw
+    [ "$(stat -c %s "$image")" = 85899345920 ]
+    mount -t exfat -o remount,rw,$opts "$volume" "$dir/stick"
+    disk=$(losetup -f --show "$dir/stick/$image")
+fi
+[ "$(blkid -p -s TYPE -o value "$disk")" = ext4 ]
+[ "$(blkid -p -s UUID -o value "$disk")" = '@WORK_ID@' ]
+mount -t ext4 -o rw,noatime,errors=remount-ro "$disk" "$dir/store"
+cd "$dir/store"
+d=.ddk-system-v1
+if [ ! -e "$d" ]; then mkdir -m 700 "$d"; fi
+[ -d "$d" ] && [ ! -L "$d" ] || exit 1
+[ "$(stat -c '%u:%a' "$d")" = 0:700 ]
+[ ! -L "$d/rw" ]
+[ ! -L "$d/work" ]
+# Verify actual writability even after a forced read-only remount.
+: > "$d/active"
+mount -t tmpfs -o exec,nodev,nosuid,mode=0700,size=4M tmpfs /run/initramfs
+cp /scripts/ddk-shutdown /run/initramfs/shutdown
+chmod 700 /run/initramfs/shutdown

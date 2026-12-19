@@ -1,0 +1,19 @@
+[connection]
+id=FieldStation Ethernet
+type=ethernet
+autoconnect=true
+autoconnect-priority=100
+
+[match]
+driver=virtio_net;
+
+[ethernet]
+cloned-mac-address=permanent
+
+[ipv4]
+method=auto
+dhcp-client-id=mac
+dhcp-hostname=ddk-field-live
+
+[ipv6]
+method=auto
