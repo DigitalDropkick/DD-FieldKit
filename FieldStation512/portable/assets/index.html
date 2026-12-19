@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FieldStation • VM picker</title>
+<link rel="icon" href="orbit.png"><link rel="stylesheet" href="sky.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<main>
+<header><img src="orbit.png" width="46" alt=""><b>FieldStation</b><span class="tag" id="host">LOCAL</span><button id="exit">Close picker</button></header>
+<div class="overline">DIGITAL DROPKICK &nbsp; / &nbsp; PORTABLE VM</div>
+<h1>Choose a desktop</h1>
+<p>Keep this computer running. Your work stays on the TUF.</p>
+<section class="panel">
+<div class="row"><span id="available">Checking resources…</span><span id="engine"></span></div>
+<fieldset id="choices" disabled>
+<div class="cards">
+<label><input type="radio" name="guest" value="field" checked><span><small>80 GiB &nbsp; / &nbsp; SAVED</small><strong>FieldStation</strong>Repair tools, field guides and offline AI</span></label>
+<label><input type="radio" name="guest" value="ubuntu" id="ubuntu"><span><small>120 GiB &nbsp; / &nbsp; SAVED</small><strong>Ubuntu</strong><span id="ubuntuInfo">Your apps, settings and desktop</span></span></label>
+</div>
+<p id="hint"></p>
+<div class="sliders">
+<label>Memory <b id="ramVal"></b><input type="range" id="ram" min="3072" max="3072" step="512"></label>
+<label>CPU threads <b id="cpuVal"></b><input type="range" id="cpu" min="1" max="1"></label>
+</div>
+<label class="net"><input type="checkbox" id="net"> Share the host’s internet (NAT)</label>
+<p id="network">Offline. No host drives or folders are attached.</p>
+</fieldset>
+<div class="actions">
+<button id="start" class="primary" disabled>Start FieldStation</button>
+<button id="power" hidden>Request shutdown</button>
+<span aria-live="polite" role="status" id="status"></span>
+</div>
+</section>
+<footer>Use saved desktops on trusted computers only. Shut down in the guest before ejecting.</footer>
+</main>
+</body></html>
