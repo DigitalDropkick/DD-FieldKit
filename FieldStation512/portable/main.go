@@ -112,6 +112,41 @@ func (a *app) handler(host, token string) http.Handler {
 			a.state = status{Busy: true, Message: "Checking the drive and preparing the VM…"}
 			a.power = make(chan struct{}, 1)
 			go a.run(q)
+		case "autolaunch":
+			var q struct{ Action string }
+			dec := json.NewDecoder(http.MaxBytesReader(w, r.Body, 256))
+			dec.DisallowUnknownFields()
+			if dec.Decode(&q) != nil {
+				http.Error(w, "Check the auto-launch request", 400)
+				return
+			}
+			reply := struct {
+				Enabled bool   `json:"enabled"`
+				Message string `json:"message"`
+			}{}
+			switch q.Action {
+			case "status":
+				reply.Enabled = autoLaunchEnabled(a.drive.path)
+			case "install":
+				if err := installAutoLaunch(a.drive.path); err != nil {
+					reply.Message = err.Error()
+				} else {
+					reply.Enabled = true
+				}
+			case "remove":
+				kit, _, err := driveProfile(a.drive.path)
+				if err == nil {
+					err = uninstallAutoLaunch(kit)
+				}
+				if err != nil {
+					reply.Message = err.Error()
+				}
+			default:
+				http.Error(w, "Check the auto-launch request", 400)
+				return
+			}
+			json.NewEncoder(w).Encode(reply)
+			return
 		case "power":
 			if !a.state.CanPower {
 				http.Error(w, "Unavailable", 409)
@@ -178,14 +213,27 @@ func start() error {
 	if e != nil {
 		return e
 	}
-	dir := filepath.Dir(path)
 	args := os.Args[1:]
-	if runtime.GOOS != "windows" {
-		if len(args) < 2 || args[0] != "--drive" || !filepath.IsAbs(args[1]) {
-			return errors.New("Use the VM launcher in the drive root.")
+	driveRoot := ""
+	if len(args) >= 2 && args[0] == "--drive" && filepath.IsAbs(args[1]) {
+		driveRoot, args = args[1], args[2:]
+	}
+	switch {
+	case len(args) == 1 && args[0] == "--watch":
+		return watchDrives()
+	case len(args) == 1 && args[0] == "--install-autolaunch":
+		if driveRoot == "" {
+			driveRoot = filepath.Dir(path)
 		}
-		dir = args[1]
-		args = args[2:]
+		return installAutoLaunch(driveRoot)
+	case len(args) == 1 && args[0] == "--uninstall-autolaunch":
+		return uninstallAutoLaunch("")
+	}
+	dir := filepath.Dir(path)
+	if driveRoot != "" {
+		dir = driveRoot
+	} else if runtime.GOOS != "windows" {
+		return errors.New("Use the VM launcher in the drive root.")
 	}
 	root, e := os.OpenRoot(dir)
 	if e != nil {

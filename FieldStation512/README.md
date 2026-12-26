@@ -6,6 +6,8 @@ Private recovery edition · December 18, 2026
 
 Open **0-START.html** for the illustrated guide or use **1-Tools** for local repair tools and **2-VM** for the portable desktop picker. See the [portable launcher guide](portable/README.md) for host requirements and recovery. The Tools folder contains the library, VM runtime and Shortcuts for Wi-Fi and enrollment. The separate Ventoy USB boot path is unchanged.
 
+The portable picker can enable a per-user auto-launch on a computer. On Windows the drive root's `autorun.inf` offers the picker in AutoPlay on the first insert; once the picker is open, **Enable auto-launch on this computer** makes every later insert open it without a click (Windows, Debian/Ubuntu desktop and macOS). See [launch on plug-in](portable/README.md#launch-on-plug-in).
+
 ## First flight and Wi-Fi
 
 On the Acer choose **Wi-Fi remote** in the installed picker to start trusted Tailscale access. On other supported computers use **Tools → Shortcuts → WiFi** for private Wi-Fi sharing. For standalone tools choose **OPEN-TOOLS.html**. Trusted devices open the library automatically. Use **Add a device** to allow a guest once or remember it, and **Trusted devices** to remove it. Guest control is granted separately. [Pairing, limitations and build instructions](remote/README.md).

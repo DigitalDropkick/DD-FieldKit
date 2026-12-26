@@ -74,7 +74,39 @@ async function init() {
   el('choices').addEventListener('input', update);
   update();
   for (const action of ['start','exit','power']) el(action).onclick = () => execute(action);
+  el('auto').onclick = () => toggleAuto();
+  await refreshAuto();
   await execute('status');
   timer = setInterval(() => execute('status'), 1800);
+}
+async function autoCall(action) {
+  const res = await fetch('autolaunch', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({Action:action})});
+  if (!res.ok) throw Error(res.status);
+  return res.json();
+}
+async function refreshAuto(enabled, message) {
+  if (enabled === undefined) {
+    try { enabled = (await autoCall('status')).enabled; }
+    catch { el('autoNote').textContent = 'Auto-launch status is unavailable for this drive.'; el('auto').hidden = true; return; }
+  }
+  el('auto').hidden = false;
+  el('auto').disabled = false;
+  el('auto').textContent = enabled ? 'Turn off auto-launch' : 'Enable auto-launch on this computer';
+  if (message) el('autoNote').textContent = message;
+  else el('autoNote').textContent = enabled
+    ? 'Auto-launch is on. This picker opens whenever the drive is plugged in after you sign in.'
+    : 'One click installs a local watcher for your user on this computer. Later inserts open this picker automatically.';
+}
+async function toggleAuto() {
+  el('auto').disabled = true;
+  const enable = el('auto').textContent === 'Enable auto-launch on this computer';
+  try {
+    const result = await autoCall(enable ? 'install' : 'remove');
+    if (result.message) { await refreshAuto(result.enabled, result.message); return; }
+    await refreshAuto(result.enabled);
+  } catch {
+    el('auto').disabled = false;
+    el('autoNote').textContent = 'Auto-launch was not changed. Check the host security policy.';
+  }
 }
 init().catch(() => {el('status').textContent = 'Reopen the VM launcher from your TUF.';});

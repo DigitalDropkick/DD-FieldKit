@@ -7,6 +7,9 @@ HERE=Path(__file__).resolve().parent
 def shortcuts(base,out):
     more=out/'Tools/Shortcuts'
     more.mkdir()
+    # Windows AutoPlay entry: Windows 10/11 shows a prompt on insert; it no
+    # longer silently runs USB programs. The picker itself stays signed-data only.
+    (out/'autorun.inf').write_bytes((HERE/'autorun.inf').read_bytes())
     (out/'Tools/0-Library.html').write_bytes((HERE/'start.html').read_bytes())
     (out/'0-START.html').write_text('<!doctype html><html lang="en"><head><meta charset="utf-8">'
         '<meta http-equiv="refresh" content="0;url=Tools/0-Library.html"><title>FieldStation</title></head>'

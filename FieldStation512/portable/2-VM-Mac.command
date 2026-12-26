@@ -7,4 +7,4 @@ case "$(uname -m)" in
   *) echo 'Open 1-Tools-Mac.html for the offline library.'; exit 1 ;;
 esac
 printf '%s  %s\n' "$expected" "$bin" | /usr/bin/shasum -a 256 -c - >/dev/null
-exec "./$bin" --drive "$PWD"
+exec "./$bin" --drive "$PWD" "$@"
