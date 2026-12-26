@@ -45,8 +45,19 @@ async function test() {
       await page.waitForFunction(k => !document.getElementById(k).disabled,kind)
       assert.equal(posts.at(-1)[0],start)
       assert.equal(!!posts.at(-1)[1].edge,false)
+      assert.equal(posts.at(-1)[1].network,false)
     }
     assert.equal(posts.length,4)
+    state.live_access=true
+    await page.waitForFunction(()=>document.getElementById('live-link').textContent.includes('NAT'))
+    await page.click('#live')
+    await page.waitForFunction(()=>!document.getElementById('live').disabled)
+    assert.equal(posts.at(-1)[1].network,true)
+    await page.click('#tune-live')
+    assert.equal(await page.isChecked('#network'),false)
+    await page.click('#start')
+    await page.waitForSelector('#tune',{state:'hidden'})
+    assert.equal(posts.at(-1)[1].network,false)
     assert.deepEqual(errors,[])
     console.log('PASS both saved guests, explicit wired DHCP, exclusion of NAT, single-boot reset and quick starts')
   } finally { await browser.close() }

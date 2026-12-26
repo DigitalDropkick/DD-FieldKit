@@ -34,6 +34,36 @@ def atlas(iso):
         stream.seek(32808)
         require(stream.read(32).strip()==b'DDK_ATLAS','Check Atlas label.')
     return f
+def live_video():
+    # Advertise the primary monitor as the preferred mode through virtio EDID.
+    # Never use the combined desktop dimensions on multi-monitor hosts.
+    try:
+        monitors=subprocess.check_output(['/usr/bin/xrandr','--listactivemonitors'],
+            stderr=subprocess.DEVNULL,timeout=2,text=True,env={**os.environ,'LC_ALL':'C'})
+    except (OSError,subprocess.SubprocessError,UnicodeError):
+        return ['-vga','virtio']
+    modes=[]
+    for line in monitors.splitlines():
+        match=re.match(r'\s*\d+:\s+(\S+)\s+(\d{3,4})/\d+x(\d{3,4})/\d+[+-]',line)
+        if match:
+            name,width,height=match.groups()
+            modes.append(('*' in name,int(width),int(height)))
+    if modes:
+        _,width,height=next((m for m in modes if m[0]),modes[0])
+        if 800<=width<=4095 and 600<=height<=4095:
+            return ['-device',f'virtio-vga,edid=on,xres={width},yres={height}']
+    return ['-vga','virtio']
+
+def saved_access():
+    # Only the enrolled Acer has this extra disk. Never look for it on the USB.
+    path=Path(__file__).resolve().parents[1]/'live-access.raw'
+    if not path.exists():return None
+    info=path.stat()
+    require(path.resolve()==path and path.is_file() and info.st_uid==os.getuid()
+            and not info.st_mode&0o077 and info.st_nlink==1 and info.st_size==1048576
+            and ',' not in str(path),'Check the private Live access disk.')
+    return path
+
 def live_args(iso,work,ram,cpu,folder,network=False):
     require(not any(',' in str(p) for p in (iso,work,folder)),'Use paths without commas.')
     return ['/usr/bin/qemu-system-x86_64','-no-user-config','-name','FieldStation Live','-machine','q35,accel=kvm','-cpu','host','-m',str(ram),'-smp',str(cpu),
@@ -42,7 +72,7 @@ def live_args(iso,work,ram,cpu,folder,network=False):
         '-drive','file='+str(iso)+',media=cdrom,readonly=on,format=raw','-boot','d',
         *(['-drive','file='+str(atlas(iso))+',media=cdrom,readonly=on,format=raw'] if atlas(iso) else []),
         '-drive','file='+str(work)+',format=raw,id=work,if=none','-device','virtio-blk-pci,drive=work,serial=DDK-LIVE-WORK-1',
-        '-nic',('user,model=virtio-net-pci' if network is True else 'none'),'-vga','virtio','-device','qemu-xhci','-device','usb-tablet','-display','gtk,gl=off,window-close=off',
+        '-nic',('user,model=virtio-net-pci' if network is True else 'none'),*live_video(),'-device','qemu-xhci','-device','usb-tablet','-display','gtk,gl=off,window-close=off,full-screen=on,zoom-to-fit=on',
         '-vnc','unix:'+str(folder/'screen'),
         '-qmp','unix:'+str(folder/'monitor')+',server=on,wait=off','-no-reboot']
 # The local picker may lease a single wired adapter. Remote actions cannot opt in.
@@ -190,6 +220,7 @@ class Dual(LibvirtVMManager):
             state['choice']=self.choice
             state['live_ready']=False
             try:
+                state['live_access']=bool(saved_access())
                 atlas(optical(self.drive));disk(self.drive)
                 require(state.get('hardware_accelerated') and state.get('desktop_available'),'KVM desktop required.')
                 require(state['host']['max_ram_mib']>=3072,'Free at least 3 GiB for Live plus host headroom.')
@@ -240,6 +271,10 @@ class Dual(LibvirtVMManager):
                 loc=Path(self.private.name)
                 shutil.copyfile('/usr/share/OVMF/OVMF_VARS_4M.fd',loc/'vars.fd')
                 args=live_args(iso,work,ram,cpus,loc,network)
+                access=saved_access() if network or edge else None
+                if access:
+                    args.extend(['-drive','file='+str(access)+',format=raw,id=access,if=none',
+                                 '-device','virtio-blk-pci,drive=access,serial=DDK-ACCESS-1'])
                 if edge:
                     self.edge=Edge.live()
                     self.edge.open()

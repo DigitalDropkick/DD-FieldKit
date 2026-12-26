@@ -230,7 +230,7 @@ footer strong{color:#ffcf9e}
 <label id="link-live" hidden><input id="network" type="checkbox"> Share host Internet (NAT)</label><div id="extras"><label><input id="background" type="checkbox"> Start in background</label> &nbsp; <label><input id="remember" type="checkbox"> Remember Ubuntu settings</label></div>
 <div class="row"><button id="start" class="primary">Start with these settings</button><button id="cancel">Back</button></div></section>
 <div class="bar"><p id="status" aria-live="polite">Choose a workspace or adjust its resources first.</p><button id="shutdown" hidden>Request shutdown</button><button id="close">Close</button></div>
-<footer><strong>Keep the TUF connected until shutdown finishes.</strong> Both choices use this PC’s CPU and RAM. FieldStation starts offline. Ubuntu uses NAT. Use Adjust for wired DHCP. Unlock Tailscale under Network in FieldStation. For physical disk diagnostics restart into Ventoy. Each assistant selects from four local models based on guest resources.</footer>
+<footer><strong>Keep the TUF connected until shutdown finishes.</strong> Both choices use this PC’s CPU and RAM. <span id="live-link">FieldStation starts offline.</span> Ubuntu uses NAT. Use Adjust for offline Live or wired DHCP. For physical disk diagnostics restart into Ventoy. Each assistant selects from four local models based on guest resources.</footer>
 </main>
 <script nonce="__NONCE__">
 const el=id=>document.getElementById(id),types=['live','ubuntu'],names={live:'FieldStation Saved',ubuntu:'Ubuntu Saved'};
@@ -242,6 +242,7 @@ function draw(){
  if(!s||closed)return;
  const h=s.host,taken=!!(busy||s.running||s.cleanup_pending),key=s.choice||'ubuntu';
  el('host').textContent=h.cpu_threads+' CPU threads  ·  '+gib(h.available_mib)+' free  ·  '+gib(h.total_mib)+' installed';
+ el('live-link').textContent=s.live_access?'FieldStation uses NAT and starts Tailscale after enrollment.':'FieldStation starts offline.';
  for(const k of types){
   const p=preset(k),disabled=taken||p.ram_mib<3072||!(k==='live'?s.live_ready:s.ready&&s.hardware_accelerated);
   el(k+'-rec').textContent=k==='live'&&!s.live_ready&&!taken?(s.live_error||'Live unavailable'):gib(p.ram_mib)+' RAM  ·  '+p.vcpus+' CPU threads';
@@ -263,7 +264,7 @@ async function action(name,data={}){
  }catch(e){err=e.message}finally{busy=false;await poll()}
 }
 for(const k of types){
- el(k).onclick=()=>action(k==='live'?'start-live':'start',{...preset(k),mode:'desktop'});
+ el(k).onclick=()=>action(k==='live'?'start-live':'start',{...preset(k),mode:'desktop',network:k==='live'&&!!s.live_access});
  el('tune-'+k).onclick=()=>{chosen=k;const p=preset(k);el('target').textContent=names[k]+' resources';el('ram').max=s.host.max_ram_mib;el('cpu').max=Math.min(64,s.host.cpu_threads);el('ram').value=p.ram_mib;el('cpu').value=p.vcpus;el('extras').hidden=k==='live';el('link-live').hidden=k!=='live';el('network').checked=false;el('network').disabled=false;el('edge').checked=false;el('background').checked=k==='ubuntu'&&s.defaults?.mode==='background';el('remember').checked=false;read();draw();el('tune').scrollIntoView({block:'nearest'});el('ram').focus()}
 }
 el('edge').onchange=()=>{el('network').disabled=el('edge').checked;if(el('edge').checked)el('network').checked=false};
