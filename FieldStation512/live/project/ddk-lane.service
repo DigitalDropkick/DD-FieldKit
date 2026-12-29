@@ -1,0 +1,19 @@
+[Unit]
+Description=ddk-lane verdict worker (FieldStation Live)
+After=local-fs.target network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ddropkick
+Environment=DDK_LANE_TOKEN_FILE=/mnt/FieldWork/ddk-lane/token
+Environment=DDK_LANE_BIND=0.0.0.0
+Environment=DDK_LANE_PORT=8731
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 60); do [ -f /mnt/FieldWork/ddk-lane/ddk-lane ] && [ -f /mnt/FieldWork/ddk-lane/token ] && exit 0; sleep 1; done; exit 1'
+ExecStart=/usr/bin/python3 /mnt/FieldWork/ddk-lane/ddk-lane
+Restart=always
+RestartSec=2
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -31,6 +31,11 @@ def make(work,project,metadata,out):
                     dest.chmod(0o755)
     write('usr/local/bin/fieldstation-tailnet',(project/'fieldstation-tailnet').read_text(),0o755)
     write('etc/systemd/system/ddk-tailscale.service',(project/'ddk-tailscale.service').read_text())
+    # ddk-lane: no ConditionPathExists here, it is evaluated before /mnt/FieldWork mounts.
+    write('etc/systemd/system/ddk-lane.service',(project/'ddk-lane.service').read_text())
+    lane_want=base/'etc/systemd/system/multi-user.target.wants/ddk-lane.service'
+    lane_want.parent.mkdir(parents=True,exist_ok=True)
+    lane_want.symlink_to('/etc/systemd/system/ddk-lane.service')
     for p in (project/'app').iterdir():
         if p.suffix in ('.py','.html','.json'):copy(p,app/p.name)
     # The optical source zip includes the compiled guest chart for stand-alone remasters.
