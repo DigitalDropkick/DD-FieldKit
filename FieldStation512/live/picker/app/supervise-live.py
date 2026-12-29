@@ -194,7 +194,8 @@ def main():
                         log("start-live failed: %s" % error)
                     count_attempt("start-live")
                 else:
-                    log("running=false; backoff %ds" % int(next_try - now))
+                    log("running=false last_exit=%s last_error=%r; backoff %ds"
+                        % (state.get("last_exit"), state.get("last_error"), int(next_try - now)))
         time.sleep(POLL)
 
 
