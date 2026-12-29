@@ -1,0 +1,12 @@
+[Unit]
+Description=FieldStation Ventoy drive (durable mount, no desktop session needed)
+After=blockdev@dev-disk-by\x2dlabel-Ventoy.target
+
+[Mount]
+What=/dev/disk/by-label/Ventoy
+Where=/run/media/astro/Ventoy
+Type=exfat
+Options=rw,nosuid,nodev,relatime,uid=1000,gid=1000,fmask=0022,dmask=0022,iocharset=utf8,errors=remount-ro,x-systemd.device-timeout=60
+
+[Install]
+WantedBy=local-fs.target

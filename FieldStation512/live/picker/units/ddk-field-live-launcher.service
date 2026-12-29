@@ -1,0 +1,11 @@
+[Unit]
+Description=DDK FieldStation Live launcher watcher (run-watcher.sh)
+After=local-fs.target
+
+[Service]
+Type=simple
+ExecStart=/bin/sh %h/.local/share/ddk-fieldstation/@KIT_ID@/run-watcher.sh
+Restart=no
+
+[Install]
+WantedBy=default.target

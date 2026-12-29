@@ -1,0 +1,13 @@
+[Unit]
+Description=DDK FieldStation Live self-healing supervisor
+After=default.target
+RequiresMountsFor=/run/media/astro/Ventoy
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/share/ddk-fieldstation/@KIT_ID@/app/supervise-live.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
