@@ -295,6 +295,21 @@ def find_existing_session(kit_id, drive):
     return None
 
 
+def open_picker(url):
+    """Request a window even when the browser already has a minimized tab."""
+    for delay in (0, 1, 3):
+        if delay:
+            time.sleep(delay)
+        try:
+            if webbrowser.open(url, new=1):
+                return True
+        except (OSError, webbrowser.Error):
+            pass  # Never log the private URL or a browser command containing it.
+    print("Could not open the picker window. Check the desktop browser and run START-Linux.sh.",
+          file=sys.stderr, flush=True)
+    return False
+
+
 def serve(drive, host_config=None, no_browser=False):
     manager = make_manager(drive, host_config)
     try:
@@ -304,9 +319,8 @@ def serve(drive, host_config=None, no_browser=False):
     if kit_id != "unconfigured":
         existing = find_existing_session(kit_id, manager.drive)
         if existing:
-            if not no_browser:
-                webbrowser.open(existing)
-            print("The existing launcher is already open.", flush=True)
+            if no_browser or open_picker(existing):
+                print("Reusing the existing FieldStation picker.", flush=True)
             return
     server = LauncherServer(manager)
     record_path = local_data_dir() / kit_id / "session.json"
@@ -317,7 +331,8 @@ def serve(drive, host_config=None, no_browser=False):
         pass
     print("Local FieldStation picker ready.", flush=True)
     if not no_browser:
-        webbrowser.open(server.url, new=1)
+        # A slow desktop during login must not block /state or VM supervision.
+        threading.Thread(target=open_picker, args=(server.url,), daemon=True).start()
 
     def idle_close():
         while True:
@@ -417,6 +432,8 @@ class WatcherLock:
 
 
 def watch(config_path):
+    if sys.platform.startswith("linux") and not (os.getenv("DISPLAY") or os.getenv("WAYLAND_DISPLAY")):
+        raise FieldstationError("Start the drive watcher in a graphical desktop session.")
     config_path = Path(config_path).resolve()
     host = read_json(config_path)
     if host.get("schema_version") != 1 or not host.get("kit_id"):
@@ -444,6 +461,9 @@ def watch(config_path):
                         continue
                     app = str(Path(__file__).resolve())
                     arguments = [sys.executable, app, "--drive", str(root), "--host-config", str(config_path)]
+                    if sys.platform.startswith("linux") and os.getenv("DDK_PICKER_SCOPE") == "1":
+                        # Stopping the desktop watcher must not kill a picker, its guest or Chrome.
+                        arguments = ["/usr/bin/systemd-run", "--user", "--scope", "--quiet", *arguments]
                     log_dir = config_path.parent / "logs"
                     log_dir.mkdir(parents=True, exist_ok=True)
                     with (log_dir / "launcher.log").open("a", encoding="utf-8") as log:

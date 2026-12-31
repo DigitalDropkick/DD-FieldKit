@@ -1,0 +1,18 @@
+[Unit]
+Description=DDK FieldStation Live desktop drive watcher
+After=graphical-session.target
+Requisite=graphical-session.target
+PartOf=graphical-session.target
+ConditionEnvironment=|WAYLAND_DISPLAY
+ConditionEnvironment=|DISPLAY
+ConditionPathExists=%h/.local/share/ddk-fieldstation/@KIT_ID@/host.json
+
+[Service]
+Type=exec
+Environment=DDK_PICKER_SCOPE=1
+ExecStart=/bin/sh %h/.local/share/ddk-fieldstation/@KIT_ID@/run-watcher.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

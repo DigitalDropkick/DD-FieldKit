@@ -49,6 +49,8 @@ The existing Ventoy installation uses the [41 image aliases](recovery/ventoy/ven
 
 On the matching Acer use START-Linux.sh or the enrolled picker. The Live VM starts offline unless the Acer has an enrolled access disk. See [Tailscale-only SSH and startup](tools/field-ssh/README.md) for both saved guests. **Adjust** can give it user-mode NAT for one boot. On the Ventoy path, Live boots on the hardware. Ubuntu starts through a temporary KVM host. See [the complete quick start](live/project/FIELDSTATION.txt). Both paths require the correct storage and supported hardware. Neither Mac nor Windows launches those two persistent guests in this build.
 
+For automatic opening at desktop login or drive insertion, follow the [Acer desktop service migration](live/project/BUILD.md#desktop-startup-on-the-enrolled-acer). The optional Live supervisor can also start a VM. Run `python3 -B tests/picker_startup.py` to test startup with synthetic mounts.
+
 * **FieldStation Saved** uses the 80 GiB FieldWork disk for both its Linux overlay and files under `~/FieldWork`. Both firmware menus default to Saved. The first boot asks for the local `ddropkick` password. Only **Temporary RAM** bypasses the saved disk. Shut down before ejecting. Do not change the kernel or bootloader from the overlay. The kernel comes from the ISO.
 * Open **Network → Tailscale** to unlock the existing encrypted FieldWork identity on each trusted boot. Use **LOCK** before leaving. A desktop password does not encrypt the rest of the disk. Never leave a signed-in guest unattended.
 * **Adjust → Onsite Ethernet** attaches the selected guest directly to an approved LAN through the Acer's RTL8153. It requests DHCP using its own MAC. Single-client switch ports may block a second address. The local picker uses the operator's existing noninteractive sudo rights to open and remove a temporary macvtap. VM networking stays separate from remote picker access. Keep the adapter connected until shutdown. Use NAT when the uplink is Wi-Fi only.
@@ -91,7 +93,9 @@ Before deploying a remaster update its SHA-256, byte size in both dual.py files,
 Use `python3 -B tools/check.py` on a clean checkout. Run `node tests/saved-picker.cjs` for the local resource picker. Run `node tests/pages.cjs "$VENTOY"`, `node tests/cyber.cjs "$VENTOY"`, `node tests/test-auto.cjs "$VENTOY"` and `node tests/test-desk.cjs "$VENTOY"` with Playwright and Chrome. Run the case tests with a new temporary output directory shared by `pwsh -NoProfile -File tests/case-windows.ps1 -Target "$TEMP_CASE"`, `bash tests/case-mac.sh "$TEMP_CASE"` and `node tests/case-report.cjs "$TEMP_CASE"`. These are synthetic fixtures on Linux. Physical firmware, OS policies, permissions, individual vendor tools, real radio reception and private account sign-ins require separate checks.
 
 From the rendered private directory run the upgraded launcher tests under
-`live/picker` with `python3 -B -m unittest discover -s tests`. The Live
+`live/picker` with `(umask 077 && python3 -B -m unittest discover -s tests)`.
+The portable handoff fixture needs private permissions on its simulated
+host files. A group-writable fixture correctly fails the ownership check. The Live
 tests `python3 -B testapp.py` and `xvfb-run -a python3 -B testdesk.py`
 run from `live` and use synthetic readings. The UI test needs Python GTK 3,
 WebKitGTK 4.1, Pillow and Xvfb. Model selection fixtures do not run weights.

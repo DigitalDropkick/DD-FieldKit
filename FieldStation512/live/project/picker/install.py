@@ -39,6 +39,13 @@ def companion():
         dest.chmod(0o700)
     check(dest.resolve()==dest and digest(dest)==pin and dest.stat().st_uid==os.getuid()
           and not dest.stat().st_mode&0o077 and os.access(dest,os.X_OK),'Check the installed Wi-Fi helper.')
+def verified_previous(folder):
+    # Accept whole known releases only, including the December 26 native-display build.
+    for name in ('previous.json','native-display.json'):
+        pins=json.loads((DIR/name).read_text())
+        if all(not (folder/n).is_symlink() and digest(folder/n)==h for n,h in pins.items()):
+            return pins
+    raise RuntimeError('Previous launcher differs from known releases.')
 def deploy():
     safe()
     os.umask(0o077)
@@ -47,7 +54,7 @@ def deploy():
     new={n:digest(APP/n) for n in ['fieldstation.py','ui.html','dual.py']}
     if all((DST/n).exists() and digest(DST/n)==v for n,v in new.items()):print('Already installed');return
     if (DST/'dual.py').exists():
-        previous=json.loads((DIR/'previous.json').read_text())
+        previous=verified_previous(DST)
         expected=dict(prev,**previous)
         for n,h in expected.items():
             check(not (DST/n).is_symlink() and digest(DST/n)==h,'Existing launcher differs.')
@@ -81,9 +88,8 @@ def restore(folder):
     check(p.parent==BASE and p.name.startswith('before-live-'),'Unknown rollback folder.')
     added=json.loads((p/'added.json').read_text())
     if (p/'dual.py').is_file():
-        previous=json.loads((DIR/'previous.json').read_text())
+        previous=verified_previous(p)
         for n in previous:
-            check(not (p/n).is_symlink() and digest(p/n)==previous[n],'Previous launcher changed.')
             check(digest(DST/n)==added[n],'A newer launcher exists.')
         for n in previous:move(p/n,DST/n)
         print('Restored previous Live picker')

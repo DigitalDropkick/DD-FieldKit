@@ -1,0 +1,20 @@
+[Unit]
+Description=DDK FieldStation Live self-healing supervisor
+After=graphical-session.target ddk-field-live-launcher.service
+Requisite=graphical-session.target
+PartOf=graphical-session.target
+ConditionEnvironment=|WAYLAND_DISPLAY
+ConditionEnvironment=|DISPLAY
+ConditionPathExists=%h/.local/share/ddk-fieldstation/@KIT_ID@/app/supervise-live.py
+RequiresMountsFor=/run/media/astro/Ventoy
+
+[Service]
+Type=exec
+# Let the first mount scan publish its session before the supervisor attempts recovery.
+ExecStartPre=/usr/bin/sleep 5
+ExecStart=/usr/bin/python3 %h/.local/share/ddk-fieldstation/@KIT_ID@/app/supervise-live.py
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=graphical-session.target

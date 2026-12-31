@@ -42,6 +42,45 @@ Use --restore followed by the printed folder to undo that update.
 Reopen via START-Linux.sh. This requires the existing native enrollment.
 The shared source archive does not enroll computers or back up the guests.
 
+### Desktop startup on the enrolled Acer
+
+Use the private tree rendered by `tools/bind.py`. The two service templates
+under `project/picker` are for the signed-in user's systemd manager. A
+watcher started by `default.target` can claim the lock before the display
+exists. Both units now follow `graphical-session.target`. The watcher puts
+each picker in its own scope so the watcher can stop independently.
+
+Before upgrading, shut down both guests normally. Check for no managed
+save, no QEMU, no VM lock and no pending cleanup. Suspend any active VM
+auto-recovery first so it cannot launch a guest during maintenance. Close
+the idle picker with its Close button and stop the old watcher. Never
+stop an old watcher unit while it still owns a running guest.
+
+1. Record which units are enabled. Back up their files from
+   `~/.config/systemd/user` and move this kit's
+   `~/.config/autostart/ddk-fieldstation-<kit-id>.desktop` outside the
+   autostart directory. Leave other enrollments alone.
+2. Run the enrolled helper install above. Keep its rollback path. Copy
+   the rendered `ddk-field-live-launcher.service` to the user unit directory.
+   Only migrate `ddk-field-live-autostart.service` on a host already using
+   the separate local `app/supervise-live.py`. It can start Saved with
+   networking automatically. The picker alone does not need that service.
+3. Run `systemctl --user daemon-reload`, then
+   `systemctl --user reenable ddk-field-live-launcher.service`. Reenable
+   the supervisor separately only if previously enabled. This moves the
+   startup links from `default.target.wants` to `graphical-session.target.wants`.
+4. In GNOME run `systemctl --user start ddk-field-live-launcher.service`.
+   Check that one watcher holds the lock and the mounted drive opens a
+   visible picker. An existing picker should open in a new browser window.
+   Check `logs/launcher.log` under the kit's local enrollment if it fails.
+   Leave a stopped supervisor for the next graphical login unless an
+   immediate VM start is intended.
+
+For rollback, repeat the idle checks and stop the watcher. Use the
+matching installer with `--restore`, put back the archived user units and
+login entry, reload systemd and reenable only the previously enabled
+units. A user service restart can trigger VM recovery.
+
 ## Recovery
 
 Back up VM and Fieldstation as a pair from one shutdown. Reuse the same

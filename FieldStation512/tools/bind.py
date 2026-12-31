@@ -5,6 +5,7 @@ from recover import require,digest
 ROOT=Path(__file__).resolve().parents[1]
 TARGETS=('live/project/ddk-persist','live/project/mount-work','live/project/picker/install.py','live/project/app/workstation.py',
          'live/project/picker/dual.py','live/picker/app/dual.py','live/picker/app/fieldstation.py',
+         'live/project/picker/ddk-field-live-launcher.service','live/project/picker/ddk-field-live-autostart.service',
          'lab/drive/live_lab.py','tools/library.py')
 def render(src,dst,values):
     require(not dst.exists() and not dst.is_symlink() and not dst.is_relative_to(src.parent),'Choose a new private folder outside the repository')
